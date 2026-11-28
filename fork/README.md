@@ -8,7 +8,7 @@ This fork runs our self-hosted Fluxer server. Upstream is
 
 | Branch | What it is |
 |---|---|
-| `main` | Upstream `main` as it was when we forked. Don't commit to it or update it: pushing to it starts upstream's CI in this fork. |
+| `main` | Upstream `main` as it was when we forked. We don't commit to it or keep it current; releases are merged straight into `hana`. |
 | `hana` | The upstream release we run, plus our changes. The server is built from here. |
 | feature branches | One per change, opened as a pull request into `hana`. |
 
@@ -51,10 +51,9 @@ inside `packaging/monolith/Dockerfile` (target `export`, as in
 and publishes it with its `SHA256SUMS` and the `Dockerfile` as the GitHub
 release `hana-server@<version>`. A build without cache takes one to two hours.
 
-Only this workflow should run in the fork. Upstream's workflows need upstream's
-secrets and runners, so whenever one shows up in the fork's Actions (a pull
-request into `hana` starts the ones listening for pull requests), disable it:
-`gh workflow disable <name> --repo hanamizuki/fluxer`.
+Only this workflow runs in the fork: GitHub keeps the workflows that came with
+the fork disabled, so upstream's CI, which needs upstream's secrets and
+runners, doesn't run here.
 
 ## Deploy
 
