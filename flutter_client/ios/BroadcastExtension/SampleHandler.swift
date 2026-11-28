@@ -10,7 +10,7 @@ import OSLog
 
 let broadcastLogger = OSLog(subsystem: "com.fluxer", category: "Broadcast")
 private enum Constants {
-    static let appGroupIdentifier = "group.com.fluxer"
+    static let appGroupIdentifier = "group.tw.hanamizuki.fluxer"
 }
 
 class SampleHandler: RPBroadcastSampleHandler {

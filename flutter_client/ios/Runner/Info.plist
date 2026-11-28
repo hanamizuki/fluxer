@@ -314,7 +314,7 @@
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
 	<key>RTCAppGroupIdentifier</key>
-	<string>group.com.fluxer</string>
+	<string>group.tw.hanamizuki.fluxer</string>
 	<key>RTCScreenSharingExtension</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER).BroadcastExtension</string>
 	<key>UIApplicationSceneManifest</key>
