@@ -71,7 +71,9 @@ jobs:
           name="fluxer-${VERSION}-linux-amd64.tar.zst"
           test -f "${name}"
           sha256sum -c SHA256SUMS
-          tar --zstd -tf "${name}" | grep -qx bin/fluxerd
+          # A file, not a pipe: grep -q would stop reading early and pipefail would fail on tar.
+          tar --zstd -tf "${name}" > "${RUNNER_TEMP}/names"
+          grep -qx bin/fluxerd "${RUNNER_TEMP}/names"
           cp "${GITHUB_WORKSPACE}/packaging/monolith/Dockerfile" Dockerfile
           du -h "${name}"
           gh release create "${GITHUB_REF_NAME}" "${name}" SHA256SUMS Dockerfile \
