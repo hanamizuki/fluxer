@@ -1,0 +1,9 @@
+# The mobile app's submodules (flutter_client/ is a subtree of fluxerapp/flutter_client).
+[submodule "flutter_client/dart_sdk"]
+	path = flutter_client/dart_sdk
+	url = https://github.com/fluxerapp/dart_sdk.git
+	branch = main
+[submodule "flutter_client/fluxer"]
+	path = flutter_client/fluxer
+	url = https://github.com/fluxerapp/fluxer.git
+	shallow = true

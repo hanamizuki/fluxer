@@ -70,3 +70,6 @@
 **/Thumbs.db
 
 /fluxer_native/fluxerd
+
+# fork: the mobile app (flutter_client/) is not part of the server image.
+/flutter_client/
