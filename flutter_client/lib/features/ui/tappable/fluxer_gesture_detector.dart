@@ -15,6 +15,8 @@ class FluxerGestureDetector extends StatelessWidget {
     this.onDoubleTapDown,
     this.onDoubleTap,
     this.onLongPress,
+    this.onLongPressDown,
+    this.onLongPressCancel,
     this.onLongPressStart,
     this.onVerticalDragStart,
     this.onVerticalDragUpdate,
@@ -45,6 +47,8 @@ class FluxerGestureDetector extends StatelessWidget {
   final GestureTapDownCallback? onDoubleTapDown;
   final GestureTapCallback? onDoubleTap;
   final GestureLongPressCallback? onLongPress;
+  final GestureLongPressDownCallback? onLongPressDown;
+  final GestureLongPressCancelCallback? onLongPressCancel;
   final GestureLongPressStartCallback? onLongPressStart;
   final GestureDragStartCallback? onVerticalDragStart;
   final GestureDragUpdateCallback? onVerticalDragUpdate;
@@ -89,6 +93,8 @@ class FluxerGestureDetector extends StatelessWidget {
       onDoubleTapDown: onDoubleTapDown,
       onDoubleTap: onDoubleTap,
       onLongPress: onLongPress,
+      onLongPressDown: onLongPressDown,
+      onLongPressCancel: onLongPressCancel,
       onLongPressStart: onLongPressStart,
       onVerticalDragStart: onVerticalDragStart,
       onVerticalDragUpdate: onVerticalDragUpdate,

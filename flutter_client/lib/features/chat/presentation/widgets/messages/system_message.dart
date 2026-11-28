@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kPressTimeout;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -467,6 +468,9 @@ class _PointerLongPressDetector extends StatefulWidget {
 
 class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
   Timer? _holdTimer;
+  // fork: lights the message up while the finger is down, before the menu
+  // opens, as Discord does (see MessageItem for why it waits kPressTimeout).
+  Timer? _highlightTimer;
   Offset? _pointerDownPosition;
   bool _absorbPointers = false;
   final ValueNotifier<bool> _pressHighlight = ValueNotifier<bool>(false);
@@ -474,11 +478,18 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
   @override
   void dispose() {
     _holdTimer?.cancel();
+    _highlightTimer?.cancel();
     _pressHighlight.dispose();
     super.dispose();
   }
 
   void _cancelHold() {
+    // A pending hold means the menu isn't open yet, so the press highlight goes off.
+    if (_holdTimer != null) {
+      _pressHighlight.value = false;
+    }
+    _highlightTimer?.cancel();
+    _highlightTimer = null;
     _holdTimer?.cancel();
     _holdTimer = null;
     _pointerDownPosition = null;
@@ -487,6 +498,7 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
   void _handlePointerDown(PointerDownEvent event) {
     _cancelHold();
     _pointerDownPosition = event.position;
+    _highlightTimer = Timer(kPressTimeout, () => _pressHighlight.value = true);
     _holdTimer = Timer(_kSystemMessageLongPressDuration, () {
       _holdTimer = null;
       unawaited(_fireLongPress());

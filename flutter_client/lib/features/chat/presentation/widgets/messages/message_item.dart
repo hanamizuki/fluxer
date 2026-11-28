@@ -260,6 +260,10 @@ class MessageItem extends ConsumerStatefulWidget {
 class _MessageItemState extends ConsumerState<MessageItem> {
   final _hovered = ValueNotifier<bool>(false);
   final _pressHighlight = ValueNotifier<bool>(false);
+  // fork: lights the message up while the finger is down, before the long-press
+  // menu opens, as Discord does. Waiting kPressTimeout (as InkWell does in
+  // scrolling lists) keeps quick taps and scroll starts from flashing it.
+  Timer? _pressHighlightDelay;
   final _reactionPickerKey = GlobalKey<FluxerEmojiPickerPopoutState>();
   final _reactionPickerOpen = ValueNotifier<bool>(false);
   final _actionBarHovered = ValueNotifier<bool>(false);
@@ -357,6 +361,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       HardwareKeyboard.instance.removeHandler(_handleShiftKey);
     }
     _hovered.dispose();
+    _pressHighlightDelay?.cancel();
     _pressHighlight.dispose();
     _reactionPickerOpen.dispose();
     _actionBarHovered.dispose();
@@ -852,8 +857,34 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           ? (details) =>
                 unawaited(_showActions(context, details.globalPosition))
           : null,
+      onLongPressDown: !desktop && !widget.inboxPreviewMode
+          ? (_) {
+              _pressHighlightDelay?.cancel();
+              _pressHighlightDelay = Timer(
+                kPressTimeout,
+                () => _pressHighlight.value = true,
+              );
+            }
+          : null,
+      // Finger lifted, or a scroll or swipe took the gesture, before the menu
+      // opened. Opening the menu cancels the pointer as well (the navigator does
+      // that on push); by then the delay is cleared and the menu turns the
+      // highlight off when it closes.
+      onLongPressCancel: !desktop && !widget.inboxPreviewMode
+          ? () {
+              final Timer? pending = _pressHighlightDelay;
+              if (pending == null) {
+                return;
+              }
+              pending.cancel();
+              _pressHighlightDelay = null;
+              _pressHighlight.value = false;
+            }
+          : null,
       onLongPressStart: !desktop && !widget.inboxPreviewMode
           ? (details) {
+              _pressHighlightDelay?.cancel();
+              _pressHighlightDelay = null;
               _pressHighlight.value = true;
               unawaited(_showActions(context, details.globalPosition));
             }
