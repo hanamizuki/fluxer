@@ -51,9 +51,10 @@ inside `packaging/monolith/Dockerfile` (target `export`, as in
 and publishes it with its `SHA256SUMS` and the `Dockerfile` as the GitHub
 release `hana-server@<version>`. A build without cache takes one to two hours.
 
-Only this workflow runs in the fork: GitHub keeps the workflows that came with
-the fork disabled, so upstream's CI, which needs upstream's secrets and
-runners, doesn't run here.
+Upstream's workflows run in the fork too (on pull requests, for example), and
+they need upstream's secrets and runners, so they are disabled here with
+`gh workflow disable <name> --repo hanamizuki/fluxer`. Only `fork server dist`
+stays on; disable any other upstream workflow that shows up in Actions.
 
 ## Deploy
 
