@@ -1,0 +1,159 @@
+name: Beta Release (iOS + Android)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  draft-release:
+    name: Draft beta release
+    uses: ./.github/workflows/_draft-beta-release.yml
+    secrets: inherit
+
+  allocate-android-build-number:
+    name: Allocate Android build number
+    runs-on: ubuntu-latest
+    environment: release-builds
+    outputs:
+      build_number: ${{ steps.android_build_number.outputs.build_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - name: Fetch Android build number from Nodus
+        id: android_build_number
+        env:
+          NODUS_CI_TOKEN: ${{ secrets.NODUS_CI_TOKEN }}
+          NODUS_APP: fluxer
+        run: bash .github/scripts/fetch_nodus_android_build_number.sh
+
+  sync-android-release-version:
+    name: Sync Android version on beta branch
+    needs:
+      - draft-release
+      - allocate-android-build-number
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create token
+        id: create-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
+        with:
+          client-id: ${{ vars.FLUXER_CI_APP_ID }}
+          private-key: ${{ secrets.FLUXER_CI_APP_KEY }}
+          owner: fluxerapp
+          repositories: flutter_client
+          permission-contents: write
+
+      - name: Checkout beta
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: beta
+          token: ${{ steps.create-token.outputs.token }}
+          persist-credentials: true
+
+      - name: Resolve beta version name
+        id: beta_version_name
+        env:
+          GH_TOKEN: ${{ steps.create-token.outputs.token }}
+        run: bash .github/scripts/resolve_beta_version_name.sh
+
+      - name: Commit Android release version
+        env:
+          VERSION_NAME: ${{ steps.beta_version_name.outputs.version_name }}
+          BUILD_NUMBER: ${{ needs.allocate-android-build-number.outputs.build_number }}
+          BASE_BRANCH: beta
+          FLUXER_CI_APP_USER_ID: ${{ vars.FLUXER_CI_APP_USER_ID }}
+        run: bash .github/scripts/sync_android_release_version.sh
+
+  android-fcm:
+    name: Android FCM build
+    needs:
+      - draft-release
+      - allocate-android-build-number
+      - sync-android-release-version
+    uses: ./.github/workflows/android-beta-fcm.yml
+    with:
+      android_build_number: ${{ needs.allocate-android-build-number.outputs.build_number }}
+    secrets: inherit
+
+  android-oss:
+    name: Android OSS build
+    needs:
+      - draft-release
+      - allocate-android-build-number
+      - sync-android-release-version
+    uses: ./.github/workflows/android-beta-oss.yml
+    with:
+      android_build_number: ${{ needs.allocate-android-build-number.outputs.build_number }}
+    secrets: inherit
+
+  ios-testflight:
+    name: iOS TestFlight build
+    needs: draft-release
+    uses: ./.github/workflows/ios-beta-testflight.yml
+    secrets: inherit
+
+  publish-release-assets:
+    name: Upload Android assets to draft release
+    needs: [draft-release, android-fcm, android-oss]
+    if: |
+      always() &&
+      needs.draft-release.result == 'success' &&
+      (needs.android-fcm.result == 'success' || needs.android-oss.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download FCM APK artifacts
+        if: needs.android-fcm.result == 'success'
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: beta-fcm-apk
+          path: release-assets/fcm
+
+      - name: Download FCM AAB artifact
+        if: needs.android-fcm.result == 'success'
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: beta-fcm-aab
+          path: release-assets/fcm
+
+      - name: Download OSS APK artifacts
+        if: needs.android-oss.result == 'success'
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: beta-oss-apk
+          path: release-assets/oss
+
+      - name: Create token
+        id: create-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1
+        with:
+          client-id: ${{ vars.FLUXER_CI_APP_ID }}
+          private-key: ${{ secrets.FLUXER_CI_APP_KEY }}
+          owner: fluxerapp
+          repositories: flutter_client
+          permission-contents: write
+
+      - name: Upload Android assets to draft release
+        env:
+          GH_TOKEN: ${{ steps.create-token.outputs.token }}
+          TAG: ${{ needs.draft-release.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            echo "::error::Draft release tag name is missing"
+            exit 1
+          fi
+          shopt -s globstar nullglob
+          assets=(release-assets/**/*.apk release-assets/**/*.aab)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "::error::No Android files found to upload"
+            exit 1
+          fi
+          echo "Uploading ${#assets[@]} Android asset(s) to release $TAG"
+          gh release upload "$TAG" "${assets[@]}" --repo "${{ github.repository }}" --clobber
+          gh release view "$TAG" --repo "${{ github.repository }}"

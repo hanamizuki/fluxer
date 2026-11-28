@@ -1,0 +1,131 @@
+include: package:lint_hard/all.yaml
+
+plugins:
+  riverpod_lint: 3.1.4
+
+analyzer:
+  errors:
+    lines_longer_than_80_chars: ignore
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+    - "dart_sdk/**"
+    - "lib/**/*.fcm.dart"
+    - "lib/**/*.billing.dart"
+    - "packages/fluxer_fcm/**"
+    - "packages/fluxer_billing/**"
+    - "packages/desktop_webview_window/**"
+    - "packages/passkeys_android_fdroid/**"
+    - "**/*.pbjson.dart"
+    - "**/*.pb.dart"
+    - "**/*.pbenum.dart"
+    - "lib/core/synced_preferences/generated/**"
+    - "lib/l10n/generated/**"
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+    - build/**
+    - dart_sdk/**
+
+language:
+  strict-casts: true
+  strict-inference: true
+  strict-raw-types: true
+
+linter:
+  rules:
+    always_declare_return_types: true
+    always_use_package_imports: true
+    prefer_relative_imports: false
+    annotate_overrides: true
+    avoid_catching_errors: true
+    avoid_types_on_closure_parameters: false
+    avoid_dynamic_calls: true
+    avoid_empty_else: true
+    avoid_positional_boolean_parameters: true
+    avoid_print: true
+    avoid_return_types_on_setters: true
+    avoid_returning_null_for_void: true
+    avoid_shadowing_type_parameters: true
+    avoid_unused_constructor_parameters: true
+    await_only_futures: true
+    camel_case_types: true
+    cancel_subscriptions: true
+    close_sinks: true
+    constant_identifier_names: true
+    control_flow_in_finally: true
+    curly_braces_in_flow_control_structures: true
+    deprecated_consistency: true
+    deprecated_member_use_from_same_package: true
+    diagnostic_describe_all_properties: false
+    directives_ordering: true
+    empty_catches: true
+    empty_constructor_bodies: true
+    empty_statements: true
+    exhaustive_cases: true
+    hash_and_equals: true
+    implementation_imports: true
+    library_names: true
+    library_prefixes: true
+    no_duplicate_case_values: true
+    omit_local_variable_types: false
+    omit_obvious_local_variable_types: false
+    omit_obvious_property_types: false
+    no_leading_underscores_for_library_prefixes: true
+    no_leading_underscores_for_local_identifiers: true
+    no_self_assignments: true
+    non_constant_identifier_names: true
+    noop_primitive_operations: true
+    null_check_on_nullable_type_parameter: true
+    null_closures: true
+    parameter_assignments: true
+    prefer_collection_literals: true
+    prefer_conditional_assignment: true
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    prefer_for_elements_to_map_fromIterable: true
+    prefer_function_declarations_over_variables: true
+    prefer_if_null_operators: true
+    prefer_initializing_formals: true
+    prefer_inlined_adds: true
+    prefer_interpolation_to_compose_strings: true
+    prefer_is_empty: true
+    prefer_is_not_empty: true
+    prefer_is_not_operator: true
+    prefer_iterable_whereType: true
+    prefer_null_aware_operators: true
+    prefer_single_quotes: true
+    prefer_spread_collections: true
+    prefer_typing_uninitialized_variables: true
+    recursive_getters: true
+    require_trailing_commas: true
+    secure_pubspec_urls: true
+    slash_for_doc_comments: true
+    test_types_in_equals: true
+    throw_in_finally: true
+    type_init_formals: true
+    unawaited_futures: true
+    unrelated_type_equality_checks: true
+    unnecessary_brace_in_string_interps: true
+    unnecessary_const: true
+    unnecessary_late: true
+    unnecessary_new: true
+    unnecessary_null_aware_assignments: true
+    unnecessary_null_checks: true
+    unnecessary_null_in_if_null_operators: true
+    unnecessary_overrides: true
+    unnecessary_statements: true
+    unnecessary_this: true
+    prefer_expression_function_bodies: false
+    use_function_type_syntax_for_parameters: false
+    use_rethrow_when_possible: true
+    use_super_parameters: true
+    valid_regexps: true
