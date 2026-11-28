@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Fork-only workflow (hanamizuki/fluxer). Pushing a tag named
+# hana-server@<version> builds the linux/amd64 release tarball from that tag,
+# the same way upstream's release-image-set workflow does, and attaches it to a
+# GitHub release together with the Dockerfile that turns it into an image.
+# The server then downloads the release without credentials, see fork/README.md.
+name: fork server dist
+
+on:
+  push:
+    tags:
+      - "hana-server@*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-server-dist
+  cancel-in-progress: false
+
+jobs:
+  dist:
+    name: build and publish the amd64 tarball
+    if: github.repository == 'hanamizuki/fluxer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: resolve the version
+        id: v
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#hana-server@}"
+          # fluxerd orders releases by this calendar version, so it has to be the upstream release we build from.
+          if [[ ! "${version}" =~ ^[0-9]{4}\.[0-9]{4}\.[0-9]+$ ]]; then
+            echo "tag ${GITHUB_REF_NAME} isn't hana-server@<upstream release version>" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+
+      - name: build the native release
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: packaging/monolith/Dockerfile
+          target: export
+          platforms: linux/amd64
+          provenance: false
+          outputs: type=local,dest=${{ runner.temp }}/native
+          build-args: |
+            BUILD_VERSION=${{ steps.v.outputs.version }}
+          cache-from: type=gha,scope=fork-native-amd64
+          cache-to: type=gha,scope=fork-native-amd64,mode=max,ignore-error=true
+        env:
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
+
+      - name: check and publish the release
+        working-directory: ${{ runner.temp }}/native
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          name="fluxer-${VERSION}-linux-amd64.tar.zst"
+          test -f "${name}"
+          sha256sum -c SHA256SUMS
+          tar --zstd -tf "${name}" | grep -qx bin/fluxerd
+          cp "${GITHUB_WORKSPACE}/packaging/monolith/Dockerfile" Dockerfile
+          du -h "${name}"
+          gh release create "${GITHUB_REF_NAME}" "${name}" SHA256SUMS Dockerfile \
+            --repo "${GITHUB_REPOSITORY}" \
+            --verify-tag \
+            --prerelease \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "Fluxer ${VERSION} built from ${GITHUB_SHA} of this fork (upstream fluxer-release@${VERSION} plus the fork's changes). Install it with fork/deploy-server.sh ${VERSION}."
