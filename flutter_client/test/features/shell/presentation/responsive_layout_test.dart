@@ -17,11 +17,12 @@ void main() {
       expect(layoutModeOfSize(const Size(1092, 984)), LayoutMode.mobile);
     });
 
-    test('pins sidebars on foldable inner and small tablet widths', () {
-      expect(isPinnedSidebarLayoutSize(const Size(708, 823)), isTrue);
-      expect(isPinnedSidebarLayoutSize(const Size(750, 832)), isTrue);
-      expect(isPinnedSidebarLayoutSize(const Size(669, 951)), isTrue);
-      expect(isPinnedSidebarLayoutSize(const Size(951, 669)), isTrue);
+    // fork: these sizes get the Discord-style peek drawer instead.
+    test('never pins sidebars on foldable inner and small tablet widths', () {
+      expect(isPinnedSidebarLayoutSize(const Size(708, 823)), isFalse);
+      expect(isPinnedSidebarLayoutSize(const Size(750, 832)), isFalse);
+      expect(isPinnedSidebarLayoutSize(const Size(669, 951)), isFalse);
+      expect(isPinnedSidebarLayoutSize(const Size(951, 669)), isFalse);
     });
 
     test('keeps phone stack on cover and landscape phone widths', () {
@@ -112,14 +113,16 @@ void main() {
       );
     });
 
-    testWidgets('keeps the pinned tablet shell for touch on a small window', (
-      WidgetTester tester,
-    ) async {
-      expect(
-        await resolve(tester, touchPrimary: true, size: const Size(800, 600)),
-        'mobile true',
-      );
-    });
+    // fork: touch keeps the mobile shell here, but with the peek drawer, not the pinned split.
+    testWidgets(
+      'keeps the mobile shell, unpinned, for touch on a small window',
+      (WidgetTester tester) async {
+        expect(
+          await resolve(tester, touchPrimary: true, size: const Size(800, 600)),
+          'mobile false',
+        );
+      },
+    );
 
     testWidgets('keeps the tablet layout for touch on an iPad landscape', (
       WidgetTester tester,
@@ -154,6 +157,35 @@ void main() {
       );
       expect(find.text('yes'), findsOneWidget);
     });
+
+    // fork: where upstream pinned the sidebar, the peek drawer applies.
+    for (final Size size in const <Size>[
+      Size(669, 951),
+      Size(708, 823),
+      Size(750, 832),
+      Size(951, 669),
+    ]) {
+      testWidgets('is true where upstream pinned the sidebar, $size', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(size: size),
+              child: Builder(
+                builder: (BuildContext context) {
+                  return Text(
+                    isCompactWideMobileLayout(context) ? 'yes' : 'no',
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        expect(find.text('yes'), findsOneWidget);
+      });
+    }
 
     testWidgets('is false for phone-width mobile viewports', (
       WidgetTester tester,

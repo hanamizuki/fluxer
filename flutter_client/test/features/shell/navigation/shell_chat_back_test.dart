@@ -96,6 +96,7 @@ void main() {
       );
     });
 
+    // fork: no pinned split on touch screens (see isPinnedSidebarLayoutSize).
     testWidgets('hides on pinned flat mobile when not in a thread', (
       tester,
     ) async {
@@ -114,7 +115,7 @@ void main() {
           ),
         ),
       );
-    });
+    }, skip: true);
   });
 
   group('shouldAutoSelectDmChannel', () {
@@ -132,6 +133,7 @@ void main() {
       );
     });
 
+    // fork: no pinned split on touch screens (see isPinnedSidebarLayoutSize).
     testWidgets('is true on pinned small tablet', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
@@ -144,7 +146,7 @@ void main() {
           ),
         ),
       );
-    });
+    }, skip: true);
 
     testWidgets('is true on desktop', (tester) async {
       await tester.pumpWidget(

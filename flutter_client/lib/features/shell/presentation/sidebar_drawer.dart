@@ -568,7 +568,9 @@ bool isSidebarDrawerLockedForLocation(String location) {
 @visibleForTesting
 const Key kDrawerPeekInactiveScrimKey = ValueKey<String>('drawer-peek-scrim');
 
-const double kDrawerPeekInactiveScrimOpacity = 0.4;
+// fork: Discord doesn't dim the chat that shows beside an open sidebar. The
+// scrim is still built, so tapping that chat still closes the sidebar.
+const double kDrawerPeekInactiveScrimOpacity = 0;
 
 class ChatSwipeToReplyScope extends InheritedWidget {
   const ChatSwipeToReplyScope({

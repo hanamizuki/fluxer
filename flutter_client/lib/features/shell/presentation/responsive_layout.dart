@@ -10,7 +10,9 @@ abstract final class Breakpoints {
 
   static const double tablet = 1100;
 
-  static const double compactWide = 700;
+  // fork: the Discord-style peek drawer takes over every size upstream gave
+  // the pinned split (see isPinnedSidebarLayoutSize), so it starts where that did.
+  static const double compactWide = pinnedShellMinWidth;
 
   static const double pinnedShellMinWidth = 660;
 
@@ -99,15 +101,10 @@ bool shellUsesPhoneChatSlideTransition(BuildContext context) {
   return true;
 }
 
-bool isPinnedSidebarLayoutSize(Size size) {
-  if (layoutReferenceExtentOf(size) < Breakpoints.mobile) {
-    return false;
-  }
-  if (layoutModeOfSize(size) != LayoutMode.mobile) {
-    return false;
-  }
-  return size.width >= Breakpoints.pinnedShellMinWidth;
-}
+// fork: no pinned, resizable split on touch screens (it only ever applied to
+// touch: pointer input at these widths gets the desktop layout). The sidebar
+// slides out over the chat instead and leaves part of it showing, as Discord does.
+bool isPinnedSidebarLayoutSize(Size size) => false;
 
 bool isPinnedSidebarLayout(BuildContext context) =>
     isMobileLayout(context) &&

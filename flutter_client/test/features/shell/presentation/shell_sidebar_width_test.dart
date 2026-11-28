@@ -72,6 +72,6 @@ void main() {
         userPreference: sidebar,
       );
       expect(panel - layout.guildListWidth, sidebar);
-    });
+    }, skip: 'fork: no pinned split, so no sidebar resizing on touch screens');
   });
 }
