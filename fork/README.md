@@ -1,7 +1,8 @@
 # Fork notes (hanamizuki/fluxer)
 
-This fork holds everything we run: the self-hosted Fluxer server and the
-mobile app, built for our own iPhone. The server is this repository, a fork of
+This fork holds everything we run: the self-hosted Fluxer server, the
+mobile app, built for our own iPhone, and the Mac desktop app. The server and
+the desktop app are this repository, a fork of
 [fluxerapp/fluxer](https://github.com/fluxerapp/fluxer). The app lives in
 `flutter_client/`, a `git subtree` of
 [fluxerapp/flutter_client](https://github.com/fluxerapp/flutter_client), which
@@ -12,7 +13,7 @@ upstream keeps in its own repository.
 | Branch | What it is |
 |---|---|
 | `main` | Upstream `main` as it was when we forked. We don't commit to it or keep it current; releases are merged straight into `hana`. |
-| `hana` | The upstream release we run, upstream's app under `flutter_client/`, and our changes. The server and the app are built from here. |
+| `hana` | The upstream release we run, upstream's app under `flutter_client/`, and our changes. The server and both apps are built from here. |
 | feature branches | One per change, opened as a pull request into `hana`. |
 
 For the server we follow upstream **release tags** (`fluxer-release@<version>`),
@@ -21,7 +22,11 @@ changes are kept small and in their own commits (all titled `fork: …`), so
 upstream merges stay clean. Today they are:
 
 - `.github/workflows/fork-server-dist.yaml`: builds the server release tarball on GitHub.
-- `fork/`: these notes, `deploy-server.sh` and `ios-ota.sh`.
+- `fork/`: these notes, `deploy-server.sh`, `ios-ota.sh` and `desktop-mac.sh`.
+- Desktop identity (`fork: our own Mac app identity`): `Fluxer Fork`, app ID
+  `tw.hanamizuki.fluxer.desktop`, signed for development, in `CHANNELS.stable`
+  of `fluxer_desktop/electron-builder.config.cjs` and in
+  `fluxer_desktop/src/common/DesktopIdentity.ts`.
 - `.gitmodules`, `.dockerignore`: the app's submodules, and keeping the app out of the server image.
 - In `flutter_client/`:
   - iOS identity (`fork: sign the iOS app with our own Apple team`): bundle IDs
@@ -147,6 +152,60 @@ with `errSecInternalComponent`.
 
 This build can't receive push notifications: upstream's push relay sends with
 the Fluxer team's APNs key, which can't reach an app signed by another team.
+
+# Desktop app
+
+The Mac app is upstream's Electron shell (`fluxer_desktop/`) around the web
+app (`fluxer_app/`), and it bundles the web app it's built with. It's built
+from `hana`, so it's the same source as the server we run, and it comes along
+with each upstream release we take for the server; there's nothing separate
+to sync. Changes in `flutter_client/` don't show up in it.
+
+It's our own app, installed next to the official one: `Fluxer Fork`, app ID
+`tw.hanamizuki.fluxer.desktop`. Upstream's provisioning profile and the
+entitlements that need it (application identifier, associated domains) belong
+to the Fluxer team, and we have no Developer ID to notarize with, so it's
+signed with an Apple Development certificate and the development channel's
+entitlements. Upstream's updater is off (`FLUXER_OFFLINE=1`), since it would
+download upstream's web app over ours. The app keeps its data in
+`~/Library/Application Support/fluxer-distro`, apart from the official app's
+`fluxer`.
+
+## Build and install
+
+On the Mac that builds it:
+
+```sh
+fork/desktop-mac.sh               # build, sign and stage it for the Mac that uses it
+fork/desktop-mac.sh --no-stage    # build and sign only: fluxer_desktop/dist-electron/mac-arm64/
+```
+
+It installs the dependencies as `fluxer_desktop/PACKAGING.md` does, builds the
+stable channel offline with `BUILD_VERSION` set to the upstream release the
+commit is based on, has electron-builder package and sign `Fluxer Fork.app`,
+checks the signature and copies the app into the staging folder
+(`FLUXER_DESKTOP_DIR`), where the previous build stays as
+`Fluxer Fork.prev.app`. It writes `install.sh` next to it and prints the
+command for the other Mac:
+
+```sh
+ssh <build Mac> cat <staging folder>/install.sh | bash                # install the latest build
+ssh <build Mac> cat <staging folder>/install.sh | bash -s -- --prev   # roll back to the one before
+```
+
+That copies the app over ssh, checks the signature, quits the running copy,
+replaces `/Applications/Fluxer Fork.app` and opens it. Copied this way the app
+isn't quarantined, so Gatekeeper opens it without notarization; downloaded
+with a browser, it would be blocked. The Mac that uses the app has to reach
+the build Mac over ssh, not the other way round.
+
+The build needs Node 26, pnpm (the `packageManager` version), rustup with the
+`rust-toolchain.toml` toolchain and its `wasm32-unknown-unknown` target,
+Homebrew `llvm` (the script points the WebAssembly C builds at it, because
+Xcode has no `llvm-ar`) and an Apple Development certificate in the login
+keychain; the build installs `wasm-bindgen-cli` itself. Run it in a desktop
+session, or a tmux whose login keychain is unlocked: over a plain SSH session
+codesign fails with `errSecInternalComponent`.
 
 # Sending changes upstream
 
