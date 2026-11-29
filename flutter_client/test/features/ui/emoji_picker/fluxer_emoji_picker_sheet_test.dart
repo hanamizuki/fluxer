@@ -263,4 +263,33 @@ void main() {
       isEmpty,
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // fork: Discord-like sheet widths on large touch screens.
+  test('sheets take 3/4 of the width, between 500 and 640', () {
+    expect(fluxerSheetMaxWidth(390), 500);
+    expect(fluxerSheetMaxWidth(670), 502.5);
+    expect(fluxerSheetMaxWidth(1180), 640);
+  });
+
+  testWidgets('sheets are centered at 3/4 width on an unfolded foldable', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1340, 1800);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_buildTestApp());
+
+    for (final String opener in <String>['open', 'plain']) {
+      await tester.tap(find.text(opener));
+      await tester.pumpAndSettle();
+      final Rect sheet = _sheetSurfaceRect(tester);
+      expect(sheet.width, 502.5, reason: opener);
+      expect(sheet.center.dx, 335, reason: opener);
+
+      // The uncovered sides dismiss the sheet like the rest of the scrim.
+      await tester.tapAt(Offset(20, sheet.center.dy));
+      await tester.pumpAndSettle();
+      expect(find.byType(FluxerBottomSheetDragHandle), findsNothing);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

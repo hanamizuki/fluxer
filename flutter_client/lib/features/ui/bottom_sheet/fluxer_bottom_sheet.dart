@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/providers/app/obscuring_overlay_tracker_provider
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/core/zoom/fluxer_app_zoom.dart';
 import 'package:fluxer_app/features/shell/foldable/crease_overlay_layout.dart';
 import 'package:fluxer_app/features/shell/foldable/device_fold_posture.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -84,6 +85,12 @@ AnimationStyle fluxerBottomSheetAnimationStyle(
   );
 }
 
+// fork: Discord-like centered sheets, about 3/4 of a large touch screen's width;
+// Material's 640 default looks edge-to-edge on an unfolded foldable. The 500
+// floor keeps phones full width and short wide screens from tall, cramped sheets.
+double fluxerSheetMaxWidth(double screenWidth) =>
+    (screenWidth * 0.75).clamp(500, 640);
+
 bool _resolveSheetRootNavigator(BuildContext context, bool? useRootNavigator) {
   return useRootNavigator ?? resolveShellPopupUseRootNavigator(context);
 }
@@ -134,6 +141,11 @@ Future<T?> _pushFluxerSheetRoute<T>(
     enableDrag: false,
     useSafeArea: useSafeArea,
     sheetAnimationStyle: animationStyle,
+    constraints: BoxConstraints(
+      maxWidth: fluxerSheetMaxWidth(
+        FluxerAppZoom.mediaQueryOfView(context).size.width,
+      ),
+    ),
   );
   _lastSheetByNavigator[navigator] = route;
   return navigator.push(route);
@@ -723,9 +735,13 @@ Widget _wrapBottomSheetSurface({
 }
 
 bool _fluxerSheetDrivesBackdrop(BuildContext context) {
+  final double width = FluxerAppZoom.mediaQueryOfView(context).size.width;
   return isMobileLayout(context) &&
       Theme.of(context).platform != TargetPlatform.android &&
-      !MediaQuery.disableAnimationsOf(context);
+      !MediaQuery.disableAnimationsOf(context) &&
+      // fork: a narrowed, centered sheet leaves the receding screen in view on
+      // both sides, where the shrink looks broken; keep it still and only dim it.
+      fluxerSheetMaxWidth(width) >= width;
 }
 
 class _FluxerSheetKeyboardInset extends StatefulWidget {
