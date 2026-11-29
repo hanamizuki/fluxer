@@ -1856,6 +1856,9 @@ module.exports = {
 		notarize: channel.notarize,
 		sign: {
 			type: 'development', // fork: sign with an Apple Development certificate, see CHANNELS.stable
+			// fork: the bundled web app has no Mach-O code, and signing its ~1,700 fonts and images one
+			// by one took ten minutes; the app's seal still covers them.
+			ignore: '/app\\.asar\\.unpacked/dist/renderer/',
 			hardenedRuntime: true,
 			...(channel.provisioningProfile ? {provisioningProfile: channel.provisioningProfile} : {}),
 			entitlements: channel.macEntitlements,
