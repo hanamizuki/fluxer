@@ -27,6 +27,8 @@ upstream merges stay clean. Today they are:
   `tw.hanamizuki.fluxer.desktop`, signed for development, in `CHANNELS.stable`
   of `fluxer_desktop/electron-builder.config.cjs` and in
   `fluxer_desktop/src/common/DesktopIdentity.ts`.
+- `fork: don't sign the bundled web app's files one by one` (`mac.sign.ignore`
+  in the same file): signing them took ten minutes of every desktop build.
 - `.gitmodules`, `.dockerignore`: the app's submodules, and keeping the app out of the server image.
 - In `flutter_client/`:
   - iOS identity (`fork: sign the iOS app with our own Apple team`): bundle IDs
