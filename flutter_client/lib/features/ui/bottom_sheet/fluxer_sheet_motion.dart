@@ -81,6 +81,7 @@ class FluxerSheetRoute<T> extends ModalBottomSheetRoute<T>
     super.enableDrag,
     super.useSafeArea,
     super.sheetAnimationStyle,
+    super.constraints,
   }) : _inputLocked = ValueNotifier<bool>(inputLockout > Duration.zero);
 
   static FluxerSheetRoute<dynamic>? _scrimHandoff;
