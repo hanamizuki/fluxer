@@ -735,9 +735,13 @@ Widget _wrapBottomSheetSurface({
 }
 
 bool _fluxerSheetDrivesBackdrop(BuildContext context) {
+  final double width = FluxerAppZoom.mediaQueryOfView(context).size.width;
   return isMobileLayout(context) &&
       Theme.of(context).platform != TargetPlatform.android &&
-      !MediaQuery.disableAnimationsOf(context);
+      !MediaQuery.disableAnimationsOf(context) &&
+      // fork: a narrowed, centered sheet leaves the receding screen in view on
+      // both sides, where the shrink looks broken; keep it still and only dim it.
+      fluxerSheetMaxWidth(width) >= width;
 }
 
 class _FluxerSheetKeyboardInset extends StatefulWidget {

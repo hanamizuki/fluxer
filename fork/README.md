@@ -32,6 +32,7 @@ upstream merges stay clean. Today they are:
   - `fork: Discord-style sidebar on large touch screens`.
   - `fork: light up a held message before its menu opens`.
   - `fork: Discord-width bottom sheets on large touch screens`.
+  - `fork: keep the screen still behind narrowed sheets`.
 
 Host names, addresses and paths of our machines never go into this public
 repository. The scripts read them from a private env file (`FLUXER_FORK_ENV`,

@@ -35,8 +35,12 @@ class _Stack {
     return barrier.color?.a ?? 0;
   }
 
-  Future<void> pump({bool reduceMotion = false, bool nested = false}) async {
-    tester.view.physicalSize = const Size(402 * 3, 874 * 3);
+  Future<void> pump({
+    bool reduceMotion = false,
+    bool nested = false,
+    Size size = const Size(402, 874),
+  }) async {
+    tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
     tester.view.padding = const FakeViewPadding(top: 62 * 3);
     tester.view.viewPadding = const FakeViewPadding(top: 62 * 3);
@@ -285,6 +289,19 @@ void main() {
     expect(stack.lower, rectMoreOrLessEquals(lowerBefore));
     expect(stack.shell, rectMoreOrLessEquals(shellBefore));
     expect(stack.upperScrimAlpha, greaterThan(0.2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // fork: narrowed sheets on large touch screens leave the screen behind still.
+  testWidgets('a narrowed sheet on an unfolded foldable only dims the screen', (
+    WidgetTester tester,
+  ) async {
+    final _Stack stack = _Stack(tester);
+    await stack.pump(size: const Size(670, 900));
+    final Rect shellAlone = stack.shell;
+    await stack.openLower();
+
+    expect(stack.lower.width, lessThan(shellAlone.width * 0.8));
+    expect(stack.shell, rectMoreOrLessEquals(shellAlone));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('Android keeps every layer still under a stacked sheet', (
