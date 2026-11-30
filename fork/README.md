@@ -33,6 +33,12 @@ upstream merges stay clean. Today they are:
   sidebar. Choose **Select threads** in a thread's context menu, then use
   **Close** or the **More options** menu. Each action shows how many selected
   threads it can affect. Failed actions leave those threads selected for retry.
+- Thread member lists on Mac and iOS (the side panel, the members popout and
+  sheet) show **Joined** first: everyone who joined the thread, whatever their
+  role or status. Below it come the others who can see the thread, in the
+  channel member list's groups (hoisted roles, Online, Offline). They come
+  from the parent channel's member list; a private thread keeps only its
+  thread moderators there. Only the parent list's first 100 rows are read.
 - `.gitmodules`, `.dockerignore`: the app's submodules, and keeping the app out of the server image.
 - In `flutter_client/`:
   - iOS identity (`fork: sign the iOS app with our own Apple team`): bundle IDs
