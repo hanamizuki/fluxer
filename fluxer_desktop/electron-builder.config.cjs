@@ -54,6 +54,19 @@ const CHANNELS = {
 		provisioningProfile: null,
 	},
 };
+// fork: our stable build is our own Mac app, installed next to the official one, so it
+// gets its own name and app ID (keep them in sync with src/common/DesktopIdentity.ts).
+// Upstream's provisioning profile and the entitlements that need it belong to the
+// Fluxer team, and we have no Developer ID to notarize with, so it signs like the
+// development channel. See fork/README.md, "Desktop app".
+Object.assign(CHANNELS.stable, {
+	productName: 'Fluxer Fork',
+	artifactProductName: 'Fluxer-Fork',
+	appId: 'tw.hanamizuki.fluxer.desktop',
+	macEntitlements: CHANNELS.development.macEntitlements,
+	notarize: false,
+	provisioningProfile: null,
+});
 const buildChannel = process.env.BUILD_CHANNEL || 'stable';
 const channel = CHANNELS[buildChannel];
 
@@ -1842,6 +1855,10 @@ module.exports = {
 		darkModeSupport: true,
 		notarize: channel.notarize,
 		sign: {
+			type: 'development', // fork: sign with an Apple Development certificate, see CHANNELS.stable
+			// fork: the bundled web app has no Mach-O code, and signing its ~1,700 fonts and images one
+			// by one took ten minutes; the app's seal still covers them.
+			ignore: '/app\\.asar\\.unpacked/dist/renderer/',
 			hardenedRuntime: true,
 			...(channel.provisioningProfile ? {provisioningProfile: channel.provisioningProfile} : {}),
 			entitlements: channel.macEntitlements,
