@@ -13062,6 +13062,31 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get threadArchive => '关闭子区';
 
   @override
+  String get threadSelectThreads => 'Select threads';
+
+  @override
+  String threadCloseSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Close $count threads',
+      one: 'Close 1 thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not close $count threads.',
+      one: 'Could not close 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get threadUnarchive => '重新开启子区';
 
   @override
@@ -29856,6 +29881,19 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get threadArchive => '關閉討論串';
+
+  @override
+  String get threadSelectThreads => '選取討論串';
+
+  @override
+  String threadCloseSelected(int count) {
+    return '關閉 $count 個討論串';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    return '有 $count 個討論串無法關閉。';
+  }
 
   @override
   String get threadUnarchive => '重新開啟討論串';

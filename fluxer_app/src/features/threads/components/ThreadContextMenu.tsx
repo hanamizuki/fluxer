@@ -8,9 +8,10 @@ import {observer} from 'mobx-react-lite';
 interface ThreadContextMenuProps {
 	thread: Channel;
 	onClose: () => void;
+	onSelectThreads?: () => void;
 }
 
-export const ThreadContextMenu = observer(({thread, onClose}: ThreadContextMenuProps) => {
-	const {groups} = useThreadMenuData(thread, {onClose});
+export const ThreadContextMenu = observer(({thread, onClose, onSelectThreads}: ThreadContextMenuProps) => {
+	const {groups} = useThreadMenuData(thread, {onClose, onSelectThreads});
 	return <DataMenuRenderer groups={groups} data-flx="threads.thread-context-menu.data-menu-renderer" />;
 });

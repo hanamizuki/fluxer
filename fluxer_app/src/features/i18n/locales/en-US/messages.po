@@ -9138,6 +9138,11 @@ msgstr "Cloning is turned off"
 msgid "Close"
 msgstr "Close"
 
+#. Button that archives the selected threads in the sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Close {count, plural, one {# thread} other {# threads}}"
+msgstr "Close {count, plural, one {# thread} other {# threads}}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Close account"
@@ -10953,6 +10958,11 @@ msgstr "Copying image..."
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Corrupted installation nagbar"
 msgstr "Corrupted installation nagbar"
+
+#. Notice after some selected threads could not be archived. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not close {count, plural, one {# thread} other {# threads}}."
+msgstr "Could not close {count, plural, one {# thread} other {# threads}}."
 
 #. Error title shown when creating a new account recovery kit fails.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
@@ -32536,6 +32546,11 @@ msgstr "Select the account you want to sign in with on your new device."
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "Select the next match of the selection"
 msgstr "Select the next match of the selection"
+
+#. Enter multi-selection mode in the channel sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Select threads"
+msgstr "Select threads"
 
 #. Aria label for the voice processing radio group in the voice settings tab. Keep it concise.
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx

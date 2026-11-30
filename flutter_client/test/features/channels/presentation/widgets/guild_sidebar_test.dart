@@ -14,6 +14,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart'
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
+import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
@@ -51,12 +52,14 @@ import 'package:fluxer_app/features/mature_content/providers/mature_content_agre
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
+import 'package:fluxer_app/features/threads/data/threads_repository.dart';
+import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
-import 'package:fluxer_dart/export.dart' show FluxerClient;
+import 'package:fluxer_dart/export.dart' show ChannelResponse, FluxerClient;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -90,6 +93,80 @@ class _GuildSwitchTestHarness {
 }
 
 void main() {
+  testWidgets('sidebar bulk close keeps only failed threads selected', (
+    tester,
+  ) async {
+    _setMobileSurface(tester);
+    const List<Channel> threads = <Channel>[
+      Channel(
+        id: 't1',
+        guildId: _guildId,
+        parentId: 'c1',
+        type: ChannelType.publicThread,
+        name: 'first thread',
+      ),
+      Channel(
+        id: 't2',
+        guildId: _guildId,
+        parentId: 'c2',
+        type: ChannelType.publicThread,
+        name: 'second thread',
+      ),
+    ];
+    final _BulkCloseTestRepository repository = _BulkCloseTestRepository();
+    await tester.pumpWidget(
+      _buildTestApp(
+        overrides: <Override>[
+          ..._buildOverrides(channelListState: _state()),
+          sidebarThreadsByParentProvider(_guildId).overrideWithValue(
+            <String, List<Channel>>{
+              'c1': <Channel>[threads.first],
+              'c2': <Channel>[threads.last],
+            },
+          ),
+          threadsRepositoryProvider.overrideWithValue(repository),
+          for (final Channel thread in threads) ...[
+            channelByIdProvider(thread.id).overrideWithValue(AsyncData(thread)),
+            threadMembershipProvider(
+              thread.id,
+            ).overrideWith((ref) => Stream.value(null)),
+            threadActorContextProvider(thread.id).overrideWithValue(
+              const ThreadActorContext(
+                permissions: 0,
+                isThreadOwner: true,
+                thread: ThreadFacts(type: 11),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    await _pumpSidebar(tester);
+    await tester.longPress(find.text('first thread'));
+    await _pumpSidebar(tester);
+    await tester.tap(find.text(testL10n.threadSelectThreads));
+    await _pumpSidebar(tester);
+    expect(find.text(testL10n.threadCloseSelected(1)), findsOneWidget);
+
+    await tester.tap(find.text('second thread'));
+    await _pumpSidebar(tester);
+    await tester.tap(find.text(testL10n.threadCloseSelected(2)));
+    await _pumpSidebar(tester);
+    expect(repository.attempts, <String>['t1', 't2']);
+    expect(find.text(testL10n.threadCloseSelected(1)), findsOneWidget);
+    final List<FluxerCheckbox> checkboxes = tester
+        .widgetList<FluxerCheckbox>(find.byType(FluxerCheckbox))
+        .toList();
+    expect(checkboxes.map((box) => box.value), <bool>[false, true]);
+
+    await tester.tap(find.text(testL10n.threadCloseSelected(1)));
+    await _pumpSidebar(tester);
+    expect(repository.attempts, <String>['t1', 't2', 't2']);
+    expect(find.byType(FluxerCheckbox), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await releaseTestWidgetTree(tester);
+  });
+
   group('GuildSidebar loading skeleton', () {
     testWidgets('shows skeleton before initial channel list is received', (
       tester,
@@ -2717,4 +2794,27 @@ class _RecordingAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _BulkCloseTestRepository extends Fake implements ThreadsRepository {
+  final List<String> attempts = <String>[];
+
+  @override
+  Future<ChannelResponse> update({
+    required String guildId,
+    required String threadId,
+    required Map<String, Object?> body,
+  }) async {
+    expect(guildId, _guildId);
+    expect(body, <String, Object?>{'archived': true});
+    final bool shouldFail = threadId == 't2' && !attempts.contains(threadId);
+    attempts.add(threadId);
+    if (shouldFail) {
+      throw StateError('Update failed');
+    }
+    return ChannelResponse.fromJson(<String, Object?>{
+      'id': threadId,
+      'type': 11,
+    });
+  }
 }

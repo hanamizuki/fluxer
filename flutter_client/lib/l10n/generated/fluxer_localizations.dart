@@ -22904,6 +22904,24 @@ abstract class FluxerLocalizations {
   /// **'Close thread'**
   String get threadArchive;
 
+  /// Enter multi-selection mode in the channel sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Select threads'**
+  String get threadSelectThreads;
+
+  /// Button that archives the selected threads in the sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Close 1 thread} other{Close {count} threads}}'**
+  String threadCloseSelected(int count);
+
+  /// Notice when some selected threads stay open and selected after a bulk close.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Could not close 1 thread.} other{Could not close {count} threads.}}'**
+  String threadCloseSelectedFailed(int count);
+
   /// Action that unarchives an archived thread.
   ///
   /// In en, this message translates to:

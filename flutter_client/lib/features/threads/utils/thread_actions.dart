@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
+import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -125,6 +126,35 @@ Future<bool> setThreadArchived(
   required bool archived,
 }) =>
     updateThread(context, ref, thread, <String, Object?>{'archived': archived});
+
+bool canArchiveThread(Channel thread, ThreadActorContext? actor) =>
+    actor != null &&
+    !thread.isArchivedThread &&
+    threadPatchRequirement(
+          const ThreadPatch(archived: true),
+          thread.flags ?? 0,
+          actor,
+        ) ==
+        null;
+
+Future<Set<String>> closeSelectedThreads(
+  Set<String> threadIds, {
+  required Future<void> Function(String) close,
+  required bool Function() isCurrent,
+}) async {
+  final Set<String> failed = <String>{};
+  for (final String id in threadIds) {
+    if (!isCurrent()) {
+      break;
+    }
+    try {
+      await close(id);
+    } on Object {
+      failed.add(id);
+    }
+  }
+  return failed;
+}
 
 Future<bool> setThreadLocked(
   BuildContext context,

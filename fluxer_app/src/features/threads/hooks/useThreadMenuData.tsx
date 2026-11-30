@@ -55,7 +55,14 @@ import UserSettings from '@app/features/user/state/UserSettings';
 import * as FormUtils from '@app/lib/forms';
 import type {I18n} from '@lingui/core';
 import {useLingui} from '@lingui/react/macro';
-import {ArchiveIcon, ArrowsOutSimpleIcon, LockSimpleIcon, LockSimpleOpenIcon, SignInIcon} from '@phosphor-icons/react';
+import {
+	ArchiveIcon,
+	ArrowsOutSimpleIcon,
+	CheckSquareIcon,
+	LockSimpleIcon,
+	LockSimpleOpenIcon,
+	SignInIcon,
+} from '@phosphor-icons/react';
 
 export function reportThreadActionError(i18n: I18n, error: unknown): void {
 	ToastCommands.createToast({
@@ -129,7 +136,10 @@ export function buildThreadNotificationItems(i18n: I18n, thread: Channel): Array
 	}));
 }
 
-export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => void}): {groups: Array<MenuGroupType>} {
+export function useThreadMenuData(
+	thread: Channel,
+	{onClose, onSelectThreads}: {onClose: () => void; onSelectThreads?: () => void},
+): {groups: Array<MenuGroupType>} {
 	const {i18n} = useLingui();
 	const deleteMyMessagesInChannel = useDeleteMyMessagesInChannel();
 	const joined = ThreadMemberships.isMember(thread.id);
@@ -211,6 +221,16 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 				onClose();
 			},
 		});
+		if (!archived && onSelectThreads) {
+			manageItems.push({
+				icon: <CheckSquareIcon size={20} data-flx="threads.use-thread-menu-data.select-threads-icon" />,
+				label: i18n._(D.SELECT_THREADS_DESCRIPTOR),
+				onClick: () => {
+					onClose();
+					onSelectThreads();
+				},
+			});
+		}
 	}
 	if (moderator) {
 		manageItems.push({

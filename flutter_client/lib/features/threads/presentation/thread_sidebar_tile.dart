@@ -38,6 +38,9 @@ class ThreadSidebarTile extends ConsumerWidget {
     required this.guildId,
     required this.isLast,
     this.tileKey,
+    this.onSelectThreads,
+    this.checked,
+    this.onToggleThread,
     super.key,
   });
 
@@ -45,6 +48,9 @@ class ThreadSidebarTile extends ConsumerWidget {
   final String guildId;
   final bool isLast;
   final GlobalKey? tileKey;
+  final VoidCallback? onSelectThreads;
+  final bool? checked;
+  final VoidCallback? onToggleThread;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,6 +105,23 @@ class ThreadSidebarTile extends ConsumerWidget {
         ? baseColor.withValues(alpha: baseColor.a * 0.5)
         : baseColor;
     final bool desktop = usesDesktopPointerUi(context);
+    final bool? checked = this.checked;
+    final bool canToggle =
+        checked != null &&
+        onToggleThread != null &&
+        (checked ||
+            canArchiveThread(
+              thread,
+              ref.watch(threadActorContextProvider(thread.id)),
+            ));
+    void showMenu() => unawaited(
+      showThreadMenuSheet(
+        context,
+        ref,
+        thread,
+        onSelectThreads: onSelectThreads,
+      ),
+    );
     final double spineInset = desktop
         ? _kDesktopThreadSpineInset
         : _kThreadSpineInset;
@@ -127,75 +150,105 @@ class ThreadSidebarTile extends ConsumerWidget {
           children: <Widget>[
             SizedBox(width: spineInset + _kThreadSpineWidth),
             Expanded(
-              child: FluxerSelectableRow(
-                isSelected: isSelected,
-                selectedColor: desktop
-                    ? context.colors.surfaceInteractiveSelectedBg
-                    : context.colors.backgroundModifierSelected,
-                hoverColor: desktop
-                    ? context.colors.surfaceInteractiveHoverBg
-                    : null,
-                pressedColor: desktop
-                    ? context.colors.surfaceInteractiveHoverBg
-                    : null,
-                borderRadius: desktop
-                    ? context.layout.radiusMd
-                    : BorderRadius.circular(4),
-                margin: desktop
-                    ? const EdgeInsetsDirectional.only(end: 8, top: 1)
-                    : const EdgeInsetsDirectional.only(
-                        end: 5,
-                        top: 1,
-                        bottom: 1,
-                      ),
-                padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 8, 6),
-                semanticLabel: navigationItemSemanticLabel(
-                  l10n: FluxerLocalizations.of(context),
-                  name: title,
-                  isSelected: isSelected,
-                  hasUnread: showUnreadIndicator,
-                  mentionCount: showMentionBadge ? mentionCount : 0,
-                  isMuted: muted,
-                ),
-                onTap: () => unawaited(
-                  openThread(context, ref, thread, fromParent: false),
-                ),
-                onLongPress: () =>
-                    unawaited(showThreadMenuSheet(context, ref, thread)),
-                onSecondaryTapUp: (_) =>
-                    unawaited(showThreadMenuSheet(context, ref, thread)),
-                childBuilder: (BuildContext context, Set<WidgetState> states) =>
-                    Row(
-                      children: <Widget>[
-                        Expanded(
+              child: checked != null
+                  ? Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 8, 0),
+                      child: SizedBox(
+                        height: 44,
+                        child: FluxerCheckbox(
+                          value: checked,
+                          enabled: canToggle,
+                          label: title,
+                          onChanged: (_) => onToggleThread?.call(),
                           child: Text(
                             title,
-                            style: context.textStyles.channelName.copyWith(
-                              color:
-                                  desktop &&
-                                      !isSelected &&
-                                      states.contains(WidgetState.hovered)
-                                  ? (muted
-                                        ? context.colors.textChat.withValues(
-                                            alpha:
-                                                context.colors.textChat.a * 0.5,
-                                          )
-                                        : context.colors.textChat)
-                                  : textColor,
-                              fontSize: 14,
-                              height: 20 / 14,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.channelName.copyWith(
+                              color: canToggle
+                                  ? context.colors.textPrimary
+                                  : context.colors.textTertiaryMuted,
+                            ),
                           ),
                         ),
-                        if (showMentionBadge) ...<Widget>[
-                          const SizedBox(width: 4),
-                          FluxerBadge.count(count: mentionCount),
-                        ],
-                      ],
+                      ),
+                    )
+                  : FluxerSelectableRow(
+                      isSelected: isSelected,
+                      selectedColor: desktop
+                          ? context.colors.surfaceInteractiveSelectedBg
+                          : context.colors.backgroundModifierSelected,
+                      hoverColor: desktop
+                          ? context.colors.surfaceInteractiveHoverBg
+                          : null,
+                      pressedColor: desktop
+                          ? context.colors.surfaceInteractiveHoverBg
+                          : null,
+                      borderRadius: desktop
+                          ? context.layout.radiusMd
+                          : BorderRadius.circular(4),
+                      margin: desktop
+                          ? const EdgeInsetsDirectional.only(end: 8, top: 1)
+                          : const EdgeInsetsDirectional.only(
+                              end: 5,
+                              top: 1,
+                              bottom: 1,
+                            ),
+                      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 8, 6),
+                      semanticLabel: navigationItemSemanticLabel(
+                        l10n: FluxerLocalizations.of(context),
+                        name: title,
+                        isSelected: isSelected,
+                        hasUnread: showUnreadIndicator,
+                        mentionCount: showMentionBadge ? mentionCount : 0,
+                        isMuted: muted,
+                      ),
+                      onTap: () => unawaited(
+                        openThread(context, ref, thread, fromParent: false),
+                      ),
+                      onLongPress: showMenu,
+                      onSecondaryTapUp: (_) => showMenu(),
+                      childBuilder:
+                          (BuildContext context, Set<WidgetState> states) =>
+                              Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      title,
+                                      style: context.textStyles.channelName
+                                          .copyWith(
+                                            color:
+                                                desktop &&
+                                                    !isSelected &&
+                                                    states.contains(
+                                                      WidgetState.hovered,
+                                                    )
+                                                ? (muted
+                                                      ? context.colors.textChat
+                                                            .withValues(
+                                                              alpha:
+                                                                  context
+                                                                      .colors
+                                                                      .textChat
+                                                                      .a *
+                                                                  0.5,
+                                                            )
+                                                      : context.colors.textChat)
+                                                : textColor,
+                                            fontSize: 14,
+                                            height: 20 / 14,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (showMentionBadge) ...<Widget>[
+                                    const SizedBox(width: 4),
+                                    FluxerBadge.count(count: mentionCount),
+                                  ],
+                                ],
+                              ),
                     ),
-              ),
             ),
           ],
         ),

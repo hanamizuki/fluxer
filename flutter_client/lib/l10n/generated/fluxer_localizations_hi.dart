@@ -13884,6 +13884,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadArchive => 'थ्रेड बंद करें';
 
   @override
+  String get threadSelectThreads => 'Select threads';
+
+  @override
+  String threadCloseSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Close $count threads',
+      one: 'Close 1 thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not close $count threads.',
+      one: 'Could not close 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get threadUnarchive => 'थ्रेड फिर से खोलें';
 
   @override

@@ -45,7 +45,7 @@ import Channels from '@app/features/channel/state/Channels';
 import {hasForumUnread} from '@app/features/forum/state/ForumReadState';
 import * as GuildCommands from '@app/features/guild/commands/GuildCommands';
 import type {Guild} from '@app/features/guild/models/Guild';
-import {MEMBERS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {CANCEL_DESCRIPTOR, MEMBERS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {isKeyboardActivationKey} from '@app/features/input/utils/KeyboardUtils';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import Permission from '@app/features/permissions/state/Permission';
@@ -54,9 +54,12 @@ import {failureCode} from '@app/features/platform/utils/ResponseInspection';
 import ReadStates from '@app/features/read_state/state/ReadStates';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {SidebarThreadList} from '@app/features/threads/components/SidebarThreadList';
+import {useBulkCloseThreads} from '@app/features/threads/hooks/useBulkCloseThreads';
 import ThreadGuilds from '@app/features/threads/state/ThreadGuilds';
 import {getSidebarThreadActivity} from '@app/features/threads/utils/SidebarThreadActivity';
+import {CLOSE_SELECTED_THREADS_DESCRIPTOR} from '@app/features/threads/utils/ThreadMessageDescriptors';
 import {ChannelListContextMenu} from '@app/features/ui/action_menu/ChannelListContextMenu';
+import {Button} from '@app/features/ui/button/Button';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
 import * as DimensionCommands from '@app/features/ui/commands/DimensionCommands';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
@@ -177,6 +180,7 @@ interface ChannelListContentProps {
 }
 export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelListContentProps) => {
 	const threadsActive = ThreadGuilds.isActive(guild.id);
+	const bulkClose = useBulkCloseThreads(guild.id, threadsActive);
 	const {i18n} = useLingui();
 	const channels = Channels.getGuildChannels(guild.id);
 	const location = useLocation();
@@ -530,6 +534,28 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 			className={styles.channelListScrollerWrapper}
 			data-flx="app.channel-list-content.channel-list-scroller-wrapper"
 		>
+			{bulkClose.selectedIds && (
+				<div className={styles.bulkCloseActions} data-flx="app.channel-list-content.bulk-close-actions">
+					<Button
+						small
+						submitting={bulkClose.closing}
+						disabled={!bulkClose.selectedIds.size}
+						onClick={() => void bulkClose.close()}
+						data-flx="app.channel-list-content.close-selected-threads"
+					>
+						{i18n._(CLOSE_SELECTED_THREADS_DESCRIPTOR, {count: bulkClose.selectedIds.size})}
+					</Button>
+					<Button
+						small
+						variant="secondary"
+						disabled={bulkClose.closing}
+						onClick={bulkClose.cancel}
+						data-flx="app.channel-list-content.cancel-thread-selection"
+					>
+						{i18n._(CANCEL_DESCRIPTOR)}
+					</Button>
+				</div>
+			)}
 			<Scroller
 				ref={scrollerRef}
 				className={clsx(styles.channelListScroller, showIntegratedBanner && styles.channelListScrollerOverBanner)}
@@ -666,6 +692,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 												guildId={guild.id}
 												parentId={ch.id}
 												collapsed={group.isCollapsed}
+												bulkClose={bulkClose}
 												data-flx="app.channel-list-content.sidebar-thread-list"
 											/>
 										</React.Fragment>

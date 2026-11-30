@@ -9138,6 +9138,11 @@ msgstr "已關閉複製功能"
 msgid "Close"
 msgstr "關閉"
 
+#. Button that archives the selected threads in the sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Close {count, plural, one {# thread} other {# threads}}"
+msgstr "關閉 {count} 個討論串"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Close account"
@@ -10953,6 +10958,11 @@ msgstr "正在複製圖片…"
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Corrupted installation nagbar"
 msgstr "安裝損毀提示列"
+
+#. Notice after some selected threads could not be archived. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not close {count, plural, one {# thread} other {# threads}}."
+msgstr "有 {count} 個討論串無法關閉。"
 
 #. Error title shown when creating a new account recovery kit fails.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
@@ -32536,6 +32546,11 @@ msgstr "選擇您想在新裝置上登入的帳號。"
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "Select the next match of the selection"
 msgstr "選取下一個符合選取內容的項目"
+
+#. Enter multi-selection mode in the channel sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Select threads"
+msgstr "選取討論串"
 
 #. Aria label for the voice processing radio group in the voice settings tab. Keep it concise.
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx

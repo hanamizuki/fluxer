@@ -108,6 +108,77 @@ class _GuildSidebarChannelListState
   GuildSidebarScrollStore? _scrollStore;
   final _PendingGuildScrollOffset _pendingScroll = _PendingGuildScrollOffset();
   Widget? _inactiveList;
+  Set<String>? _selectedThreadIds;
+  bool _closingThreads = false;
+
+  void _startSelectingThreads(String id) {
+    if (mounted && widget.isActive && _selectedThreadIds == null) {
+      setState(() => _selectedThreadIds = <String>{id});
+    }
+  }
+
+  void _toggleSelectedThread(String id) {
+    final Set<String>? selected = _selectedThreadIds;
+    if (_closingThreads || selected == null) {
+      return;
+    }
+    setState(() {
+      if (!selected.remove(id)) {
+        selected.add(id);
+      }
+    });
+  }
+
+  void _cancelSelectingThreads() {
+    if (!_closingThreads) {
+      setState(() => _selectedThreadIds = null);
+    }
+  }
+
+  Future<void> _closeSelectedThreads() async {
+    final Set<String>? selected = _selectedThreadIds;
+    if (_closingThreads || selected == null || selected.isEmpty) {
+      return;
+    }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String? userId = accountUserIdOrNull(ref);
+    bool isCurrent() =>
+        mounted &&
+        widget.isActive &&
+        identical(_selectedThreadIds, selected) &&
+        accountUserIdOrNull(ref) == userId;
+    final ThreadsRepository repository = ref.read(threadsRepositoryProvider);
+    setState(() => _closingThreads = true);
+    final Set<String> failed = await closeSelectedThreads(
+      selected,
+      close: (String id) async {
+        final Channel? thread = ref.read(channelByIdProvider(id)).value;
+        if (thread?.isArchivedThread ?? false) {
+          return;
+        }
+        await repository.update(
+          guildId: widget.guildId,
+          threadId: id,
+          body: <String, Object?>{'archived': true},
+        );
+      },
+      isCurrent: isCurrent,
+    );
+    if (!isCurrent()) {
+      return;
+    }
+    setState(() {
+      _selectedThreadIds = failed.isEmpty ? null : failed;
+      _closingThreads = false;
+    });
+    if (failed.isNotEmpty) {
+      showThreadToast(
+        ref,
+        l10n.threadCloseSelectedFailed(failed.length),
+        variant: FluxerToastVariant.danger,
+      );
+    }
+  }
 
   double _savedScrollOffset() => _scrollStore?.offsetFor(widget.guildId) ?? 0;
 
@@ -159,6 +230,13 @@ class _GuildSidebarChannelListState
   @override
   void didUpdateWidget(_GuildSidebarChannelList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive && !widget.isActive) {
+      if (_selectedThreadIds != null) {
+        _inactiveList = null;
+      }
+      _selectedThreadIds = null;
+      _closingThreads = false;
+    }
     if (!oldWidget.isActive && widget.isActive) {
       _scrollIndicator.resetAnimation();
       _refreshGuildPermissions();
@@ -408,6 +486,15 @@ class _GuildSidebarChannelListState
       ),
     );
     ref
+      ..listen(currentUserIdProvider, (_, _) {
+        if (_selectedThreadIds != null) {
+          setState(() {
+            _selectedThreadIds = null;
+            _closingThreads = false;
+            _inactiveList = null;
+          });
+        }
+      })
       ..listen(guildReadStateProvider.select((s) => s[widget.guildId]), (_, _) {
         _scrollIndicator.scheduleUpdate();
       })
@@ -476,6 +563,8 @@ class _GuildSidebarChannelListState
     );
     final int membersOffset = showMembersEntry ? 2 : 0;
     final bool desktopPointer = usesDesktopPointerUi(context);
+    final Set<String>? selectedThreads = _selectedThreadIds;
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Size viewport = MediaQuery.sizeOf(context);
     final Widget channelListView = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -498,6 +587,36 @@ class _GuildSidebarChannelListState
                 minimumShrinkOffset: _pendingScroll.value ?? 0,
               ),
             ),
+            if (selectedThreads != null)
+              PinnedHeaderSliver(
+                child: ColoredBox(
+                  color: context.colors.backgroundSecondary,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        FluxerButton.primary(
+                          label: l10n.threadCloseSelected(
+                            selectedThreads.length,
+                          ),
+                          onPressedAsync: selectedThreads.isEmpty
+                              ? null
+                              : _closeSelectedThreads,
+                          isLoading: _closingThreads,
+                        ),
+                        FluxerButton.secondary(
+                          label: l10n.cancel,
+                          onPressed: _closingThreads
+                              ? null
+                              : _cancelSelectingThreads,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (desktopPointer)
               SliverToBoxAdapter(
                 child: SidebarNullSpaceDropTarget(
@@ -596,6 +715,13 @@ class _GuildSidebarChannelListState
                               thread: entry.channel!,
                               guildId: widget.guildId,
                               isLast: entry.isLastThread,
+                              onSelectThreads: () =>
+                                  _startSelectingThreads(threadId),
+                              checked: selectedThreads?.contains(threadId),
+                              onToggleThread:
+                                  _closingThreads || selectedThreads == null
+                                  ? null
+                                  : () => _toggleSelectedThread(threadId),
                             ),
                           ),
                         ),
