@@ -270,6 +270,10 @@ void main() {
       ),
     );
     await _pumpSidebar(tester);
+    final Finder firstThreadTitle = findAppText('first thread');
+    final TextStyle? threadTitleStyle = tester
+        .widget<Text>(firstThreadTitle)
+        .style;
     await tester.longPress(find.text('first thread'));
     await _pumpSidebar(tester);
     final firstGroup = tester.widget<FluxerMenuGroup>(
@@ -281,6 +285,15 @@ void main() {
     );
     await tester.tap(find.text(testL10n.threadSelectThreads));
     await _pumpSidebar(tester);
+    final TextStyle? selectedTitleStyle = tester
+        .widget<Text>(firstThreadTitle)
+        .style;
+    expect(selectedTitleStyle?.fontSize, threadTitleStyle?.fontSize);
+    expect(selectedTitleStyle?.fontWeight, threadTitleStyle?.fontWeight);
+    expect(
+      selectedTitleStyle?.fontSize,
+      lessThan(tester.widget<Text>(findAppText('general')).style!.fontSize!),
+    );
     expect(find.text(testL10n.threadCloseSelected(1)), findsOneWidget);
 
     await tester.tap(find.text('second thread'));

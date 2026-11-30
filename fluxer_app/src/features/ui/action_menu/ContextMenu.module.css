@@ -15,17 +15,18 @@
 	outline: none;
 }
 
-.contextMenu {
+.contextMenu,
+.submenuPopover {
 	--context-menu-viewport-max-width: calc(100vw - 1.5rem);
 	--context-menu-danger-text: color-mix(in srgb, var(--status-danger) 78%, var(--text-primary) 22%);
 	--context-menu-danger-background: color-mix(in srgb, var(--status-danger) 6%, var(--surface-interactive-hover-bg));
 	--context-menu-danger-control-border: color-mix(in srgb, var(--status-danger) 46%, transparent);
 	pointer-events: auto;
-	min-width: min(13rem, var(--context-menu-viewport-max-width));
+	min-width: min(11.5rem, var(--context-menu-viewport-max-width), var(--available-width, 11.5rem));
 	max-width: min(21.5rem, var(--context-menu-viewport-max-width), var(--available-width, 21.5rem));
 	width: max-content;
 	max-height: min(calc(100vh - 1.5rem), var(--available-height, calc(100vh - 1.5rem)));
-	padding: 0.375rem;
+	padding: 0.5rem;
 	background-color: var(--form-surface-background);
 	border: 0.0625rem solid var(--background-modifier-accent);
 	border-radius: 0.5rem;
@@ -38,7 +39,11 @@
 	overflow: hidden;
 }
 
-:global(.theme-light) .contextMenu {
+.submenuPopover {
+	pointer-events: auto !important;
+}
+
+:global(.theme-light) :is(.contextMenu, .submenuPopover) {
 	box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.14);
 }
 
@@ -69,7 +74,7 @@
 	color: var(--text-primary);
 	cursor: pointer;
 	box-sizing: border-box;
-	min-height: 2rem;
+	min-height: 2.125rem;
 	width: 100%;
 	transition: none;
 }
@@ -217,27 +222,14 @@
 
 .separator {
 	height: 0.0625rem;
-	margin: 0.25rem 0.125rem;
+	margin: 0.5rem 0;
 	background-color: var(--background-modifier-accent);
 	opacity: 0.55;
 	flex: none;
 }
 
-.contextMenu:has([data-thread-menu]) {
-	min-width: min(11.5rem, var(--context-menu-viewport-max-width));
-	padding: 0.5rem;
-}
-
-[data-thread-menu] .item {
-	min-height: 2.125rem;
-}
-
-[data-thread-menu] .itemIcon {
+[data-menu-item-icons='hidden'] .itemIcon {
 	display: none;
-}
-
-[data-thread-menu] .separator {
-	margin: 0.5rem 0;
 }
 
 @supports (-moz-appearance: none) {
@@ -361,38 +353,6 @@
 	font-weight: 600;
 	line-height: 1rem;
 	color: var(--text-tertiary);
-}
-
-.submenuPopover {
-	--context-menu-danger-text: color-mix(in srgb, var(--status-danger) 78%, var(--text-primary) 22%);
-	--context-menu-danger-background: color-mix(in srgb, var(--status-danger) 6%, var(--surface-interactive-hover-bg));
-	--context-menu-danger-control-border: color-mix(in srgb, var(--status-danger) 46%, transparent);
-	pointer-events: auto !important;
-	min-width: 13rem;
-	max-width: min(21.5rem, var(--available-width, 21.5rem));
-	width: max-content;
-	padding: 0.375rem;
-	background-color: var(--form-surface-background);
-	border: 0.0625rem solid var(--background-modifier-accent);
-	border-radius: 0.5rem;
-	box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.24);
-	outline: none;
-	box-sizing: border-box;
-	-webkit-app-region: no-drag;
-	display: flex;
-	flex-direction: column;
-	max-height: min(calc(100vh - 1.5rem), var(--available-height, calc(100vh - 1.5rem)));
-	overflow: hidden;
-}
-
-:global(.theme-light) .submenuPopover {
-	box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.14);
-}
-
-.submenuScroller {
-	--scroller-thumb-inline-end: 0px;
-	max-height: inherit;
-	min-height: 0;
 }
 
 .quickReactionsGroup {

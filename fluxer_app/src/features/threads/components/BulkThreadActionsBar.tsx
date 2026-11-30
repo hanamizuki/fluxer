@@ -6,6 +6,7 @@ import {getMuteDurationOptions} from '@app/features/channel/components/MuteOptio
 import {CANCEL_DESCRIPTOR, MORE_OPTIONS_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import type {useBulkThreadActions} from '@app/features/threads/hooks/useBulkThreadActions';
 import * as D from '@app/features/threads/utils/ThreadMessageDescriptors';
+import {MoreIcon} from '@app/features/ui/action_menu/ContextMenuIcons';
 import {DataMenuRenderer} from '@app/features/ui/action_menu/DataMenuRenderer';
 import {Button} from '@app/features/ui/button/Button';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
@@ -13,7 +14,6 @@ import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
 import type {MenuSheetItem} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
 import {useLingui} from '@lingui/react/macro';
-import {DotsThreeIcon} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 
@@ -87,11 +87,7 @@ export const BulkThreadActionsBar = observer(({selection}: {selection: ReturnTyp
 						: {label, danger: action === 'delete', onClick: () => execute()};
 				}),
 			}));
-			return (
-				<div data-thread-menu="true" data-flx="threads.bulk-thread-actions-bar.menu">
-					<DataMenuRenderer groups={groups} data-flx="threads.bulk-thread-actions-bar.menu-renderer" />
-				</div>
-			);
+			return <DataMenuRenderer groups={groups} data-flx="threads.bulk-thread-actions-bar.menu-renderer" />;
 		});
 	};
 
@@ -110,7 +106,7 @@ export const BulkThreadActionsBar = observer(({selection}: {selection: ReturnTyp
 				small
 				square
 				variant="secondary"
-				icon={<DotsThreeIcon size={19} data-flx="threads.bulk-thread-actions-bar.more-icon" />}
+				icon={<MoreIcon size={19} data-flx="threads.bulk-thread-actions-bar.more-icon" />}
 				aria-label={i18n._(MORE_OPTIONS_DESCRIPTOR)}
 				aria-haspopup="menu"
 				disabled={processing || !moreTargets.some((group) => group.length > 0)}

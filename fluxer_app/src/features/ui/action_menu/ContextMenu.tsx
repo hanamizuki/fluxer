@@ -578,7 +578,7 @@ export const SubMenu = React.forwardRef<HTMLDivElement, SubMenuProps>(
 							{isOpen ? (
 								<SubMenuDepthContext.Provider value={submenuDepth + 1}>
 									<Scroller
-										className={styles.submenuScroller}
+										className={styles.menuScroller}
 										contentClassName={styles.menuScrollerContent}
 										overflow="auto"
 										fade={false}

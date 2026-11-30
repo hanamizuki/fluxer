@@ -104,6 +104,11 @@ class ThreadSidebarTile extends ConsumerWidget {
     final Color textColor = muted && !isSelected
         ? baseColor.withValues(alpha: baseColor.a * 0.5)
         : baseColor;
+    final TextStyle titleStyle = context.textStyles.channelName.copyWith(
+      fontSize: 14,
+      height: 20 / 14,
+      fontWeight: FontWeight.w500,
+    );
     final bool desktop = usesDesktopPointerUi(context);
     final bool? checked = this.checked;
     final bool canToggle =
@@ -160,7 +165,7 @@ class ThreadSidebarTile extends ConsumerWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: context.textStyles.channelName.copyWith(
+                            style: titleStyle.copyWith(
                               color: canToggle
                                   ? context.colors.textPrimary
                                   : context.colors.textTertiaryMuted,
@@ -211,30 +216,26 @@ class ThreadSidebarTile extends ConsumerWidget {
                                   Expanded(
                                     child: Text(
                                       title,
-                                      style: context.textStyles.channelName
-                                          .copyWith(
-                                            color:
-                                                desktop &&
-                                                    !isSelected &&
-                                                    states.contains(
-                                                      WidgetState.hovered,
-                                                    )
-                                                ? (muted
-                                                      ? context.colors.textChat
-                                                            .withValues(
-                                                              alpha:
-                                                                  context
-                                                                      .colors
-                                                                      .textChat
-                                                                      .a *
-                                                                  0.5,
-                                                            )
-                                                      : context.colors.textChat)
-                                                : textColor,
-                                            fontSize: 14,
-                                            height: 20 / 14,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                      style: titleStyle.copyWith(
+                                        color:
+                                            desktop &&
+                                                !isSelected &&
+                                                states.contains(
+                                                  WidgetState.hovered,
+                                                )
+                                            ? (muted
+                                                  ? context.colors.textChat
+                                                        .withValues(
+                                                          alpha:
+                                                              context
+                                                                  .colors
+                                                                  .textChat
+                                                                  .a *
+                                                              0.5,
+                                                        )
+                                                  : context.colors.textChat)
+                                            : textColor,
+                                      ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
