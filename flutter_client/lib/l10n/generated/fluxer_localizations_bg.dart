@@ -14085,6 +14085,25 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   }
 
   @override
+  String threadBulkActionFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not update $count threads.',
+      one: 'Could not update 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadBulkDeleteWarning =>
+      'These threads and their messages will be permanently deleted.';
+
+  @override
+  String get threadBulkLeaveWarning =>
+      'To rejoin a private thread, someone will need to add you again.';
+
+  @override
   String get threadUnarchive => 'Повторно отваряне на нишката';
 
   @override

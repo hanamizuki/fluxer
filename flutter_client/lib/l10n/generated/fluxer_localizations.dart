@@ -22922,6 +22922,24 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, =1{Could not close 1 thread.} other{Could not close {count} threads.}}'**
   String threadCloseSelectedFailed(int count);
 
+  /// Notice when a bulk thread action fails. Those threads stay selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Could not update 1 thread.} other{Could not update {count} threads.}}'**
+  String threadBulkActionFailed(int count);
+
+  /// Confirmation above the list of threads selected for deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'These threads and their messages will be permanently deleted.'**
+  String get threadBulkDeleteWarning;
+
+  /// Confirmation above the list of threads selected for leaving.
+  ///
+  /// In en, this message translates to:
+  /// **'To rejoin a private thread, someone will need to add you again.'**
+  String get threadBulkLeaveWarning;
+
   /// Action that unarchives an archived thread.
   ///
   /// In en, this message translates to:

@@ -149,7 +149,7 @@ export function useThreadMenuData(
 	const canClose = !archived && canPatchThread(thread, {archived: true});
 	const locked = thread.isLocked;
 	const groups: Array<MenuGroupType> = [];
-	if (canClose && onSelectThreads) {
+	if (!archived && onSelectThreads) {
 		groups.push({
 			items: [
 				{
@@ -253,8 +253,10 @@ export function useThreadMenuData(
 			},
 		});
 	}
+	groups.push({items: manageItems});
+	const membershipItems: Array<MenuSheetItem> = [];
 	if (!joined && canJoinThreadChannel(thread)) {
-		manageItems.push({
+		membershipItems.push({
 			icon: <SignInIcon size={20} data-flx="threads.use-thread-menu-data.join-icon" />,
 			label: i18n._(D.JOIN_THREAD_DESCRIPTOR),
 			onClick: () => {
@@ -264,7 +266,7 @@ export function useThreadMenuData(
 		});
 	}
 	if (joined && canLeaveThreadChannel(thread)) {
-		manageItems.push({
+		membershipItems.push({
 			icon: <LeaveIcon size={20} data-flx="threads.use-thread-menu-data.leave-icon" />,
 			label: i18n._(D.LEAVE_THREAD_DESCRIPTOR),
 			danger: thread.isPrivateThread(),
@@ -278,8 +280,10 @@ export function useThreadMenuData(
 			},
 		});
 	}
+	groups.push({items: membershipItems});
+	const deleteItems: Array<MenuSheetItem> = [];
 	if (canDeleteThreadChannel(thread)) {
-		manageItems.push({
+		deleteItems.push({
 			icon: <DeleteIcon size={20} data-flx="threads.use-thread-menu-data.delete-icon" />,
 			label: i18n._(D.DELETE_THREAD_DESCRIPTOR),
 			danger: true,
@@ -289,7 +293,7 @@ export function useThreadMenuData(
 			},
 		});
 	}
-	manageItems.push({
+	deleteItems.push({
 		icon: <DeleteIcon size={20} data-flx="threads.use-thread-menu-data.delete-icon" />,
 		label: i18n._(DELETE_MY_MESSAGES_DESCRIPTOR),
 		danger: true,
@@ -297,7 +301,7 @@ export function useThreadMenuData(
 			ModalCommands.runAfterBottomSheetClose(onClose, () => deleteMyMessagesInChannel(thread.id));
 		},
 	});
-	groups.push({items: manageItems});
+	groups.push({items: deleteItems});
 	const copyItems: Array<MenuSheetItem> = [
 		{
 			icon: <CopyLinkIcon size={20} data-flx="threads.use-thread-menu-data.copy-link-icon" />,

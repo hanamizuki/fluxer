@@ -10,12 +10,11 @@ import ReadStates from '@app/features/read_state/state/ReadStates';
 import {openThreadFullView} from '@app/features/threads/commands/ThreadNavigation';
 import styles from '@app/features/threads/components/SidebarThreadList.module.css';
 import {ThreadContextMenu} from '@app/features/threads/components/ThreadContextMenu';
-import type {useBulkCloseThreads} from '@app/features/threads/hooks/useBulkCloseThreads';
+import type {useBulkThreadActions} from '@app/features/threads/hooks/useBulkThreadActions';
 import {useThreadMenuData} from '@app/features/threads/hooks/useThreadMenuData';
 import ChannelThreads from '@app/features/threads/state/ChannelThreads';
 import ThreadGuilds from '@app/features/threads/state/ThreadGuilds';
 import {hasSidebarThreadActivity, isSidebarThreadUnread} from '@app/features/threads/utils/SidebarThreadActivity';
-import {canPatchThread} from '@app/features/threads/utils/ThreadActionRules';
 import {isThreadMutedInSidebar} from '@app/features/threads/utils/ThreadNotificationUtils';
 import {Checkbox} from '@app/features/ui/checkbox/Checkbox';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
@@ -31,7 +30,7 @@ interface SidebarThreadRowProps {
 	thread: Channel;
 	isLast: boolean;
 	isSelected: boolean;
-	bulkClose: ReturnType<typeof useBulkCloseThreads>;
+	bulkThreads: ReturnType<typeof useBulkThreadActions>;
 }
 
 const ThreadMenuSheet = observer(
@@ -49,16 +48,15 @@ const ThreadMenuSheet = observer(
 	},
 );
 
-const SidebarThreadRow = observer(({thread, isLast, isSelected, bulkClose}: SidebarThreadRowProps) => {
+const SidebarThreadRow = observer(({thread, isLast, isSelected, bulkThreads}: SidebarThreadRowProps) => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const muted = isThreadMutedInSidebar(thread);
 	const mentionCount = ReadStates.getMentionCount(thread.id);
 	const isUnread = isSidebarThreadUnread(thread);
-	const {start, toggle, selectedIds, closing} = bulkClose;
+	const {start, toggle, selectedIds, processing} = bulkThreads;
 	const selecting = selectedIds !== null;
 	const checked = selectedIds?.has(thread.id) ?? false;
-	const selectionDisabled =
-		selecting && (closing || (!checked && (thread.isArchived || !canPatchThread(thread, {archived: true}))));
+	const selectionDisabled = selecting && (processing || (!checked && thread.isArchived));
 	const startSelection = useCallback(() => start(thread.id), [start, thread.id]);
 	const handleClick = useCallback(() => {
 		if (selecting) {
@@ -165,11 +163,11 @@ interface SidebarThreadListProps {
 	guildId: string;
 	parentId: string;
 	collapsed?: boolean;
-	bulkClose: ReturnType<typeof useBulkCloseThreads>;
+	bulkThreads: ReturnType<typeof useBulkThreadActions>;
 }
 
 export const SidebarThreadList = observer(
-	({guildId, parentId, collapsed = false, bulkClose}: SidebarThreadListProps) => {
+	({guildId, parentId, collapsed = false, bulkThreads}: SidebarThreadListProps) => {
 		if (!ThreadGuilds.isActive(guildId)) return null;
 		const selectedThreadId =
 			Navigation.threadId ??
@@ -187,7 +185,7 @@ export const SidebarThreadList = observer(
 						thread={thread}
 						isLast={index === threads.length - 1}
 						isSelected={thread.id === selectedThreadId}
-						bulkClose={bulkClose}
+						bulkThreads={bulkThreads}
 						data-flx="threads.sidebar-thread-list.sidebar-thread-row"
 					/>
 				))}

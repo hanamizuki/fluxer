@@ -16757,6 +16757,23 @@
     }
   },
   "threadCloseSelectedFailed": "{count, plural, =1{Could not close 1 thread.} other{Could not close {count} threads.}}",
+  "threadBulkActionFailed": "{count, plural, =1{Could not update 1 thread.} other{Could not update {count} threads.}}",
+  "@threadBulkActionFailed": {
+    "description": "Notice when a bulk thread action fails. Those threads stay selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadBulkDeleteWarning": "These threads and their messages will be permanently deleted.",
+  "@threadBulkDeleteWarning": {
+    "description": "Confirmation above the list of threads selected for deletion."
+  },
+  "threadBulkLeaveWarning": "To rejoin a private thread, someone will need to add you again.",
+  "@threadBulkLeaveWarning": {
+    "description": "Confirmation above the list of threads selected for leaving."
+  },
   "@threadCloseSelectedFailed": {
     "description": "Notice when some selected threads stay open and selected after a bulk close.",
     "placeholders": {

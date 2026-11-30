@@ -255,7 +255,7 @@ List<List<Widget>> buildThreadMenuGroups({
       ),
   ];
   return <List<Widget>>[
-    if (canArchive && onSelectThreads != null)
+    if (!thread.isArchivedThread && onSelectThreads != null)
       <Widget>[
         FluxerBottomSheetMenuItem(
           icon: PhosphorIconsFill.checkSquare,

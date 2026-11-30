@@ -13,5 +13,9 @@ interface ThreadContextMenuProps {
 
 export const ThreadContextMenu = observer(({thread, onClose, onSelectThreads}: ThreadContextMenuProps) => {
 	const {groups} = useThreadMenuData(thread, {onClose, onSelectThreads});
-	return <DataMenuRenderer groups={groups} data-flx="threads.thread-context-menu.data-menu-renderer" />;
+	return (
+		<div data-thread-menu="true" data-flx="threads.thread-context-menu.menu">
+			<DataMenuRenderer groups={groups} data-flx="threads.thread-context-menu.data-menu-renderer" />
+		</div>
+	);
 });

@@ -223,6 +223,23 @@
 	flex: none;
 }
 
+.contextMenu:has([data-thread-menu]) {
+	min-width: min(11.5rem, var(--context-menu-viewport-max-width));
+	padding: 0.5rem;
+}
+
+[data-thread-menu] .item {
+	min-height: 2.125rem;
+}
+
+[data-thread-menu] .itemIcon {
+	display: none;
+}
+
+[data-thread-menu] .separator {
+	margin: 0.5rem 0;
+}
+
 @supports (-moz-appearance: none) {
 	.separator {
 		height: 0.125rem;

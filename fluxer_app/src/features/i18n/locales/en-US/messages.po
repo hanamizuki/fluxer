@@ -10999,6 +10999,11 @@ msgstr "Could not start the screen share. The selected source may no longer be a
 msgid "Could not start the thread: {detail}"
 msgstr "Could not start the thread: {detail}"
 
+#. Notice when a bulk thread action fails. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not update {count, plural, one {# thread} other {# threads}}."
+msgstr "Could not update {count, plural, one {# thread} other {# threads}}."
+
 #. Title of the error modal shown when accepting an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
 msgid "Couldn't accept friend request"
@@ -37703,6 +37708,11 @@ msgstr "There was an error loading the webhooks. Try again."
 msgid "These attributes don't change between Fluxer updates."
 msgstr "These attributes don't change between Fluxer updates."
 
+#. Confirmation above the list of threads selected for deletion.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "These threads and their messages will be permanently deleted."
+msgstr "These threads and their messages will be permanently deleted."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "They"
@@ -39146,6 +39156,11 @@ msgstr "To create a webhook, open <0>{channelWebhooksSettingsPath}</0>. You can 
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 msgid "To let people in, make an invite link in the admin panel."
 msgstr "To let people in, make an invite link in the admin panel."
+
+#. Confirmation above the list of threads selected for leaving.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "To rejoin a private thread, someone will need to add you again."
+msgstr "To rejoin a private thread, someone will need to add you again."
 
 #. Description of the account settings row for single sign-on in the desktop app, which cannot connect it. providerName is the provider name typed by the admin.
 #: src/features/user/components/modals/tabs/account_security_tab/SsoConnectRow.tsx

@@ -53,13 +53,19 @@ import 'package:fluxer_app/features/mature_content/providers/sensitive_content_p
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
+import 'package:fluxer_app/features/threads/domain/thread_channel.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
-import 'package:fluxer_dart/export.dart' show ChannelResponse, FluxerClient;
+import 'package:fluxer_dart/export.dart'
+    show
+        ChannelResponse,
+        FluxerClient,
+        ThreadMemberResponse,
+        ThreadMemberSettingsRequest;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -93,6 +99,128 @@ class _GuildSwitchTestHarness {
 }
 
 void main() {
+  testWidgets(
+    'bulk thread actions respect permissions and choose mute duration once',
+    (tester) async {
+      _setMobileSurface(tester);
+      const Channel privateThread = Channel(
+        id: 't1',
+        guildId: _guildId,
+        parentId: 'c1',
+        type: ChannelType.privateThread,
+        name: 'private thread',
+      );
+      const Channel managedThread = Channel(
+        id: 't2',
+        guildId: _guildId,
+        parentId: 'c2',
+        type: ChannelType.publicThread,
+        name: 'managed thread',
+      );
+      final _BulkCloseTestRepository repository = _BulkCloseTestRepository();
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: <Override>[
+            ..._buildOverrides(channelListState: _state()),
+            sidebarThreadsByParentProvider(_guildId).overrideWithValue(
+              <String, List<Channel>>{
+                'c1': <Channel>[privateThread],
+                'c2': <Channel>[managedThread],
+              },
+            ),
+            threadsRepositoryProvider.overrideWithValue(repository),
+            for (final thread in <Channel>[privateThread, managedThread]) ...[
+              channelByIdProvider(
+                thread.id,
+              ).overrideWithValue(AsyncData(thread)),
+              threadMembershipProvider(thread.id).overrideWith(
+                (ref) => Stream.value(
+                  const ThreadMembership(flags: 0, muted: false),
+                ),
+              ),
+              threadActorContextProvider(thread.id).overrideWithValue(
+                ThreadActorContext(
+                  permissions: thread == managedThread
+                      ? Permission.manageThreads.value
+                      : 0,
+                  isMember: true,
+                  thread: threadFactsOf(thread),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+      await _pumpSidebar(tester);
+      await tester.longPress(find.text(privateThread.name));
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(testL10n.threadSelectThreads));
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(managedThread.name));
+      await _pumpSidebar(tester);
+      expect(find.text(testL10n.threadCloseSelected(1)), findsOneWidget);
+
+      final Finder more = find.byWidgetPredicate(
+        (widget) =>
+            widget is FluxerButton &&
+            widget.semanticLabel == testL10n.threadMoreOptions,
+      );
+      final Finder cancel = find.widgetWithText(FluxerButton, testL10n.cancel);
+      await tester.tap(more);
+      await _pumpSidebar(tester);
+      expect(find.text('${testL10n.threadLock} (1)'), findsOneWidget);
+      await tester.tap(find.text('${testL10n.threadDelete} (1)'));
+      await _pumpSidebar(tester);
+      expect(find.text(testL10n.threadBulkDeleteWarning), findsOneWidget);
+      expect(find.text(privateThread.name), findsOneWidget);
+      expect(find.text(managedThread.name), findsNWidgets(2));
+      await tester.tap(cancel.last);
+      await _pumpSidebar(tester);
+      expect(repository.deletes, isEmpty);
+
+      await tester.tap(more);
+      await _pumpSidebar(tester);
+      await tester.tap(find.text('${testL10n.threadLeave} (2)'));
+      await _pumpSidebar(tester);
+      expect(find.text(testL10n.threadBulkLeaveWarning), findsOneWidget);
+      expect(
+        find.text('${privateThread.name}\n${managedThread.name}'),
+        findsOneWidget,
+      );
+      await tester.tap(cancel.last);
+      await _pumpSidebar(tester);
+      expect(repository.leaves, isEmpty);
+
+      await tester.tap(more);
+      await _pumpSidebar(tester);
+      await tester.tap(find.text('${testL10n.threadLock} (1)'));
+      await _pumpSidebar(tester);
+      expect(repository.locks, <String, bool>{'t2': true});
+      expect(
+        tester
+            .widgetList<FluxerCheckbox>(find.byType(FluxerCheckbox))
+            .map((box) => box.value),
+        <bool>[true, false],
+      );
+      await tester.tap(find.text(managedThread.name));
+      await _pumpSidebar(tester);
+
+      await tester.tap(more);
+      await _pumpSidebar(tester);
+      await tester.tap(find.text('${testL10n.threadMute} (2)'));
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(testL10n.dmMuteFor1Hour));
+      await _pumpSidebar(tester);
+      expect(repository.mutes.keys, <String>['t1', 't2']);
+      for (final body in repository.mutes.values) {
+        expect(body.muted, isTrue);
+        expect(body.muteConfig.value?.selectedTimeWindow, 3600);
+      }
+      expect(find.byType(FluxerCheckbox), findsNothing);
+      await releaseTestWidgetTree(tester);
+    },
+  );
+
   testWidgets('sidebar bulk close keeps only failed threads selected', (
     tester,
   ) async {
@@ -2805,6 +2933,37 @@ class _RecordingAdapter implements HttpClientAdapter {
 
 class _BulkCloseTestRepository extends Fake implements ThreadsRepository {
   final List<String> attempts = <String>[];
+  final List<String> deletes = <String>[];
+  final List<String> leaves = <String>[];
+  final Map<String, bool> locks = <String, bool>{};
+  final Map<String, ThreadMemberSettingsRequest> mutes =
+      <String, ThreadMemberSettingsRequest>{};
+
+  @override
+  Future<void> delete({
+    required String guildId,
+    required String threadId,
+  }) async {
+    deletes.add(threadId);
+  }
+
+  @override
+  Future<void> leave({
+    required String guildId,
+    required String threadId,
+  }) async {
+    leaves.add(threadId);
+  }
+
+  @override
+  Future<ThreadMemberResponse?> updateSettings({
+    required String guildId,
+    required String threadId,
+    required ThreadMemberSettingsRequest body,
+  }) async {
+    mutes[threadId] = body;
+    return null;
+  }
 
   @override
   Future<ChannelResponse> update({
@@ -2813,6 +2972,13 @@ class _BulkCloseTestRepository extends Fake implements ThreadsRepository {
     required Map<String, Object?> body,
   }) async {
     expect(guildId, _guildId);
+    if (body['locked'] case final bool locked) {
+      locks[threadId] = locked;
+      return ChannelResponse.fromJson(<String, Object?>{
+        'id': threadId,
+        'type': 11,
+      });
+    }
     expect(body, <String, Object?>{'archived': true});
     final bool shouldFail = threadId == 't2' && !attempts.contains(threadId);
     attempts.add(threadId);

@@ -109,7 +109,7 @@ class _GuildSidebarChannelListState
   final _PendingGuildScrollOffset _pendingScroll = _PendingGuildScrollOffset();
   Widget? _inactiveList;
   Set<String>? _selectedThreadIds;
-  bool _closingThreads = false;
+  bool _processingThreads = false;
 
   void _startSelectingThreads(String id) {
     if (mounted && widget.isActive && _selectedThreadIds == null) {
@@ -119,25 +119,111 @@ class _GuildSidebarChannelListState
 
   void _toggleSelectedThread(String id) {
     final Set<String>? selected = _selectedThreadIds;
-    if (_closingThreads || selected == null) {
+    if (_processingThreads || selected == null) {
       return;
     }
-    setState(() {
-      if (!selected.remove(id)) {
-        selected.add(id);
-      }
-    });
+    final Set<String> next = <String>{...selected};
+    if (!next.remove(id)) {
+      next.add(id);
+    }
+    setState(() => _selectedThreadIds = next);
   }
 
   void _cancelSelectingThreads() {
-    if (!_closingThreads) {
+    if (!_processingThreads) {
       setState(() => _selectedThreadIds = null);
     }
   }
 
-  Future<void> _closeSelectedThreads() async {
-    final Set<String>? selected = _selectedThreadIds;
-    if (_closingThreads || selected == null || selected.isEmpty) {
+  Map<BulkThreadAction, List<Channel>> _watchBulkThreadTargets(
+    Set<String>? selection,
+  ) {
+    final targets = <BulkThreadAction, List<Channel>>{
+      for (final action in BulkThreadAction.values) action: <Channel>[],
+    };
+    for (final id in selection ?? const <String>{}) {
+      final Channel? thread = ref.watch(channelByIdProvider(id)).value;
+      if (thread == null || thread.guildId != widget.guildId) {
+        continue;
+      }
+      final ThreadActorContext? actor = ref.watch(
+        threadActorContextProvider(id),
+      );
+      final ThreadMembership? member = ref
+          .watch(threadMembershipProvider(id))
+          .value;
+      for (final action in BulkThreadAction.values) {
+        if (canApplyBulkThreadAction(action, thread, actor, member)) {
+          targets[action]!.add(thread);
+        }
+      }
+    }
+    return targets;
+  }
+
+  Future<void> _chooseBulkThreadAction(
+    Set<String> selection,
+    Map<BulkThreadAction, List<Channel>> targets,
+  ) async {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final BulkThreadAction? action = await showBulkThreadActionsSheet(
+      context,
+      targets,
+    );
+    if (!mounted ||
+        action == null ||
+        !identical(_selectedThreadIds, selection)) {
+      return;
+    }
+    final List<Channel> threads = targets[action]!;
+    int? muteSeconds;
+    if (action == BulkThreadAction.mute) {
+      final MuteSelection? mute = await showMuteDurationSheet(
+        context,
+        muteTitle: bulkThreadActionLabel(l10n, action, threads.length),
+      );
+      if (!mounted ||
+          mute == null ||
+          !identical(_selectedThreadIds, selection)) {
+        return;
+      }
+      muteSeconds = mute.durationSeconds;
+    }
+    if (action == BulkThreadAction.delete ||
+        (action == BulkThreadAction.leave &&
+            threads.any(
+              (thread) => thread.type == ChannelType.privateThread,
+            ))) {
+      final bool? confirmed = await confirmBulkThreadAction(
+        context,
+        action,
+        threads
+            .map((thread) => readThreadTitleText(ref, thread, l10n))
+            .toList(),
+      );
+      if (confirmed != true) {
+        return;
+      }
+    }
+    await _applyBulkThreadAction(
+      selection,
+      action,
+      threads,
+      muteSeconds: muteSeconds,
+    );
+  }
+
+  Future<void> _applyBulkThreadAction(
+    Set<String> selection,
+    BulkThreadAction action,
+    List<Channel> targets, {
+    int? muteSeconds,
+  }) async {
+    if (!mounted ||
+        !widget.isActive ||
+        _processingThreads ||
+        !identical(_selectedThreadIds, selection) ||
+        targets.isEmpty) {
       return;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -145,36 +231,54 @@ class _GuildSidebarChannelListState
     bool isCurrent() =>
         mounted &&
         widget.isActive &&
-        identical(_selectedThreadIds, selected) &&
+        identical(_selectedThreadIds, selection) &&
         accountUserIdOrNull(ref) == userId;
     final ThreadsRepository repository = ref.read(threadsRepositoryProvider);
-    setState(() => _closingThreads = true);
-    final Set<String> failed = await closeSelectedThreads(
-      selected,
-      close: (String id) async {
+    final ThreadMemberSettingsRequest muteSettings = threadMuteSettings(
+      muteSeconds,
+    );
+    final Set<String> targetIds = targets.map((thread) => thread.id).toSet();
+    setState(() => _processingThreads = true);
+    final Set<String> failed = await applyToSelectedThreads(
+      targetIds,
+      apply: (String id) async {
         final Channel? thread = ref.read(channelByIdProvider(id)).value;
-        if (thread?.isArchivedThread ?? false) {
+        if (action == BulkThreadAction.delete && thread == null) {
           return;
         }
-        await repository.update(
-          guildId: widget.guildId,
-          threadId: id,
-          body: <String, Object?>{'archived': true},
-        );
+        if (action == BulkThreadAction.close &&
+            (thread?.isArchivedThread ?? false)) {
+          return;
+        }
+        if (thread == null ||
+            thread.guildId != widget.guildId ||
+            !canApplyBulkThreadAction(
+              action,
+              thread,
+              ref.read(threadActorContextProvider(id)),
+              ref.read(threadMembershipProvider(id)).value,
+            )) {
+          throw StateError('The selected thread is no longer eligible.');
+        }
+        await applyBulkThreadAction(repository, action, thread, muteSettings);
       },
       isCurrent: isCurrent,
     );
     if (!isCurrent()) {
       return;
     }
+    final Set<String> remaining = selection.difference(targetIds)
+      ..addAll(failed);
     setState(() {
-      _selectedThreadIds = failed.isEmpty ? null : failed;
-      _closingThreads = false;
+      _selectedThreadIds = remaining.isEmpty ? null : remaining;
+      _processingThreads = false;
     });
     if (failed.isNotEmpty) {
       showThreadToast(
         ref,
-        l10n.threadCloseSelectedFailed(failed.length),
+        action == BulkThreadAction.close
+            ? l10n.threadCloseSelectedFailed(failed.length)
+            : l10n.threadBulkActionFailed(failed.length),
         variant: FluxerToastVariant.danger,
       );
     }
@@ -235,7 +339,7 @@ class _GuildSidebarChannelListState
         _inactiveList = null;
       }
       _selectedThreadIds = null;
-      _closingThreads = false;
+      _processingThreads = false;
     }
     if (!oldWidget.isActive && widget.isActive) {
       _scrollIndicator.resetAnimation();
@@ -490,7 +594,7 @@ class _GuildSidebarChannelListState
         if (_selectedThreadIds != null) {
           setState(() {
             _selectedThreadIds = null;
-            _closingThreads = false;
+            _processingThreads = false;
             _inactiveList = null;
           });
         }
@@ -564,6 +668,11 @@ class _GuildSidebarChannelListState
     final int membersOffset = showMembersEntry ? 2 : 0;
     final bool desktopPointer = usesDesktopPointerUi(context);
     final Set<String>? selectedThreads = _selectedThreadIds;
+    final bulkTargets = _watchBulkThreadTargets(selectedThreads);
+    final List<Channel> closeTargets = bulkTargets[BulkThreadAction.close]!;
+    final bool hasMoreTargets = bulkTargets.entries.any(
+      (entry) => entry.key != BulkThreadAction.close && entry.value.isNotEmpty,
+    );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final Size viewport = MediaQuery.sizeOf(context);
     final Widget channelListView = LayoutBuilder(
@@ -598,17 +707,34 @@ class _GuildSidebarChannelListState
                       runSpacing: 8,
                       children: <Widget>[
                         FluxerButton.primary(
-                          label: l10n.threadCloseSelected(
-                            selectedThreads.length,
-                          ),
-                          onPressedAsync: selectedThreads.isEmpty
+                          label: l10n.threadCloseSelected(closeTargets.length),
+                          fitContent: true,
+                          onPressedAsync: closeTargets.isEmpty
                               ? null
-                              : _closeSelectedThreads,
-                          isLoading: _closingThreads,
+                              : () => _applyBulkThreadAction(
+                                  selectedThreads,
+                                  BulkThreadAction.close,
+                                  closeTargets,
+                                ),
+                          isLoading: _processingThreads,
+                        ),
+                        FluxerButton.secondary(
+                          icon: PhosphorIconsBold.dotsThree,
+                          semanticLabel: l10n.threadMoreOptions,
+                          isSquare: true,
+                          onPressed: _processingThreads || !hasMoreTargets
+                              ? null
+                              : () => unawaited(
+                                  _chooseBulkThreadAction(
+                                    selectedThreads,
+                                    bulkTargets,
+                                  ),
+                                ),
                         ),
                         FluxerButton.secondary(
                           label: l10n.cancel,
-                          onPressed: _closingThreads
+                          fitContent: true,
+                          onPressed: _processingThreads
                               ? null
                               : _cancelSelectingThreads,
                         ),
@@ -719,7 +845,7 @@ class _GuildSidebarChannelListState
                                   _startSelectingThreads(threadId),
                               checked: selectedThreads?.contains(threadId),
                               onToggleThread:
-                                  _closingThreads || selectedThreads == null
+                                  _processingThreads || selectedThreads == null
                                   ? null
                                   : () => _toggleSelectedThread(threadId),
                             ),

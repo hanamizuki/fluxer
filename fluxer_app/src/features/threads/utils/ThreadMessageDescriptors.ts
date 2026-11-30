@@ -78,6 +78,18 @@ export const CLOSE_SELECTED_THREADS_FAILED_DESCRIPTOR = msg({
 	message: 'Could not close {count, plural, one {# thread} other {# threads}}.',
 	comment: 'Notice after some selected threads could not be archived. Those threads stay selected.',
 });
+export const BULK_THREAD_ACTION_FAILED_DESCRIPTOR = msg({
+	message: 'Could not update {count, plural, one {# thread} other {# threads}}.',
+	comment: 'Notice when a bulk thread action fails. Those threads stay selected.',
+});
+export const BULK_DELETE_THREADS_WARNING_DESCRIPTOR = msg({
+	message: 'These threads and their messages will be permanently deleted.',
+	comment: 'Confirmation above the list of threads selected for deletion.',
+});
+export const BULK_LEAVE_THREADS_WARNING_DESCRIPTOR = msg({
+	message: 'To rejoin a private thread, someone will need to add you again.',
+	comment: 'Confirmation above the list of threads selected for leaving.',
+});
 export const UNARCHIVE_THREAD_DESCRIPTOR = msg({
 	message: 'Open thread again',
 	comment: 'Action that unarchives an archived thread.',

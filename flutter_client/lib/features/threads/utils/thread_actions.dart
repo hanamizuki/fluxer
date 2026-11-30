@@ -137,9 +137,75 @@ bool canArchiveThread(Channel thread, ThreadActorContext? actor) =>
         ) ==
         null;
 
-Future<Set<String>> closeSelectedThreads(
+enum BulkThreadAction { close, mute, unmute, leave, lock, unlock, delete }
+
+bool canApplyBulkThreadAction(
+  BulkThreadAction action,
+  Channel thread,
+  ThreadActorContext? actor,
+  ThreadMembership? member,
+) {
+  if (thread.isArchivedThread) {
+    return false;
+  }
+  return switch (action) {
+    BulkThreadAction.close => canArchiveThread(thread, actor),
+    BulkThreadAction.mute => member != null && !member.muted,
+    BulkThreadAction.unmute => member?.muted ?? false,
+    BulkThreadAction.leave => actor != null && canLeaveThread(actor) == null,
+    BulkThreadAction.lock || BulkThreadAction.unlock =>
+      actor != null &&
+          isThreadModeratorFor(actor) &&
+          thread.isLockedThread != (action == BulkThreadAction.lock) &&
+          threadPatchRequirement(
+                ThreadPatch(locked: action == BulkThreadAction.lock),
+                thread.flags ?? 0,
+                actor,
+              ) ==
+              null,
+    BulkThreadAction.delete => actor != null && canDeleteThread(actor) == null,
+  };
+}
+
+Future<void> applyBulkThreadAction(
+  ThreadsRepository repository,
+  BulkThreadAction action,
+  Channel thread,
+  ThreadMemberSettingsRequest muteSettings,
+) async {
+  switch (action) {
+    case BulkThreadAction.close:
+    case BulkThreadAction.lock:
+    case BulkThreadAction.unlock:
+      await repository.update(
+        guildId: thread.guildId,
+        threadId: thread.id,
+        body: <String, Object?>{
+          if (action == BulkThreadAction.close)
+            'archived': true
+          else
+            'locked': action == BulkThreadAction.lock,
+        },
+      );
+    case BulkThreadAction.mute:
+    case BulkThreadAction.unmute:
+      await repository.updateSettings(
+        guildId: thread.guildId,
+        threadId: thread.id,
+        body: action == BulkThreadAction.mute
+            ? muteSettings
+            : _threadUnmuteSettings,
+      );
+    case BulkThreadAction.leave:
+      await repository.leave(guildId: thread.guildId, threadId: thread.id);
+    case BulkThreadAction.delete:
+      await repository.delete(guildId: thread.guildId, threadId: thread.id);
+  }
+}
+
+Future<Set<String>> applyToSelectedThreads(
   Set<String> threadIds, {
-  required Future<void> Function(String) close,
+  required Future<void> Function(String) apply,
   required bool Function() isCurrent,
 }) async {
   final Set<String> failed = <String>{};
@@ -148,7 +214,7 @@ Future<Set<String>> closeSelectedThreads(
       break;
     }
     try {
-      await close(id);
+      await apply(id);
     } on Object {
       failed.add(id);
     }
@@ -222,6 +288,30 @@ Future<bool> setThreadNotificationSetting(
   );
 }
 
+final ThreadMemberSettingsRequest _threadUnmuteSettings =
+    ThreadMemberSettingsRequest(
+      muted: false,
+      muteConfig: const JsonNullable<ThreadMemberSettingsRequestMuteConfig>.of(
+        null,
+      ),
+    );
+
+ThreadMemberSettingsRequest threadMuteSettings(int? seconds) =>
+    ThreadMemberSettingsRequest(
+      muted: true,
+      muteConfig: JsonNullable<ThreadMemberSettingsRequestMuteConfig>.of(
+        ThreadMemberSettingsRequestMuteConfig(
+          selectedTimeWindow: seconds ?? -1,
+          endTime: seconds == null
+              ? null
+              : DateTime.now()
+                    .toUtc()
+                    .add(Duration(seconds: seconds))
+                    .toIso8601String(),
+        ),
+      ),
+    );
+
 Future<bool> unmuteThread(BuildContext context, WidgetRef ref, Channel thread) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   return runThreadAction(
@@ -230,11 +320,7 @@ Future<bool> unmuteThread(BuildContext context, WidgetRef ref, Channel thread) {
     (ThreadsRepository repo) => repo.updateSettings(
       guildId: thread.guildId,
       threadId: thread.id,
-      body: ThreadMemberSettingsRequest(
-        muted: false,
-        muteConfig:
-            const JsonNullable<ThreadMemberSettingsRequestMuteConfig>.of(null),
-      ),
+      body: _threadUnmuteSettings,
     ),
     successMessage: l10n.threadUnmuted,
   );
@@ -253,27 +339,16 @@ Future<void> muteThreadWithDuration(
   if (selection == null || !context.mounted) {
     return;
   }
-  final int? seconds = selection.durationSeconds;
+  final ThreadMemberSettingsRequest settings = threadMuteSettings(
+    selection.durationSeconds,
+  );
   await runThreadAction(
     context,
     ref,
     (ThreadsRepository repo) => repo.updateSettings(
       guildId: thread.guildId,
       threadId: thread.id,
-      body: ThreadMemberSettingsRequest(
-        muted: true,
-        muteConfig: JsonNullable<ThreadMemberSettingsRequestMuteConfig>.of(
-          ThreadMemberSettingsRequestMuteConfig(
-            selectedTimeWindow: seconds ?? -1,
-            endTime: seconds == null
-                ? null
-                : DateTime.now()
-                      .toUtc()
-                      .add(Duration(seconds: seconds))
-                      .toIso8601String(),
-          ),
-        ),
-      ),
+      body: settings,
     ),
     successMessage: l10n.threadMuted,
   );

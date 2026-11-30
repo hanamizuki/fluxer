@@ -109,11 +109,7 @@ class ThreadSidebarTile extends ConsumerWidget {
     final bool canToggle =
         checked != null &&
         onToggleThread != null &&
-        (checked ||
-            canArchiveThread(
-              thread,
-              ref.watch(threadActorContextProvider(thread.id)),
-            ));
+        (checked || !thread.isArchivedThread);
     void showMenu() => unawaited(
       showThreadMenuSheet(
         context,
