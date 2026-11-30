@@ -8,19 +8,28 @@ import {MemberListGroupHeader} from '@app/features/channel/components/MemberList
 import {MemberListItem} from '@app/features/channel/components/MemberListItem';
 import {MemberListSkeleton, MemberListSkeletonVariant} from '@app/features/channel/components/MemberListSkeleton';
 import type {Channel} from '@app/features/channel/models/Channel';
+import Channels from '@app/features/channel/state/Channels';
 import type {Guild} from '@app/features/guild/models/Guild';
 import type {GuildRole} from '@app/features/guild/models/GuildRole';
 import Guilds from '@app/features/guild/state/Guilds';
 import {OFFLINE_DESCRIPTOR, ONLINE_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {useMemberListSubscription} from '@app/features/member/hooks/useMemberListSubscription';
 import type {GuildMember} from '@app/features/member/models/GuildMember';
 import GuildMembers from '@app/features/member/state/GuildMembers';
+import MemberSidebar from '@app/features/member/state/MemberSidebar';
+import * as PermissionUtils from '@app/features/permissions/utils/PermissionUtils';
 import LocalPresence from '@app/features/presence/state/LocalPresence';
 import ThreadRoster, {type ThreadRosterMember} from '@app/features/threads/state/ThreadRoster';
+import {JOINED_THREADS_DESCRIPTOR} from '@app/features/threads/utils/ThreadMessageDescriptors';
+import {groupThreadViewers} from '@app/features/threads/utils/ThreadViewerGroups';
 import type {User} from '@app/features/user/models/User';
 import type {CustomStatus} from '@app/features/user/state/CustomStatus';
 import Users from '@app/features/user/state/Users';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
-import {isOfflineStatus, type StatusType} from '@fluxer/constants/src/StatusConstants';
+import {Permissions} from '@fluxer/constants/src/ChannelConstants';
+import {GuildOperations} from '@fluxer/constants/src/GuildConstants';
+import {isOfflineStatus, type StatusType, StatusTypes} from '@fluxer/constants/src/StatusConstants';
+import {isThreadModerator, withImplicitThreadBits} from '@fluxer/constants/src/ThreadPermissionUtils';
 import {useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
 import {useEffect} from 'react';
@@ -105,16 +114,63 @@ function resolveMembers(guildId: string | undefined, roster: ReadonlyArray<Threa
 	return members;
 }
 
-function getHoistedRoles(guild: Guild | undefined): Array<GuildRole> {
-	if (!guild) return [];
-	return Object.values(guild.roles)
-		.filter((role) => role.hoist && role.id !== guild.id)
-		.sort((a, b) => b.effectiveHoistPosition - a.effectiveHoistPosition || (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+const STATUS_GROUP_LABELS = new Map([
+	['online', ONLINE_DESCRIPTOR],
+	['offline', OFFLINE_DESCRIPTOR],
+]);
+
+// fork: a private thread is visible to its members and its thread moderators, as in canViewThread.
+// shortcut: roles and timeout come from GuildMembers, which can lag the member list in a passive guild (over 250
+// members); compute them from the list row instead if that ever matters.
+function moderatesThreads(guild: Guild, parent: Channel, userId: string): boolean {
+	const permissions = PermissionUtils.computePermissions(userId, parent.toJSON(), null, null, false);
+	return isThreadModerator(withImplicitThreadBits(permissions), {
+		isOwner: guild.ownerId === userId,
+		timedOut: GuildMembers.getMember(guild.id, userId)?.isTimedOut() ?? false,
+	});
+}
+
+// fork: everyone else who can view the thread, from the parent channel's member list and in its groups.
+// shortcut: only the parent list's first 100 rows are subscribed; scroll-driven ranges would be needed past that.
+function viewerGroupsOf(
+	thread: Channel,
+	guild: Guild,
+	parent: Channel,
+	roster: ReadonlyArray<ThreadRosterMember>,
+): Array<{id: string; rows: Array<RosterRow>}> {
+	const list = MemberSidebar.getList(guild.id, parent.id);
+	if (!list) return [];
+	const joinedIds = new Set(roster.map((entry) => entry.userId));
+	const canView = (userId: string) => !thread.isPrivateThread() || moderatesThreads(guild, parent, userId);
+	return groupThreadViewers(list.rows, joinedIds, canView).map(({id, userIds}) => ({
+		id,
+		rows: resolveMembers(
+			guild.id,
+			userIds.map((userId) => ({
+				userId,
+				joinTimestamp: null,
+				status: MemberSidebar.getPresence(guild.id, parent.id, userId) ?? StatusTypes.OFFLINE,
+				mobile: MemberSidebar.isMobile(guild.id, parent.id, userId) ?? false,
+				customStatus: MemberSidebar.getCustomStatus(guild.id, parent.id, userId) ?? null,
+			})),
+		),
+	}));
 }
 
 export const ThreadMembersList = observer(({thread}: {thread: Channel}) => {
 	const {i18n} = useLingui();
 	useThreadRosterSubscription(thread);
+	const guild = thread.guildId ? Guilds.getGuild(thread.guildId) : undefined;
+	const parent = thread.parentId ? Channels.getChannel(thread.parentId) : undefined;
+	const currentUserId = Authentication.currentUserId;
+	// fork: gated like ChannelMembers, which subscribes the same list.
+	const canListParent =
+		guild != null &&
+		parent != null &&
+		currentUserId != null &&
+		(guild.disabledOperations & GuildOperations.MEMBER_LIST_UPDATES) === 0 &&
+		PermissionUtils.can(Permissions.VIEW_CHANNEL_MEMBERS, currentUserId, parent.toJSON());
+	useMemberListSubscription({guildId: guild?.id ?? '', channelId: parent?.id ?? '', enabled: canListParent});
 	const roster = ThreadRoster.getMembers(thread.id);
 	if (!roster) {
 		return (
@@ -124,52 +180,35 @@ export const ThreadMembersList = observer(({thread}: {thread: Channel}) => {
 			/>
 		);
 	}
-	const guild = thread.guildId ? Guilds.getGuild(thread.guildId) : undefined;
 	const ownerId = guild?.ownerId ?? null;
-	const hoistedRoles = getHoistedRoles(guild);
-	const roleGroups = new Map<string, Array<RosterRow>>(hoistedRoles.map((role) => [role.id, []]));
-	const online: Array<RosterRow> = [];
-	const offline: Array<RosterRow> = [];
-	for (const row of resolveMembers(thread.guildId, roster)) {
-		if (isOfflineStatus(row.status)) {
-			offline.push(row);
-			continue;
-		}
-		const role = hoistedRoles.find((candidate) => row.member?.roles.has(candidate.id));
-		(role ? roleGroups.get(role.id)! : online).push(row);
-	}
+	const viewerGroups = canListParent && guild && parent ? viewerGroupsOf(thread, guild, parent, roster) : [];
 	return (
 		<>
-			{hoistedRoles.map((role) => (
-				<RosterGroup
-					key={role.id}
-					id={role.id}
-					guildRole={role}
-					label={role.name}
-					members={roleGroups.get(role.id)!}
-					thread={thread}
-					ownerId={ownerId}
-					data-flx="threads.thread-members-panel.thread-members-list.roster-group.role"
-				/>
-			))}
 			<RosterGroup
-				id="online"
+				id="joined"
 				guildRole={null}
-				label={i18n._(ONLINE_DESCRIPTOR)}
-				members={online}
+				label={i18n._(JOINED_THREADS_DESCRIPTOR)}
+				members={resolveMembers(thread.guildId, roster)}
 				thread={thread}
 				ownerId={ownerId}
-				data-flx="threads.thread-members-panel.thread-members-list.roster-group.online"
+				data-flx="threads.thread-members-panel.thread-members-list.roster-group.joined"
 			/>
-			<RosterGroup
-				id="offline"
-				guildRole={null}
-				label={i18n._(OFFLINE_DESCRIPTOR)}
-				members={offline}
-				thread={thread}
-				ownerId={ownerId}
-				data-flx="threads.thread-members-panel.thread-members-list.roster-group.offline"
-			/>
+			{viewerGroups.map(({id, rows}) => {
+				const statusLabel = STATUS_GROUP_LABELS.get(id);
+				const role = statusLabel ? null : (guild?.getRole(id) ?? null);
+				return (
+					<RosterGroup
+						key={id}
+						id={id}
+						guildRole={role}
+						label={statusLabel ? i18n._(statusLabel) : (role?.name ?? id)}
+						members={rows}
+						thread={thread}
+						ownerId={ownerId}
+						data-flx="threads.thread-members-panel.thread-members-list.roster-group.viewers"
+					/>
+				);
+			})}
 		</>
 	);
 });

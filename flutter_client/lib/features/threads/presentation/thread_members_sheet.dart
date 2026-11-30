@@ -1,11 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
+import 'package:fluxer_app/core/permissions/channel_permission_resolver.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
+import 'package:fluxer_app/features/members/domain/member.dart';
+import 'package:fluxer_app/features/members/domain/member_list_group_names.dart';
+import 'package:fluxer_app/features/members/domain/member_list_viewport_state.dart';
+import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
+import 'package:fluxer_app/features/members/providers/member_list_access_provider.dart';
+import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
+import 'package:fluxer_app/features/members/providers/member_list_viewport_provider.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
@@ -46,6 +58,69 @@ String threadMemberDisplayName(ThreadMemberEntry entry) {
     return globalName;
   }
   return member?.user.username ?? entry.userId;
+}
+
+/// fork: whether [member] moderates threads in [parent], which is what lets
+/// someone who hasn't joined see a private thread (`canViewThread`).
+bool moderatesThreadsIn({
+  required Channel parent,
+  required String? guildOwnerId,
+  required Map<String, db.Role> rolesById,
+  required GuildMemberResponse member,
+}) {
+  final String userId = member.user.id;
+  final int permissions = evaluateChannelEffectivePermissionBits(
+    guildOwnerId: guildOwnerId ?? '',
+    guildId: parent.guildId,
+    currentUserId: userId,
+    everyonePermissions:
+        int.tryParse(rolesById[parent.guildId]?.permissions ?? '') ?? 0,
+    memberRoles: <MemberRole>[
+      for (final String roleId in member.roles)
+        if (rolesById[roleId] case final db.Role role) MemberRole.fromRow(role),
+    ],
+    memberRecordPresent: true,
+    overwriteJsonLayersRootToLeaf: <String?>[parent.permissionOverwritesJson],
+  );
+  final DateTime? timedOutUntil = member.communicationDisabledUntil;
+  return isThreadModerator(
+    withImplicitThreadBits(permissions),
+    isOwner: userId == guildOwnerId,
+    timedOut: timedOutUntil != null && timedOutUntil.isAfter(DateTime.now()),
+  );
+}
+
+/// fork: everyone else who can view the thread, from the parent channel's
+/// member list (the server lists exactly the members who can view the parent)
+/// and in its groups: hoisted roles, Online, Offline. [canView] drops the ones
+/// a private thread hides.
+List<(String, List<ThreadMemberEntry>)> groupThreadViewers(
+  Map<int, MemberListViewportRow> rows, {
+  required Set<String> joinedIds,
+  required bool Function(GuildMemberResponse member) canView,
+}) {
+  final List<(String, List<ThreadMemberEntry>)> groups =
+      <(String, List<ThreadMemberEntry>)>[];
+  final Set<String> shown = <String>{...joinedIds};
+  for (final int index in rows.keys.toList()..sort()) {
+    final MemberListViewportRow row = rows[index]!;
+    final GuildMemberResponse? member = row.listMember?.member;
+    if (row.group case final MemberListGroup group) {
+      groups.add((group.id, <ThreadMemberEntry>[]));
+    } else if (member != null &&
+        groups.isNotEmpty &&
+        !shown.contains(member.user.id) &&
+        canView(member)) {
+      shown.add(member.user.id);
+      groups.last.$2.add(
+        ThreadMemberEntry(userId: member.user.id, member: member),
+      );
+    }
+  }
+  return <(String, List<ThreadMemberEntry>)>[
+    for (final (String, List<ThreadMemberEntry>) group in groups)
+      if (group.$2.isNotEmpty) group,
+  ];
 }
 
 class ThreadMembersPanel extends ConsumerWidget {
@@ -89,6 +164,61 @@ class ThreadMembersList extends ConsumerWidget {
     );
   }
 
+  // fork: the parent channel's member list, which ChannelMembers subscribes
+  // the same way. shortcut: only its first 100 rows; scroll-driven ranges
+  // would be needed for parents with more viewers.
+  List<(String, List<ThreadMemberEntry>)> _watchViewers(
+    WidgetRef ref,
+    List<ThreadMemberEntry> members,
+    Map<String, db.Role> rolesById,
+  ) {
+    final String? parentId = thread.parentId;
+    if (parentId == null) {
+      return const <(String, List<ThreadMemberEntry>)>[];
+    }
+    final bool canSubscribe = watchMemberListAccess(
+      ref,
+      guildId: thread.guildId,
+      channelId: parentId,
+    ).canSubscribe;
+    ref.listen(
+      memberListDetailsSubscriptionProvider(
+        thread.guildId,
+        parentId,
+        canSubscribe,
+      ),
+      (_, _) {},
+    );
+    final MemberListViewportListState? list = ref.watch(
+      memberListViewportProvider(readAccountUserId(ref)).select(
+        (MemberListViewportState state) =>
+            state.listFor(memberListChannelKey(thread.guildId, parentId)),
+      ),
+    );
+    final Channel? parent = ref.watch(channelByIdProvider(parentId)).value;
+    final String? ownerId = ref
+        .watch(guildByIdProvider(thread.guildId))
+        .value
+        ?.ownerId;
+    if (!canSubscribe || list == null || parent == null) {
+      return const <(String, List<ThreadMemberEntry>)>[];
+    }
+    return groupThreadViewers(
+      list.rows,
+      joinedIds: <String>{
+        for (final ThreadMemberEntry entry in members) entry.userId,
+      },
+      canView: (GuildMemberResponse member) =>
+          thread.type != ChannelType.privateThread ||
+          moderatesThreadsIn(
+            parent: parent,
+            guildOwnerId: ownerId,
+            rolesById: rolesById,
+            member: member,
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -102,10 +232,18 @@ class ThreadMembersList extends ConsumerWidget {
     final String? currentUserId = ref.watch(currentUserIdProvider);
     final bool canRemove =
         actor != null && canRemoveThreadMember(actor) == null;
+    final Map<String, db.Role> rolesById =
+        ref.watch(guildRolesByIdProvider(thread.guildId)).value ??
+        const <String, db.Role>{};
+    final List<(String, List<ThreadMemberEntry>)> viewers = _watchViewers(
+      ref,
+      members ?? const <ThreadMemberEntry>[],
+      rolesById,
+    );
     if (members == null) {
       return const Center(child: FluxerLoadingSpinner());
     }
-    if (members.isEmpty) {
+    if (members.isEmpty && viewers.isEmpty) {
       return Center(
         child: Padding(
           padding: EdgeInsets.all(context.layout.s4),
@@ -126,18 +264,29 @@ class ThreadMembersList extends ConsumerWidget {
         padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
       ),
       children: <Widget>[
-        FluxerListSection(
-          header: l10n.threadMembersCount(members.length),
-          children: <Widget>[
-            for (final ThreadMemberEntry entry in members)
-              _memberRow(
-                context,
-                ref,
-                entry,
-                removable: canRemove && entry.userId != currentUserId,
-              ),
-          ],
-        ),
+        // fork: Joined first, then the rest in the member list's groups.
+        if (members.isNotEmpty)
+          FluxerListSection(
+            header: '${l10n.threadBrowserJoined} — ${members.length}',
+            children: <Widget>[
+              for (final ThreadMemberEntry entry in members)
+                _memberRow(
+                  context,
+                  ref,
+                  entry,
+                  removable: canRemove && entry.userId != currentUserId,
+                ),
+            ],
+          ),
+        for (final (String groupId, List<ThreadMemberEntry> rows) in viewers)
+          FluxerListSection(
+            header:
+                '${resolveMemberListGroupName(groupId: groupId, rolesById: rolesById)} — ${rows.length}',
+            children: <Widget>[
+              for (final ThreadMemberEntry entry in rows)
+                _memberRow(context, ref, entry, removable: false),
+            ],
+          ),
       ],
     );
   }
