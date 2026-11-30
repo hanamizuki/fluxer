@@ -120,6 +120,8 @@ const STATUS_GROUP_LABELS = new Map([
 ]);
 
 // fork: a private thread is visible to its members and its thread moderators, as in canViewThread.
+// shortcut: roles and timeout come from GuildMembers, which can lag the member list in a passive guild (over 250
+// members); compute them from the list row instead if that ever matters.
 function moderatesThreads(guild: Guild, parent: Channel, userId: string): boolean {
 	const permissions = PermissionUtils.computePermissions(userId, parent.toJSON(), null, null, false);
 	return isThreadModerator(withImplicitThreadBits(permissions), {
