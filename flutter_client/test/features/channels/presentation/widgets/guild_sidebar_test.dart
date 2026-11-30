@@ -144,6 +144,13 @@ void main() {
     await _pumpSidebar(tester);
     await tester.longPress(find.text('first thread'));
     await _pumpSidebar(tester);
+    final firstGroup = tester.widget<FluxerMenuGroup>(
+      find.byType(FluxerMenuGroup).first,
+    );
+    expect(
+      (firstGroup.children.single as FluxerBottomSheetMenuItem).label,
+      testL10n.threadSelectThreads,
+    );
     await tester.tap(find.text(testL10n.threadSelectThreads));
     await _pumpSidebar(tester);
     expect(find.text(testL10n.threadCloseSelected(1)), findsOneWidget);

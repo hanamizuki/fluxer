@@ -208,12 +208,6 @@ List<List<Widget>> buildThreadMenuGroups({
           () => setThreadArchived(hostContext, hostRef, thread, archived: true),
         ),
       ),
-    if (canArchive && onSelectThreads != null)
-      FluxerBottomSheetMenuItem(
-        icon: PhosphorIconsFill.checkSquare,
-        label: l10n.threadSelectThreads,
-        onTap: () => run(() async => onSelectThreads()),
-      ),
     if (canUnarchiveIt)
       FluxerBottomSheetMenuItem(
         icon: PhosphorIconsFill.arrowCounterClockwise,
@@ -260,7 +254,20 @@ List<List<Widget>> buildThreadMenuGroups({
         onTap: () => run(() => copyThreadId(hostContext, thread)),
       ),
   ];
-  return <List<Widget>>[readGroup, memberGroup, moderationGroup, copyGroup];
+  return <List<Widget>>[
+    if (canArchive && onSelectThreads != null)
+      <Widget>[
+        FluxerBottomSheetMenuItem(
+          icon: PhosphorIconsFill.checkSquare,
+          label: l10n.threadSelectThreads,
+          onTap: () => run(() async => onSelectThreads()),
+        ),
+      ],
+    readGroup,
+    memberGroup,
+    moderationGroup,
+    copyGroup,
+  ];
 }
 
 class _ThreadNotificationBody extends ConsumerWidget {

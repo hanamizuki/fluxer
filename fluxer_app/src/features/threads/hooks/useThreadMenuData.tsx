@@ -146,8 +146,23 @@ export function useThreadMenuData(
 	const muted = ThreadMemberships.isMuted(thread.id);
 	const moderator = isThreadModeratorFor(thread);
 	const archived = thread.isArchived;
+	const canClose = !archived && canPatchThread(thread, {archived: true});
 	const locked = thread.isLocked;
 	const groups: Array<MenuGroupType> = [];
+	if (canClose && onSelectThreads) {
+		groups.push({
+			items: [
+				{
+					icon: <CheckSquareIcon size={20} data-flx="threads.use-thread-menu-data.select-threads-icon" />,
+					label: i18n._(D.SELECT_THREADS_DESCRIPTOR),
+					onClick: () => {
+						onClose();
+						onSelectThreads();
+					},
+				},
+			],
+		});
+	}
 	const readItems: Array<MenuSheetItem> = [];
 	if (ReadStates.hasUnread(thread.id) || ReadStates.getMentionCount(thread.id) > 0) {
 		readItems.push({
@@ -212,7 +227,7 @@ export function useThreadMenuData(
 			},
 		});
 	}
-	if (archived ? canUnarchiveThread(thread) : canPatchThread(thread, {archived: true})) {
+	if (archived ? canUnarchiveThread(thread) : canClose) {
 		manageItems.push({
 			icon: <ArchiveIcon size={20} data-flx="threads.use-thread-menu-data.archive-icon" />,
 			label: archived ? i18n._(D.UNARCHIVE_THREAD_DESCRIPTOR) : i18n._(D.ARCHIVE_THREAD_DESCRIPTOR),
@@ -221,16 +236,6 @@ export function useThreadMenuData(
 				onClose();
 			},
 		});
-		if (!archived && onSelectThreads) {
-			manageItems.push({
-				icon: <CheckSquareIcon size={20} data-flx="threads.use-thread-menu-data.select-threads-icon" />,
-				label: i18n._(D.SELECT_THREADS_DESCRIPTOR),
-				onClick: () => {
-					onClose();
-					onSelectThreads();
-				},
-			});
-		}
 	}
 	if (moderator) {
 		manageItems.push({
