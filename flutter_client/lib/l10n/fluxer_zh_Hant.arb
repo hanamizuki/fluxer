@@ -16721,6 +16721,12 @@
         "description": "Barrier shown instead of the composer in a locked thread."
     },
     "threadArchive": "關閉討論串",
+    "threadSelectThreads": "選取討論串",
+    "threadCloseSelected": "關閉 {count} 個討論串",
+    "threadCloseSelectedFailed": "有 {count} 個討論串無法關閉。",
+    "threadBulkActionFailed": "有 {count} 個討論串無法更新。",
+    "threadBulkDeleteWarning": "這些討論串和其中的訊息將永久刪除。",
+    "threadBulkLeaveWarning": "離開私人討論串後，需要有人重新將你加入。",
     "@threadArchive": {
         "description": "Action that archives a thread so it leaves the channel list."
     },

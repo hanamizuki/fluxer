@@ -55,7 +55,14 @@ import UserSettings from '@app/features/user/state/UserSettings';
 import * as FormUtils from '@app/lib/forms';
 import type {I18n} from '@lingui/core';
 import {useLingui} from '@lingui/react/macro';
-import {ArchiveIcon, ArrowsOutSimpleIcon, LockSimpleIcon, LockSimpleOpenIcon, SignInIcon} from '@phosphor-icons/react';
+import {
+	ArchiveIcon,
+	ArrowsOutSimpleIcon,
+	CheckSquareIcon,
+	LockSimpleIcon,
+	LockSimpleOpenIcon,
+	SignInIcon,
+} from '@phosphor-icons/react';
 
 export function reportThreadActionError(i18n: I18n, error: unknown): void {
 	ToastCommands.createToast({
@@ -129,15 +136,33 @@ export function buildThreadNotificationItems(i18n: I18n, thread: Channel): Array
 	}));
 }
 
-export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => void}): {groups: Array<MenuGroupType>} {
+export function useThreadMenuData(
+	thread: Channel,
+	{onClose, onSelectThreads}: {onClose: () => void; onSelectThreads?: () => void},
+): {groups: Array<MenuGroupType>} {
 	const {i18n} = useLingui();
 	const deleteMyMessagesInChannel = useDeleteMyMessagesInChannel();
 	const joined = ThreadMemberships.isMember(thread.id);
 	const muted = ThreadMemberships.isMuted(thread.id);
 	const moderator = isThreadModeratorFor(thread);
 	const archived = thread.isArchived;
+	const canClose = !archived && canPatchThread(thread, {archived: true});
 	const locked = thread.isLocked;
 	const groups: Array<MenuGroupType> = [];
+	if (!archived && onSelectThreads) {
+		groups.push({
+			items: [
+				{
+					icon: <CheckSquareIcon size={20} data-flx="threads.use-thread-menu-data.select-threads-icon" />,
+					label: i18n._(D.SELECT_THREADS_DESCRIPTOR),
+					onClick: () => {
+						onClose();
+						onSelectThreads();
+					},
+				},
+			],
+		});
+	}
 	const readItems: Array<MenuSheetItem> = [];
 	if (ReadStates.hasUnread(thread.id) || ReadStates.getMentionCount(thread.id) > 0) {
 		readItems.push({
@@ -202,7 +227,7 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 			},
 		});
 	}
-	if (archived ? canUnarchiveThread(thread) : canPatchThread(thread, {archived: true})) {
+	if (archived ? canUnarchiveThread(thread) : canClose) {
 		manageItems.push({
 			icon: <ArchiveIcon size={20} data-flx="threads.use-thread-menu-data.archive-icon" />,
 			label: archived ? i18n._(D.UNARCHIVE_THREAD_DESCRIPTOR) : i18n._(D.ARCHIVE_THREAD_DESCRIPTOR),
@@ -228,8 +253,10 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 			},
 		});
 	}
+	groups.push({items: manageItems});
+	const membershipItems: Array<MenuSheetItem> = [];
 	if (!joined && canJoinThreadChannel(thread)) {
-		manageItems.push({
+		membershipItems.push({
 			icon: <SignInIcon size={20} data-flx="threads.use-thread-menu-data.join-icon" />,
 			label: i18n._(D.JOIN_THREAD_DESCRIPTOR),
 			onClick: () => {
@@ -239,7 +266,7 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 		});
 	}
 	if (joined && canLeaveThreadChannel(thread)) {
-		manageItems.push({
+		membershipItems.push({
 			icon: <LeaveIcon size={20} data-flx="threads.use-thread-menu-data.leave-icon" />,
 			label: i18n._(D.LEAVE_THREAD_DESCRIPTOR),
 			danger: thread.isPrivateThread(),
@@ -253,8 +280,10 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 			},
 		});
 	}
+	groups.push({items: membershipItems});
+	const deleteItems: Array<MenuSheetItem> = [];
 	if (canDeleteThreadChannel(thread)) {
-		manageItems.push({
+		deleteItems.push({
 			icon: <DeleteIcon size={20} data-flx="threads.use-thread-menu-data.delete-icon" />,
 			label: i18n._(D.DELETE_THREAD_DESCRIPTOR),
 			danger: true,
@@ -264,7 +293,7 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 			},
 		});
 	}
-	manageItems.push({
+	deleteItems.push({
 		icon: <DeleteIcon size={20} data-flx="threads.use-thread-menu-data.delete-icon" />,
 		label: i18n._(DELETE_MY_MESSAGES_DESCRIPTOR),
 		danger: true,
@@ -272,7 +301,7 @@ export function useThreadMenuData(thread: Channel, {onClose}: {onClose: () => vo
 			ModalCommands.runAfterBottomSheetClose(onClose, () => deleteMyMessagesInChannel(thread.id));
 		},
 	});
-	groups.push({items: manageItems});
+	groups.push({items: deleteItems});
 	const copyItems: Array<MenuSheetItem> = [
 		{
 			icon: <CopyLinkIcon size={20} data-flx="threads.use-thread-menu-data.copy-link-icon" />,

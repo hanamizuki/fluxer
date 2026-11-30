@@ -9138,6 +9138,11 @@ msgstr "已關閉複製功能"
 msgid "Close"
 msgstr "關閉"
 
+#. Button that archives the selected threads in the sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Close {count, plural, one {# thread} other {# threads}}"
+msgstr "關閉 {count} 個討論串"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Close account"
@@ -10954,6 +10959,11 @@ msgstr "正在複製圖片…"
 msgid "Corrupted installation nagbar"
 msgstr "安裝損毀提示列"
 
+#. Notice after some selected threads could not be archived. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not close {count, plural, one {# thread} other {# threads}}."
+msgstr "有 {count} 個討論串無法關閉。"
+
 #. Error title shown when creating a new account recovery kit fails.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 msgid "Could not create a recovery kit"
@@ -10988,6 +10998,11 @@ msgstr "無法開始螢幕分享。所選來源可能已無法使用，或已封
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "Could not start the thread: {detail}"
 msgstr "無法建立討論串：{detail}"
+
+#. Notice when a bulk thread action fails. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not update {count, plural, one {# thread} other {# threads}}."
+msgstr "有 {count} 個討論串無法更新。"
 
 #. Title of the error modal shown when accepting an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -32537,6 +32552,11 @@ msgstr "選擇您想在新裝置上登入的帳號。"
 msgid "Select the next match of the selection"
 msgstr "選取下一個符合選取內容的項目"
 
+#. Enter multi-selection mode in the channel sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Select threads"
+msgstr "選取討論串"
+
 #. Aria label for the voice processing radio group in the voice settings tab. Keep it concise.
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
 msgid "Select voice processing mode"
@@ -37688,6 +37708,11 @@ msgstr "載入 Webhook 時發生錯誤。請再試一次。"
 msgid "These attributes don't change between Fluxer updates."
 msgstr "這些屬性在 Fluxer 更新時不會改變。"
 
+#. Confirmation above the list of threads selected for deletion.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "These threads and their messages will be permanently deleted."
+msgstr "這些討論串和其中的訊息將永久刪除。"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "They"
@@ -39131,6 +39156,11 @@ msgstr "若要建立 Webhook，請開啟 <0>{channelWebhooksSettingsPath}</0>。
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 msgid "To let people in, make an invite link in the admin panel."
 msgstr "若要讓其他人加入，請在管理面板中建立邀請連結。"
+
+#. Confirmation above the list of threads selected for leaving.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "To rejoin a private thread, someone will need to add you again."
+msgstr "離開私人討論串後，需要有人重新將你加入。"
 
 #. Description of the account settings row for single sign-on in the desktop app, which cannot connect it. providerName is the provider name typed by the admin.
 #: src/features/user/components/modals/tabs/account_security_tab/SsoConnectRow.tsx

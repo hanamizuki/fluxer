@@ -9138,6 +9138,11 @@ msgstr "Cloning is turned off"
 msgid "Close"
 msgstr "Close"
 
+#. Button that archives the selected threads in the sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Close {count, plural, one {# thread} other {# threads}}"
+msgstr "Close {count, plural, one {# thread} other {# threads}}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Close account"
@@ -10954,6 +10959,11 @@ msgstr "Copying image..."
 msgid "Corrupted installation nagbar"
 msgstr "Corrupted installation nagbar"
 
+#. Notice after some selected threads could not be archived. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not close {count, plural, one {# thread} other {# threads}}."
+msgstr "Could not close {count, plural, one {# thread} other {# threads}}."
+
 #. Error title shown when creating a new account recovery kit fails.
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 msgid "Could not create a recovery kit"
@@ -10988,6 +10998,11 @@ msgstr "Could not start the screen share. The selected source may no longer be a
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "Could not start the thread: {detail}"
 msgstr "Could not start the thread: {detail}"
+
+#. Notice when a bulk thread action fails. Those threads stay selected.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Could not update {count, plural, one {# thread} other {# threads}}."
+msgstr "Could not update {count, plural, one {# thread} other {# threads}}."
 
 #. Title of the error modal shown when accepting an incoming friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -32537,6 +32552,11 @@ msgstr "Select the account you want to sign in with on your new device."
 msgid "Select the next match of the selection"
 msgstr "Select the next match of the selection"
 
+#. Enter multi-selection mode in the channel sidebar.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "Select threads"
+msgstr "Select threads"
+
 #. Aria label for the voice processing radio group in the voice settings tab. Keep it concise.
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
 msgid "Select voice processing mode"
@@ -37688,6 +37708,11 @@ msgstr "There was an error loading the webhooks. Try again."
 msgid "These attributes don't change between Fluxer updates."
 msgstr "These attributes don't change between Fluxer updates."
 
+#. Confirmation above the list of threads selected for deletion.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "These threads and their messages will be permanently deleted."
+msgstr "These threads and their messages will be permanently deleted."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "They"
@@ -39131,6 +39156,11 @@ msgstr "To create a webhook, open <0>{channelWebhooksSettingsPath}</0>. You can 
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 msgid "To let people in, make an invite link in the admin panel."
 msgstr "To let people in, make an invite link in the admin panel."
+
+#. Confirmation above the list of threads selected for leaving.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "To rejoin a private thread, someone will need to add you again."
+msgstr "To rejoin a private thread, someone will need to add you again."
 
 #. Description of the account settings row for single sign-on in the desktop app, which cannot connect it. providerName is the provider name typed by the admin.
 #: src/features/user/components/modals/tabs/account_security_tab/SsoConnectRow.tsx

@@ -53,7 +53,9 @@ import {useLocation} from '@app/features/platform/components/router/RouterReact'
 import {failureCode} from '@app/features/platform/utils/ResponseInspection';
 import ReadStates from '@app/features/read_state/state/ReadStates';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
+import {BulkThreadActionsBar} from '@app/features/threads/components/BulkThreadActionsBar';
 import {SidebarThreadList} from '@app/features/threads/components/SidebarThreadList';
+import {useBulkThreadActions} from '@app/features/threads/hooks/useBulkThreadActions';
 import ThreadGuilds from '@app/features/threads/state/ThreadGuilds';
 import {getSidebarThreadActivity} from '@app/features/threads/utils/SidebarThreadActivity';
 import {ChannelListContextMenu} from '@app/features/ui/action_menu/ChannelListContextMenu';
@@ -177,6 +179,7 @@ interface ChannelListContentProps {
 }
 export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelListContentProps) => {
 	const threadsActive = ThreadGuilds.isActive(guild.id);
+	const bulkThreads = useBulkThreadActions(guild.id, threadsActive);
 	const {i18n} = useLingui();
 	const channels = Channels.getGuildChannels(guild.id);
 	const location = useLocation();
@@ -530,6 +533,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 			className={styles.channelListScrollerWrapper}
 			data-flx="app.channel-list-content.channel-list-scroller-wrapper"
 		>
+			<BulkThreadActionsBar selection={bulkThreads} data-flx="app.channel-list-content.bulk-thread-actions-bar" />
 			<Scroller
 				ref={scrollerRef}
 				className={clsx(styles.channelListScroller, showIntegratedBanner && styles.channelListScrollerOverBanner)}
@@ -666,6 +670,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 												guildId={guild.id}
 												parentId={ch.id}
 												collapsed={group.isCollapsed}
+												bulkThreads={bulkThreads}
 												data-flx="app.channel-list-content.sidebar-thread-list"
 											/>
 										</React.Fragment>

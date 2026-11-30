@@ -66,6 +66,30 @@ export const ARCHIVE_THREAD_DESCRIPTOR = msg({
 	message: 'Close thread',
 	comment: 'Moderator or owner action that archives a thread so it leaves the channel list.',
 });
+export const SELECT_THREADS_DESCRIPTOR = msg({
+	message: 'Select threads',
+	comment: 'Enter multi-selection mode in the channel sidebar.',
+});
+export const CLOSE_SELECTED_THREADS_DESCRIPTOR = msg({
+	message: 'Close {count, plural, one {# thread} other {# threads}}',
+	comment: 'Button that archives the selected threads in the sidebar.',
+});
+export const CLOSE_SELECTED_THREADS_FAILED_DESCRIPTOR = msg({
+	message: 'Could not close {count, plural, one {# thread} other {# threads}}.',
+	comment: 'Notice after some selected threads could not be archived. Those threads stay selected.',
+});
+export const BULK_THREAD_ACTION_FAILED_DESCRIPTOR = msg({
+	message: 'Could not update {count, plural, one {# thread} other {# threads}}.',
+	comment: 'Notice when a bulk thread action fails. Those threads stay selected.',
+});
+export const BULK_DELETE_THREADS_WARNING_DESCRIPTOR = msg({
+	message: 'These threads and their messages will be permanently deleted.',
+	comment: 'Confirmation above the list of threads selected for deletion.',
+});
+export const BULK_LEAVE_THREADS_WARNING_DESCRIPTOR = msg({
+	message: 'To rejoin a private thread, someone will need to add you again.',
+	comment: 'Confirmation above the list of threads selected for leaving.',
+});
 export const UNARCHIVE_THREAD_DESCRIPTOR = msg({
 	message: 'Open thread again',
 	comment: 'Action that unarchives an archived thread.',

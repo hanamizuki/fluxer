@@ -13833,6 +13833,50 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get threadArchive => 'Close thread';
 
   @override
+  String get threadSelectThreads => 'Select threads';
+
+  @override
+  String threadCloseSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Close $count threads',
+      one: 'Close 1 thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not close $count threads.',
+      one: 'Could not close 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadBulkActionFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not update $count threads.',
+      one: 'Could not update 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadBulkDeleteWarning =>
+      'These threads and their messages will be permanently deleted.';
+
+  @override
+  String get threadBulkLeaveWarning =>
+      'To rejoin a private thread, someone will need to add you again.';
+
+  @override
   String get threadUnarchive => 'Open thread again';
 
   @override

@@ -42,6 +42,7 @@ interface GenericChannelItemProps {
 	children?: React.ReactNode;
 	extraContent?: React.ReactNode;
 	'aria-label'?: string;
+	'aria-checked'?: boolean;
 	'aria-current'?: React.AriaAttributes['aria-current'];
 	'aria-controls'?: string;
 	'aria-describedby'?: string;
@@ -83,6 +84,7 @@ export const GenericChannelItem = React.forwardRef<HTMLDivElement, GenericChanne
 			children,
 			extraContent,
 			'aria-label': ariaLabel,
+			'aria-checked': ariaChecked,
 			'aria-current': ariaCurrent,
 			'aria-controls': ariaControls,
 			'aria-describedby': ariaDescribedBy,
@@ -143,6 +145,7 @@ export const GenericChannelItem = React.forwardRef<HTMLDivElement, GenericChanne
 						tabIndex={tabIndex}
 						onLongPress={onLongPress}
 						aria-label={ariaLabel}
+						aria-checked={ariaChecked}
 						aria-current={ariaCurrent}
 						aria-controls={ariaControls}
 						aria-describedby={ariaDescribedBy}

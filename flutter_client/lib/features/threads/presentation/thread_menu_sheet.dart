@@ -20,8 +20,9 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 Future<void> showThreadMenuSheet(
   BuildContext context,
   WidgetRef hostRef,
-  Channel thread,
-) {
+  Channel thread, {
+  VoidCallback? onSelectThreads,
+}) {
   return FluxerBottomSheet.show<void>(
     context,
     title: readThreadTitleText(
@@ -35,6 +36,7 @@ Future<void> showThreadMenuSheet(
       hostContext: context,
       hostRef: hostRef,
       close: close,
+      onSelectThreads: onSelectThreads,
     ),
   );
 }
@@ -63,12 +65,14 @@ class _ThreadMenuBody extends ConsumerWidget {
     required this.hostContext,
     required this.hostRef,
     required this.close,
+    this.onSelectThreads,
   });
 
   final String threadId;
   final BuildContext hostContext;
   final WidgetRef hostRef;
   final VoidCallback close;
+  final VoidCallback? onSelectThreads;
 
   void _run(Future<void> Function() action) {
     close();
@@ -88,6 +92,7 @@ class _ThreadMenuBody extends ConsumerWidget {
       hostContext: hostContext,
       hostRef: hostRef,
       run: _run,
+      onSelectThreads: onSelectThreads,
     );
     return FluxerBottomSheetContent(
       child: FluxerBottomSheetGroupColumn(
@@ -108,6 +113,7 @@ List<List<Widget>> buildThreadMenuGroups({
   required WidgetRef hostRef,
   required void Function(Future<void> Function() action) run,
   bool includeMarkRead = true,
+  VoidCallback? onSelectThreads,
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final ThreadActorContext? actor = ref.watch(
@@ -133,15 +139,7 @@ List<List<Widget>> buildThreadMenuGroups({
             actor,
           ) ==
           null;
-  final bool canArchive =
-      actor != null &&
-      !thread.isArchivedThread &&
-      threadPatchRequirement(
-            const ThreadPatch(archived: true),
-            thread.flags ?? 0,
-            actor,
-          ) ==
-          null;
+  final bool canArchive = canArchiveThread(thread, actor);
   final bool canUnarchiveIt =
       actor != null && thread.isArchivedThread && canUnarchive(actor) == null;
   final bool canDelete = actor != null && canDeleteThread(actor) == null;
@@ -256,7 +254,20 @@ List<List<Widget>> buildThreadMenuGroups({
         onTap: () => run(() => copyThreadId(hostContext, thread)),
       ),
   ];
-  return <List<Widget>>[readGroup, memberGroup, moderationGroup, copyGroup];
+  return <List<Widget>>[
+    if (!thread.isArchivedThread && onSelectThreads != null)
+      <Widget>[
+        FluxerBottomSheetMenuItem(
+          icon: PhosphorIconsFill.checkSquare,
+          label: l10n.threadSelectThreads,
+          onTap: () => run(() async => onSelectThreads()),
+        ),
+      ],
+    readGroup,
+    memberGroup,
+    moderationGroup,
+    copyGroup,
+  ];
 }
 
 class _ThreadNotificationBody extends ConsumerWidget {

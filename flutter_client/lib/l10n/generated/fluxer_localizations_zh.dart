@@ -13062,6 +13062,50 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get threadArchive => '关闭子区';
 
   @override
+  String get threadSelectThreads => 'Select threads';
+
+  @override
+  String threadCloseSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Close $count threads',
+      one: 'Close 1 thread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not close $count threads.',
+      one: 'Could not close 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadBulkActionFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not update $count threads.',
+      one: 'Could not update 1 thread.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadBulkDeleteWarning =>
+      'These threads and their messages will be permanently deleted.';
+
+  @override
+  String get threadBulkLeaveWarning =>
+      'To rejoin a private thread, someone will need to add you again.';
+
+  @override
   String get threadUnarchive => '重新开启子区';
 
   @override
@@ -29856,6 +29900,30 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get threadArchive => '關閉討論串';
+
+  @override
+  String get threadSelectThreads => '選取討論串';
+
+  @override
+  String threadCloseSelected(int count) {
+    return '關閉 $count 個討論串';
+  }
+
+  @override
+  String threadCloseSelectedFailed(int count) {
+    return '有 $count 個討論串無法關閉。';
+  }
+
+  @override
+  String threadBulkActionFailed(int count) {
+    return '有 $count 個討論串無法更新。';
+  }
+
+  @override
+  String get threadBulkDeleteWarning => '這些討論串和其中的訊息將永久刪除。';
+
+  @override
+  String get threadBulkLeaveWarning => '離開私人討論串後，需要有人重新將你加入。';
 
   @override
   String get threadUnarchive => '重新開啟討論串';
