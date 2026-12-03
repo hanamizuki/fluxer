@@ -70,6 +70,25 @@ pub fn bot_ready_lists_placeholders_only_test() {
   string.contains(body, "\"session_id\":\"abc\"") |> should.be_true
 }
 
+pub fn ready_names_the_version_v_too_test() {
+  let body =
+    ready.build(Build(
+      data: ready.empty(),
+      session_id: "abc",
+      version: 1,
+      shard: None,
+      bot: True,
+      staff: False,
+      guilds: [],
+      collected: [],
+      presences: [],
+      timings: None,
+    ))
+    |> text
+  string.contains(body, "\"version\":1") |> should.be_true
+  string.contains(body, "\"v\":1") |> should.be_true
+}
+
 pub fn missing_guilds_ship_as_unavailable_test() {
   let payload =
     ready.build(Build(

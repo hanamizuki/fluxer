@@ -141,6 +141,7 @@ The session's initial state, sent once after a successful [Identify](/gateway/co
 | --- | --- | --- |
 | session_id | string | Identifier for [Resume](/gateway/commands/#resume) |
 | version | integer | Gateway API version the connection negotiated, always `1` |
+| v | integer | The same as `version`, where Discord client libraries read it |
 | resume_gateway_url | string | The Gateway URL to [Resume](/gateway/commands/#resume) at, the same as [`GET /v1/gateway`](/http-api/gateway/#get-gateway-url) returns |
 | application? | object | On a bot session, `id`, the bot's application ID, which is also its user ID, and `flags`, always `0` |
 | user | [user](/http-api/users/#user-object) object | The authenticated account in its private representation |
