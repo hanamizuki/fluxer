@@ -175,7 +175,7 @@ Starts a thread with no source message, or creates a post in a forum or media ch
 
 ### JSON body
 
-The body depends on the parent channel type, and you can send it as multipart form data with the JSON in `payload_json`. A forum post can attach `files[n]` parts as in [Create message](/http-api/messages/#create-message).
+The body depends on the parent channel type, and you can send it as multipart form data with the JSON in `payload_json`. A forum post can attach `files[n]` parts as in [Create message](/http-api/messages/#create-message), and an entry of `message.attachments` without a `filename` takes its file's name there too.
 
 #### Text and announcement channel body
 

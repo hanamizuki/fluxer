@@ -98,20 +98,35 @@ interface StoredMultipartFile {
 	size: number;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 // Discord client libraries leave filename out of attachments[] and name the file part instead.
+// A forum post carries its attachments under message.
 function nameAttachmentsAfterFiles(payload: unknown, files: Array<StoredMultipartFile>): unknown {
-	const attachments = (payload as {attachments?: unknown} | null)?.attachments;
-	if (!Array.isArray(attachments)) {
+	if (!isRecord(payload)) {
 		return payload;
 	}
+	const named = withNamedAttachments(payload, files);
+	return isRecord(payload.message) ? {...named, message: withNamedAttachments(payload.message, files)} : named;
+}
+
+function withNamedAttachments(
+	target: Record<string, unknown>,
+	files: Array<StoredMultipartFile>,
+): Record<string, unknown> {
+	if (!Array.isArray(target.attachments)) {
+		return target;
+	}
 	return {
-		...(payload as Record<string, unknown>),
-		attachments: attachments.map((attachment: unknown) => {
-			if (!attachment || typeof attachment !== 'object' || 'filename' in attachment) {
+		...target,
+		attachments: target.attachments.map((attachment: unknown) => {
+			if (!isRecord(attachment) || 'filename' in attachment) {
 				return attachment;
 			}
 			// The id as the schema reads it; an id it refuses is left for validation to report.
-			const id = ClientAttachmentRequest.shape.id.safeParse((attachment as {id?: unknown}).id);
+			const id = ClientAttachmentRequest.shape.id.safeParse(attachment.id);
 			const file = id.success ? files.find((stored) => stored.index === id.data) : undefined;
 			return file ? {...attachment, filename: file.filename} : attachment;
 		}),
