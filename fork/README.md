@@ -184,6 +184,7 @@ download upstream's web app over ours. The app keeps its data in
 `fluxer`.
 
 The app registers `solocrew://`. Browser sign-in uses the server’s code flow.
+See the [macOS desktop specification](../docs/spec/solocrew-desktop.md) for install and profile paths.
 Its preferences use `~/Library/Preferences/tw.hanamizuki.solocrew.desktop.plist`.
 Electron stores encryption material in the login keychain. Future SoloCrew builds reuse this profile.
 

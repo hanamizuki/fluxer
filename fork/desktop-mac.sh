@@ -99,6 +99,15 @@ main() {
   ssh -n "$src" "set -o pipefail; tar -C '$dir' -cf - '$pick' | gzip -1" | tar -C "$tmp" -xzf -
   if [[ "$pick" != "$name.app" ]]; then mv "$tmp/$pick" "$tmp/$name.app"; fi
   codesign --verify --deep --strict "$tmp/$name.app"
+  local destination="/Applications/$name.app" id='tw.hanamizuki.solocrew.desktop'
+  local plist='Contents/Info.plist'
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$tmp/$name.app/$plist")" == "$id" ]] || return 1
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    if [[ -L "$destination" || "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$destination/$plist")" != "$id" ]]; then
+      echo "Another app occupies $destination" >&2
+      return 1
+    fi
+  fi
   # Quit the running copy first: helpers it starts later would come from the new bundle.
   if pkill -x "$name"; then
     for _ in {1..50}; do pgrep -xq "$name" || break; sleep 0.2; done
