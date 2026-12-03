@@ -2,7 +2,9 @@
 
 // fork: upstream writes "Fluxer" into some messages instead of the product name. This runs
 // after `lingui compile` and puts PRODUCT_NAME there in every compiled catalog, so the .po
-// catalogs stay exactly as upstream ships them.
+// catalogs stay exactly as upstream ships them. BrandCompiledCatalogs.reviewed.json decides,
+// message by message, which ones keep the name. When an upstream sync adds, rewords or drops
+// a message that names Fluxer, the build stops and lists it until the file is updated.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,16 +12,19 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 
-type CompiledMessage = string | ReadonlyArray<unknown>;
-type Catalog = Record<string, CompiledMessage>;
+type Catalog = Record<string, unknown>;
+
+interface ReviewedMessages {
+	readonly keep: Record<string, string>;
+	readonly rename: Record<string, string>;
+}
 
 const UPSTREAM_NAME = 'Fluxer';
 const SOURCE_LOCALE = 'en-US';
 
-// A message whose English text names Fluxer the company or something it runs keeps the name,
-// because renaming it would misstate who provides it: the hosted instance, the official mobile
-// apps and their push relay, the Fluxer Labs community, staff, releases, the seller and the font.
-const KEEP = [
+// Only a suggestion for a message nobody has reviewed yet. A message about Fluxer the company or
+// something it runs keeps the name, because renaming it would misstate who provides it.
+const KEEP_HINTS = [
 	'Fluxer Sans',
 	'Fluxer Labs',
 	'Fluxer Platform AB',
@@ -35,7 +40,9 @@ const KEEP = [
 	'friends on Fluxer',
 ];
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/features/i18n/locales');
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const localesDir = path.resolve(scriptDir, '../src/features/i18n/locales');
+const reviewedFile = path.join(scriptDir, 'BrandCompiledCatalogs.reviewed.json');
 
 // Compiled messages are a string or a list of text and argument tokens. An argument is
 // [name, format?, options?]; plural and select options hold nested messages. Only text changes.
@@ -69,6 +76,23 @@ function plainText(message: unknown): string {
 		.join('');
 }
 
+// The message as a reviewer reads it, with its arguments written back as {name}.
+function sourceText(message: unknown): string {
+	if (typeof message === 'string') return message;
+	if (!Array.isArray(message)) return '';
+	return message
+		.map((token) => {
+			if (!Array.isArray(token)) return sourceText(token);
+			const [name, format, options] = token;
+			if (format === undefined) return `{${name}}`;
+			const branches = Object.entries(options !== null && typeof options === 'object' ? options : {})
+				.map(([key, value]) => ` ${key} {${sourceText(value)}}`)
+				.join('');
+			return `{${name}, ${format},${branches}}`;
+		})
+		.join('');
+}
+
 function argumentNames(message: unknown): Array<string> {
 	if (!Array.isArray(message)) return [];
 	return message.flatMap((token) =>
@@ -83,12 +107,39 @@ async function load(locale: string): Promise<{file: string; messages: Catalog}> 
 }
 
 const source = (await load(SOURCE_LOCALE)).messages;
-const kept = new Set(
-	Object.entries(source)
-		.filter(([, message]) => KEEP.some((phrase) => plainText(message).includes(phrase)))
-		.map(([id]) => id),
-);
+const reviewed = JSON.parse(fs.readFileSync(reviewedFile, 'utf8')) as ReviewedMessages;
+const naming = Object.keys(source).filter((id) => plainText(source[id]).includes(UPSTREAM_NAME));
+const unreviewed = naming.filter((id) => !(id in reviewed.keep) && !(id in reviewed.rename));
+const gone = [...Object.keys(reviewed.keep), ...Object.keys(reviewed.rename)].filter((id) => !naming.includes(id));
+if (unreviewed.length > 0 || gone.length > 0) {
+	const entry = (treatment: string, id: string, text: string) =>
+		`  ${treatment.padEnd(6)} ${JSON.stringify(id)}: ${JSON.stringify(text)}`;
+	const suggestion = (id: string) =>
+		KEEP_HINTS.some((hint) => plainText(source[id]).includes(hint)) ? 'keep' : 'rename';
+	console.error(
+		[
+			`The en-US messages that name ${UPSTREAM_NAME} changed since ${path.basename(reviewedFile)} was last reviewed.`,
+			...(unreviewed.length > 0
+				? [
+						'Added or reworded upstream, with the treatment the hints suggest:',
+						...unreviewed.map((id) => entry(suggestion(id), id, sourceText(source[id]))),
+					]
+				: []),
+			...(gone.length > 0
+				? [
+						'Reviewed before, now gone from the catalog:',
+						...gone.map((id) =>
+							id in reviewed.keep ? entry('keep', id, reviewed.keep[id]) : entry('rename', id, reviewed.rename[id]),
+						),
+					]
+				: []),
+			`Decide each one in ${path.relative(process.cwd(), reviewedFile)}: put it under "keep" or "rename", and delete the ones that are gone.`,
+		].join('\n'),
+	);
+	process.exit(1);
+}
 
+const kept = new Set(Object.keys(reviewed.keep));
 let renamedCount = 0;
 for (const locale of fs.readdirSync(localesDir).sort()) {
 	const {file, messages} = await load(locale);

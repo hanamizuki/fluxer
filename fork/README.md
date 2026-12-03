@@ -81,6 +81,11 @@ git merge "fluxer-release@<version>"                # resolve conflicts, if any
 git push -u origin sync/<version>                   # then open a PR into dogfood
 ```
 
+If the web app's build then stops at `BrandCompiledCatalogs.ts`, upstream added, reworded
+or removed a message that says Fluxer. Decide for each listed message whether it keeps the
+name (it is about Fluxer the company or something it runs) or says SoloCrew, and record it
+in `fluxer_app/scripts/BrandCompiledCatalogs.reviewed.json`.
+
 ## Build
 
 Push a tag named after the upstream release the commit is based on. The

@@ -35,6 +35,11 @@ something it runs keep the name: Fluxer's hosted instance, its official mobile a
 push relay, the Fluxer Labs community and staff, its releases, the seller of its paid
 products and the Fluxer Sans font. Most of those only appear on Fluxer's hosted instance.
 
+`fluxer_app/scripts/BrandCompiledCatalogs.reviewed.json` lists every English message that
+names Fluxer, each under "keep" or "rename". When upstream adds, rewords or removes such a
+message, the web app's build stops and lists it with a suggested treatment until the list
+is updated.
+
 ## Images
 
 Every default image derives from the SoloCrew monogram in `fork/macos/AppIcon.icon`: a
