@@ -204,12 +204,15 @@ upstream's side and make the same edits again (`git show` on that commit lists
 them); upstream changes `project.pbxproj` often. Build and try the result
 (below) before merging the pull request.
 
-Then make sure the app still says SoloCrew. `fork/ios-brand-strings.py` puts
-SoloCrew into the iOS permission prompts, Siri and Shortcuts text and the share
-and screen-share extensions' names that upstream added or changed
-(`fork/ios-ota.sh` won't build until it has); when one of the String Catalogs
-(`*.xcstrings` under `ios/`) conflicts, keep upstream's side and run it. In `flutter_client/`, `flutter test test/l10n/solocrew_localizations_test.dart`
-fails when upstream added an in-app message that says Fluxer: add it to the mixin in
+Then make sure the app still says SoloCrew, and commit what that changes to the
+sync branch and push it, so the pull request and the build from it have it.
+`fork/ios-brand-strings.py` puts SoloCrew into the iOS permission prompts, Siri
+and Shortcuts text and the share and screen-share extensions' names that
+upstream added or changed (`fork/ios-ota.sh` won't build until it has); when one
+of the String Catalogs (`*.xcstrings` under `ios/`) conflicts, keep upstream's
+side and run it. In `flutter_client/`,
+`flutter test test/l10n/solocrew_localizations_test.dart` fails when upstream
+added an in-app message that says Fluxer: add it to the mixin in
 `lib/l10n/solocrew_localizations.dart` and the test if it means this app, or to
 the test's list of kept messages if it names one of Fluxer's own services.
 
