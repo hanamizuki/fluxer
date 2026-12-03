@@ -36199,6 +36199,11 @@
 					"nsfw": {
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
+					},
+					"roles": {
+						"description": "Always empty, as an emoji is not limited to roles; for Discord client libraries",
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/SnowflakeStringType"}
 					}
 				},
 				"required": ["id", "name", "animated", "nsfw"],
@@ -44356,6 +44361,11 @@
 					"nsfw": {
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
+					},
+					"roles": {
+						"description": "Always empty, as an emoji is not limited to roles; for Discord client libraries",
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/SnowflakeStringType"}
 					},
 					"user": {
 						"description": "The user who uploaded this emoji",

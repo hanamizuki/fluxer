@@ -11,6 +11,10 @@ export const GuildEmojiResponse = z.object({
 	name: z.string().describe('The name of the emoji'),
 	animated: z.boolean().describe('Whether this emoji is animated'),
 	nsfw: z.boolean().describe('Deprecated; always false. Retained for compatibility with older clients'),
+	roles: z
+		.array(SnowflakeStringType)
+		.optional()
+		.describe('Always empty, as an emoji is not limited to roles; for Discord client libraries'),
 });
 
 export type GuildEmojiResponse = z.infer<typeof GuildEmojiResponse>;

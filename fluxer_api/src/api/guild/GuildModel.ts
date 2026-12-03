@@ -107,6 +107,8 @@ export function mapGuildEmojiToResponse(emoji: GuildEmoji): GuildEmojiResponse {
 		name: emoji.name,
 		animated: emoji.isAnimated,
 		nsfw: false,
+		// Discord client libraries read the roles an emoji is limited to; discord.js throws without them.
+		roles: [],
 	};
 }
 
@@ -178,6 +180,7 @@ function mapEmojiWithUser(emoji: GuildEmoji, userPartial: UserPartialResponse): 
 		name: emoji.name,
 		animated: emoji.isAnimated,
 		nsfw: false,
+		roles: [],
 		user: userPartial,
 	};
 }
