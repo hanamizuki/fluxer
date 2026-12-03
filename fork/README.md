@@ -75,10 +75,14 @@ upstream merges stay clean. Today they are:
     screen-share extensions' names, permission prompts, Siri and Shortcuts text
     in every language (`fork/ios-brand-strings.py`);
     `InstanceConstants.defaultProductName` and the built-in symbol and
-    placeholder wordmark, drawn from `fork/branding`; messages that hardcode
-    Fluxer as the app's name, rebranded where they load
-    (`lib/l10n/solocrew_localizations.dart`); the app icon picker hidden, since
-    its icons are Fluxer artwork; the same name and icons on Android.
+    placeholder wordmark, drawn from `fork/branding`; Fluxer's hosted instance
+    called Fluxer until its branding loads, so its sign-in form never says
+    SoloCrew; signing out of the last account and the instance picker's reset
+    going back to the build's default instance (`FLUXER_BASE_URL`, our server in
+    builds from `fork/ios-ota.sh`); messages that hardcode Fluxer as the app's
+    name, rebranded where they load (`lib/l10n/solocrew_localizations.dart`);
+    the app icon picker hidden, since its icons are Fluxer artwork; the same
+    name and icons on Android.
 
 Host names, addresses and paths of our machines never go into this public
 repository. The scripts read them from a private env file (`FLUXER_FORK_ENV`,
@@ -223,6 +227,13 @@ treats every build as an update), checks the signature, zips `Runner.app`
 into `Fluxer.ipa`, writes `manifest.plist`, and swaps both into the install
 page's folder. The previous IPA stays there as `Fluxer.prev.ipa`; to roll
 back, move it back to `Fluxer.ipa` and install again.
+
+The app opens on our server. The script reads its https origin,
+`FLUXER_PUBLIC_URL`, from the private env file (`FLUXER_FORK_ENV`, as below),
+with and without `--no-publish`, and builds the app with `<origin>/api`, the
+API address our instance announces, as its default instance (`FLUXER_BASE_URL`).
+Publishing also needs `fluxer_remote`, `FLUXER_OTA_DIR` and `FLUXER_OTA_URL`
+from that file.
 
 It needs a Mac with Xcode signed in to team `Q9DF4CGJX3` (the development
 profile must list the phone), flutter, cocoapods, rustup (the 1.98.1

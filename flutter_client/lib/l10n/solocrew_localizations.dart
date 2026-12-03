@@ -206,6 +206,13 @@ mixin SoloCrewProductName on FluxerLocalizations {
   @override
   String get reconnectingTitle => _rebrand(super.reconnectingTitle);
 
+  // Says where it goes: our server, in a build that opens on it.
+  @override
+  String get resetToDefaultInstance =>
+      InstanceConstants.buildDefaultApiBaseUrl.isEmpty
+      ? super.resetToDefaultInstance
+      : _rebrand(super.resetToDefaultInstance);
+
   @override
   String audioAndVideoExternalProcessorWarning(String processor) =>
       _rebrand(super.audioAndVideoExternalProcessorWarning(processor));

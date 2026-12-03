@@ -9,6 +9,13 @@ abstract final class InstanceConstants {
   static const String defaultPrivacyUrl = 'https://fluxer.com/privacy';
   static const String helpCenterUrl = 'https://fluxer.com/help';
   static const String defaultProductName = 'SoloCrew';
+  // fork: the instance a build opens on when it was given one (fork/ios-ota.sh
+  // passes our server); empty means Fluxer's. active_instance_provider.dart
+  // reads the same define.
+  // ignore: do_not_use_environment -- compile-time default instance
+  static const String buildDefaultApiBaseUrl = String.fromEnvironment(
+    'FLUXER_BASE_URL',
+  );
   static const String defaultPremiumProductName = 'Plutonium';
   static const int maxRecentInstances = 5;
 

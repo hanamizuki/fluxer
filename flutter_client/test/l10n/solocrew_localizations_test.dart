@@ -91,7 +91,7 @@ const Set<String> _keepFluxer = <String>{
   'premiumExistingSubscriptionBody',
   'premiumVerifyEmailToPurchase',
   'pushRelayConsentDescription',
-  'resetToDefaultInstance',
+  'resetToDefaultInstance', // SoloCrew in builds that open on our server
   'sensitiveContentInstallFromPlayHint',
   'storePlutoniumAlreadySubscribed',
   'storePlutoniumDonatePrompt',

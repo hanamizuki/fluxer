@@ -8,11 +8,18 @@ same Icon Composer file as the Mac app. The launch screen shows the round mark
 from `fork/branding` (the one the instance's branding uses), and the system call
 screen uses the monogram as the app's mark.
 
+A build from `fork/ios-ota.sh` opens on our server: a fresh install shows its
+sign-in, signing out of the last account goes back to it, and the instance
+picker's reset button, labelled "Reset to SoloCrew", returns to it. Fluxer's
+hosted instance can still be reached by typing its address.
+
 Inside the app the product name and brand images come from the instance's
 branding (`product_name`, `theme_color` and the uploaded images). Without
 them, and before the app has reached an instance, it says SoloCrew and shows
-the built-in SoloCrew mark. The built-in wordmark is a placeholder: the mark
-next to the "SoloCrew" lettering of `fork/branding/wordmark.svg`.
+the built-in SoloCrew mark, except on Fluxer's hosted instance, which is
+called Fluxer: a sign-in form never shows a name other than its own server's.
+The built-in wordmark is a placeholder: the mark next to the "SoloCrew"
+lettering of `fork/branding/wordmark.svg`.
 
 Messages that use the name for the app itself say SoloCrew in every language.
 Messages that name Fluxer's own services keep "Fluxer": its push relay, its

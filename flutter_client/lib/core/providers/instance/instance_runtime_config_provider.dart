@@ -15,6 +15,7 @@ InstanceRuntimeConfig instanceRuntimeConfig(Ref ref) {
     data: InstanceRuntimeConfig.fromWellKnown,
     orElse: () => InstanceRuntimeConfig.fromWellKnown(
       ref.watch(activeInstanceProvider).wellKnown,
+      official: ref.watch(isActiveInstanceOfficialProvider), // fork
     ),
   );
 }

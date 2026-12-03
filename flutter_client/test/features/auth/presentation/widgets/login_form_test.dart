@@ -90,8 +90,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign in to SoloCrew'), findsOneWidget);
-    expect(find.text('New to SoloCrew? '), findsOneWidget);
+    expect(find.text('Sign in to Fluxer'), findsOneWidget);
+    expect(find.text('New to Fluxer? '), findsOneWidget);
     expect(find.text('Create an account'), findsOneWidget);
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('Register'), findsNothing);
