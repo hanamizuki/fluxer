@@ -96,7 +96,7 @@
 	border-top: 0;
 }
 
-.instanceRow:first-child {
+.instanceRow:nth-child(1 of .instanceRow) {
 	border-start-start-radius: 0.5rem;
 	border-start-end-radius: 0.5rem;
 }
@@ -123,7 +123,7 @@
 	text-align: start;
 }
 
-.instanceRow:first-child .instanceOption {
+.instanceRow:nth-child(1 of .instanceRow) .instanceOption {
 	border-start-start-radius: 0.4375rem;
 	border-start-end-radius: 0.4375rem;
 }

@@ -44,7 +44,10 @@ const REMOVE_FROM_RECENT_INSTANCES_DESCRIPTOR = msg({
 	comment: 'Context menu item that removes a self-hosted instance from the authentication instance picker history.',
 });
 
-// fork: SoloCrew doesn't offer Fluxer's hosted instance at sign-in; set this to true to bring the row back.
+// fork: hidden only until SoloCrew runs its own hosted server; then this row offers ours, never Fluxer's.
+// Before turning it on, make the official instance in @fluxer/instance_bootstrap/src/OfficialInstance
+// SoloCrew's hosted server; today it is Fluxer's. The row stays in place, hidden, and its button is
+// disabled so the step's first-focus lookup passes over it.
 const OFFERS_OFFICIAL_INSTANCE = false;
 
 interface InstancePickerRowsProps {
@@ -171,75 +174,74 @@ export function InstancePickerRows({
 				role="list"
 				data-flx="auth.flow.instance-selector.instance-picker-rows.instance-group"
 			>
-				{OFFERS_OFFICIAL_INSTANCE && (
-					<div
-						className={styles.instanceRow}
-						role="listitem"
-						data-flx="auth.flow.instance-selector.instance-picker-rows.instance-row"
-					>
-						<FocusRing offset={-2} data-flx="auth.flow.instance-selector.instance-picker-rows.focus-ring">
-							<button
-								type="button"
-								className={styles.instanceOption}
-								onClick={onSelectOfficial}
-								disabled={disabled || isDiscovering}
-								aria-label={i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
-								data-step-focus="true"
-								data-flx="auth.flow.instance-selector.instance-picker-rows.button.select-official"
+				<div
+					className={OFFERS_OFFICIAL_INSTANCE ? styles.instanceRow : undefined}
+					role="listitem"
+					hidden={!OFFERS_OFFICIAL_INSTANCE}
+					data-flx="auth.flow.instance-selector.instance-picker-rows.instance-row"
+				>
+					<FocusRing offset={-2} data-flx="auth.flow.instance-selector.instance-picker-rows.focus-ring">
+						<button
+							type="button"
+							className={styles.instanceOption}
+							onClick={onSelectOfficial}
+							disabled={!OFFERS_OFFICIAL_INSTANCE || disabled || isDiscovering}
+							aria-label={i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
+							data-step-focus={OFFERS_OFFICIAL_INSTANCE ? 'true' : undefined}
+							data-flx="auth.flow.instance-selector.instance-picker-rows.button.select-official"
+						>
+							<span
+								className={styles.instanceLogo}
+								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-logo"
+							>
+								<FluxerLogoAsset
+									role="img"
+									aria-label={OFFICIAL_INSTANCE_NAME}
+									data-flx="auth.flow.instance-selector.instance-picker-rows.img"
+								/>
+							</span>
+							<span
+								className={styles.instanceMeta}
+								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-meta"
 							>
 								<span
-									className={styles.instanceLogo}
-									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-logo"
+									className={styles.instanceNameRow}
+									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name-row"
 								>
-									<FluxerLogoAsset
+									<span
+										className={styles.instanceName}
+										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name"
+									>
+										{OFFICIAL_INSTANCE_NAME}
+									</span>
+									<span
+										className={styles.instanceOfficialBadge}
 										role="img"
-										aria-label={OFFICIAL_INSTANCE_NAME}
-										data-flx="auth.flow.instance-selector.instance-picker-rows.img"
-									/>
+										aria-label={i18n._(OFFICIAL_INSTANCE_DESCRIPTOR)}
+										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-official-badge"
+									>
+										<VerifiedConnectionIcon
+											size={16}
+											data-flx="auth.flow.instance-selector.instance-picker-rows.verified-connection-icon"
+										/>
+									</span>
 								</span>
 								<span
-									className={styles.instanceMeta}
-									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-meta"
+									className={styles.instanceDomain}
+									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-domain"
 								>
-									<span
-										className={styles.instanceNameRow}
-										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name-row"
-									>
-										<span
-											className={styles.instanceName}
-											data-flx="auth.flow.instance-selector.instance-picker-rows.instance-name"
-										>
-											{OFFICIAL_INSTANCE_NAME}
-										</span>
-										<span
-											className={styles.instanceOfficialBadge}
-											role="img"
-											aria-label={i18n._(OFFICIAL_INSTANCE_DESCRIPTOR)}
-											data-flx="auth.flow.instance-selector.instance-picker-rows.instance-official-badge"
-										>
-											<VerifiedConnectionIcon
-												size={16}
-												data-flx="auth.flow.instance-selector.instance-picker-rows.verified-connection-icon"
-											/>
-										</span>
-									</span>
-									<span
-										className={styles.instanceDomain}
-										data-flx="auth.flow.instance-selector.instance-picker-rows.instance-domain"
-									>
-										{OFFICIAL_INSTANCE_DISPLAY_HOST}
-									</span>
+									{OFFICIAL_INSTANCE_DISPLAY_HOST}
 								</span>
-								<ArrowRightIcon
-									size={remFromPx(17)}
-									weight="bold"
-									className={styles.instanceArrow}
-									data-flx="auth.flow.instance-selector.instance-picker-rows.instance-arrow"
-								/>
-							</button>
-						</FocusRing>
-					</div>
-				)}
+							</span>
+							<ArrowRightIcon
+								size={remFromPx(17)}
+								weight="bold"
+								className={styles.instanceArrow}
+								data-flx="auth.flow.instance-selector.instance-picker-rows.instance-arrow"
+							/>
+						</button>
+					</FocusRing>
+				</div>
 				{pinnedInstance != null && renderKnownInstance(pinnedInstance, false)}
 				{instances
 					.filter((instance) => !isOfficialInstanceInfo(instance))

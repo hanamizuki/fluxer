@@ -37,6 +37,11 @@ upstream merges stay clean. Today they are:
   offer Fluxer's downloads or Android app, and the sign-in instance picker doesn't list
   Fluxer's hosted instance; and the client information credits Fluxer next to the source
   link.
+  - The picker's official row is hidden only until SoloCrew runs its own hosted server;
+    then it offers ours, never Fluxer's. Before turning it on (`OFFERS_OFFICIAL_INSTANCE`
+    in `InstancePickerRows.tsx`), make the official instance in
+    `@fluxer/instance_bootstrap/src/OfficialInstance` SoloCrew's hosted server; today it
+    is Fluxer's.
 - Desktop identity (`fork: our own Mac app identity`): `SoloCrew`, app ID
   `tw.hanamizuki.solocrew.desktop`, signed for development, in `CHANNELS.stable`
   of `fluxer_desktop/electron-builder.config.cjs` and in
