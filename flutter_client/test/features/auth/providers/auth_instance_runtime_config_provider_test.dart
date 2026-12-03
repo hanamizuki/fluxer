@@ -6,8 +6,12 @@ import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
+import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_runtime_config_provider.dart';
+import 'package:fluxer_app/features/auth/providers/auth_instance_snapshot_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
+import 'package:fluxer_dart/export.dart';
 
 import '../../../helpers/well_known_fixture.dart';
 
@@ -55,6 +59,16 @@ class _PendingOfficialInstanceSelector extends InstanceSelector {
       pendingSnapshot: InstanceConfigSnapshot.officialDefault(),
     );
   }
+}
+
+// fork: a document that has loaded, for an active instance that came without one.
+class _LoadedWellKnown extends WellKnown {
+  _LoadedWellKnown(this.document);
+
+  final WellKnownFluxerResponse document;
+
+  @override
+  Future<WellKnownFluxerResponse> build() async => document;
 }
 
 class _ResolvedInstanceSelector extends InstanceSelector {
@@ -142,6 +156,54 @@ void main() {
         container.read(authInstanceRuntimeConfigProvider).usernameSignIn,
         isTrue,
       );
+    },
+  );
+
+  // fork: the build-time default instance (FLUXER_BASE_URL) starts without its
+  // document, and sign-in needs it for browser sign-in and SSO. Also run with
+  // --dart-define=FLUXER_BASE_URL=https://chat.example.com/api, as builds from
+  // fork/ios-ota.sh have one; without it nothing changes.
+  test(
+    'signs in on the default instance with its document once it loads',
+    () async {
+      const String buildDefault = InstanceConstants.buildDefaultApiBaseUrl;
+      final WellKnownFluxerResponse document = wellKnownFixture(
+        media: 'https://chat.example/media',
+        staticCdn: 'https://chat.example/static',
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          instanceSelectorProvider.overrideWith(_ResolvedInstanceSelector.new),
+          wellKnownProvider.overrideWith(() => _LoadedWellKnown(document)),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(instanceSelectorProvider.future);
+      container
+          .read(activeInstanceProvider.notifier)
+          .applySnapshot(
+            InstanceConfigSnapshot(
+              apiBaseUrl: buildDefault.isEmpty
+                  ? 'https://chat.example/api'
+                  : buildDefault,
+              gatewayUrl: '',
+              displayDomain: 'chat.example',
+            ),
+          );
+      await container.read(wellKnownProvider.future);
+
+      final InstanceConfigSnapshot snapshot = container.read(
+        authInstanceSnapshotProvider,
+      );
+      if (buildDefault.isEmpty) {
+        expect(snapshot.wellKnown, isNull);
+      } else {
+        expect(snapshot.wellKnown, same(document));
+        expect(
+          browserSignInWebApp(snapshot),
+          Uri.parse('https://chat.example'),
+        );
+      }
     },
   );
 
