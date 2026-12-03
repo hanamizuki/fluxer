@@ -102,11 +102,19 @@ git tag "hana-server@<version>" <commit on dogfood>
 git push origin "hana-server@<version>"
 ```
 
+To ship fork changes again on the same upstream release, add a revision to
+the tag: `hana-server@<version>-1`, then `-2`, and so on. Bump it every time
+you build again on that release, and never move or reuse a tag: the server
+keeps the image it built for each tag and doesn't build that tag again. A new
+upstream release starts again without a revision. The build itself still
+carries `<version>`, so Fluxer sees one release; the revision only names the
+GitHub release and the server's image.
+
 The `fork server dist` workflow builds `fluxer-<version>-linux-amd64.tar.zst`
 inside `packaging/monolith/Dockerfile` (target `export`, as in
 [Building from source](https://docs.fluxer.com/operator/build-from-source/))
 and publishes it with its `SHA256SUMS` and the `Dockerfile` as the GitHub
-release `hana-server@<version>`. A build without cache takes one to two hours.
+release named after the tag. A build without cache takes one to two hours.
 
 Upstream's workflows run in the fork too (on pull requests, for example), and
 they need upstream's secrets and runners, so they are disabled here with
@@ -116,11 +124,11 @@ stays on; disable any other upstream workflow that shows up in Actions.
 ## Deploy
 
 ```sh
-fork/deploy-server.sh <version>
+fork/deploy-server.sh <version>[-<n>]      # the part after hana-server@ in the tag
 ```
 
 On the server it downloads the release and checks the checksum, builds the
-image `local/fluxer:fork-<version>` from the tarball, takes a backup with
+image `local/fluxer:fork-<version>[-<n>]` from the tarball, takes a backup with
 `fluxerd backup` and copies it out of the data volume into `backups/`, points
 `compose.yaml` at the new image (the old file is kept as
 `compose.yaml.bak-<time>`), starts it and waits until it is healthy.

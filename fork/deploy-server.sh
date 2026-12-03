@@ -3,12 +3,14 @@
 #
 # Installs a fork-built Fluxer release on our self-hosted compose install.
 #
-#   fork/deploy-server.sh <version>      e.g. fork/deploy-server.sh 2026.1128.359
+#   fork/deploy-server.sh <version>[-<n>]   e.g. fork/deploy-server.sh 2026.1128.359-1
 #
-# It needs the GitHub release hana-server@<version>, which the workflow
-# .github/workflows/fork-server-dist.yaml makes when that tag is pushed.
+# It needs the GitHub release hana-server@<version>[-<n>], which the workflow
+# .github/workflows/fork-server-dist.yaml makes when that tag is pushed. <version>
+# is the upstream release the build is based on; -<n> marks a later build of the
+# fork on that same release (see fork/README.md).
 # On the server it: downloads the release and checks its checksum, builds the
-# image local/fluxer:fork-<version> from the tarball, takes a backup and copies
+# image local/fluxer:fork-<version>[-<n>] from the tarball, takes a backup and copies
 # it out of the data volume, points compose.yaml at the new image, starts it and
 # waits until it's healthy. Rollback steps are in fork/README.md.
 #
@@ -21,11 +23,12 @@ set -euo pipefail
 
 if [[ "${1:-}" == --remote ]]; then
   # --- This part runs on the server (sent over stdin by the part below). ---
-  version="$2" dir="$3" repo="$4"
+  release="$2" dir="$3" repo="$4"
+  version="${release%%-*}" # the upstream release; the build and its tarball carry this one
   cd ~ && cd "$dir"
-  tag="hana-server@${version}"
-  image="local/fluxer:fork-${version}"
-  work="build/fork-${version}"
+  tag="hana-server@${release}"
+  image="local/fluxer:fork-${release}"
+  work="build/fork-${release}"
   fluxerd=/opt/fluxer/current/bin/fluxerd # full path: older images don't put it on PATH
 
   if docker image inspect "$image" >/dev/null 2>&1; then
@@ -73,18 +76,19 @@ if [[ "${1:-}" == --remote ]]; then
     exit 1
   fi
   # A sidecar sharing fluxer's network (network_mode: service:fluxer) has to follow the new container.
-  if docker compose config --services | grep -qx edge-relay; then
+  # Not a pipe: grep -q stops reading at the match, and under pipefail the writer's broken pipe would fail the test.
+  if grep -qx edge-relay < <(docker compose config --services); then
     docker compose up -d --no-deps --force-recreate edge-relay
   fi
   docker compose ps
-  echo "==> fluxer ${version} (fork build) is healthy"
+  echo "==> fluxer ${release} (fork build) is healthy"
   exit 0
 fi
 
 # --- This part runs where you start the deploy. ---
-version="${1:?usage: fork/deploy-server.sh <version>, e.g. 2026.1128.359}"
-if [[ ! "$version" =~ ^[0-9]{4}\.[0-9]{4}\.[0-9]+$ ]]; then
-  echo "not a release version: $version" >&2
+release="${1:?usage: fork/deploy-server.sh <version>[-<n>], e.g. 2026.1128.359 or 2026.1128.359-1}"
+if [[ ! "$release" =~ ^[0-9]{4}\.[0-9]{4}\.[0-9]+(-[1-9][0-9]*)?$ ]]; then
+  echo "not a release version: $release" >&2
   exit 64
 fi
 env_file="${FLUXER_FORK_ENV:-$HOME/Agents/references/fluxer-fork.env}"
@@ -92,5 +96,5 @@ env_file="${FLUXER_FORK_ENV:-$HOME/Agents/references/fluxer-fork.env}"
 source "$env_file"
 : "${FLUXER_SERVER_DIR:?set it in $env_file}"
 repo="${FLUXER_FORK_REPO:-hanamizuki/solocrew-fluxer}"
-gh release view "hana-server@${version}" --repo "$repo" >/dev/null # fail early when the build isn't published yet
-fluxer_remote "bash -s -- --remote $(printf '%q %q %q' "$version" "$FLUXER_SERVER_DIR" "$repo")" <"$0"
+gh release view "hana-server@${release}" --repo "$repo" >/dev/null # fail early when the build isn't published yet
+fluxer_remote "bash -s -- --remote $(printf '%q %q %q' "$release" "$FLUXER_SERVER_DIR" "$repo")" <"$0"
