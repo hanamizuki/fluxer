@@ -1,9 +1,2 @@
-import 'package:flutter/foundation.dart';
-
-bool get isAlternateAppIconSettingsAvailable {
-  return switch (defaultTargetPlatform) {
-    TargetPlatform.iOS => true,
-    TargetPlatform.android => true,
-    _ => false,
-  };
-}
+// fork: the alternate app icons are Fluxer artwork, so SoloCrew doesn't offer them.
+bool get isAlternateAppIconSettingsAvailable => false;
