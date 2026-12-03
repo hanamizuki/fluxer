@@ -44,7 +44,7 @@ pub type Built {
 }
 
 const replaced_fields = [
-  "guilds", "sessions", "presences", "users", "version", "session_id",
+  "guilds", "sessions", "presences", "users", "version", "v", "session_id",
   "relationships", "shard", "_timings_gw",
 ]
 
@@ -117,6 +117,8 @@ pub fn assemble(build: Build) -> Built {
         #("presences", raw_json.array(list.map(presences, presence.wire))),
         #("users", raw_json.array(users)),
         #("version", raw_json.from_json(json.int(build.version))),
+        // Discord client libraries read the protocol version as v.
+        #("v", raw_json.from_json(json.int(build.version))),
         #("session_id", raw_json.from_json(json.string(build.session_id))),
       ],
       case build.shard {

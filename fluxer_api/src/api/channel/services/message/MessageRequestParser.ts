@@ -25,10 +25,10 @@ import {inputValidationErrorFromZodIssues} from '@app/api/Validator';
 import {MAX_ATTACHMENTS_PER_MESSAGE} from '@fluxer/constants/src/LimitConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
-import type {
-	ClientAttachmentReferenceRequest,
+import {
+	type ClientAttachmentReferenceRequest,
 	ClientAttachmentRequest,
-	ClientUploadedAttachmentRequest,
+	type ClientUploadedAttachmentRequest,
 } from '@fluxer/schema/src/domains/message/AttachmentSchemas';
 import type {Context} from 'hono';
 import type {z} from 'zod';
@@ -42,6 +42,9 @@ type AttachmentMetadata = ClientAttachmentRequest | ClientUploadedAttachmentRequ
 interface ParseMultipartMessageDataOptions {
 	onPayloadParsed?: (payload: unknown) => void;
 	actor?: 'member' | 'webhook';
+	// An edit already takes attachment metadata without a filename and names the file after validation,
+	// where the filename length check doesn't apply; filling it in first would refuse a long file name.
+	keepMissingFilenames?: boolean;
 }
 
 export async function parseMultipartMessageData(
@@ -75,7 +78,8 @@ export async function parseMultipartMessageData(
 					holder: {sender, clientIp: requireRequestClientIp(ctx)},
 				}),
 		});
-		const mergedJsonData = normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data));
+		const payload = normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data));
+		const mergedJsonData = options?.keepMissingFilenames ? payload : nameAttachmentsAfterFiles(payload, storedFiles);
 		options?.onPayloadParsed?.(mergedJsonData);
 		const validationResult = schema.safeParse(mergedJsonData);
 		if (!validationResult.success) {
@@ -93,6 +97,41 @@ interface StoredMultipartFile {
 	filename: string;
 	uploadKey: string;
 	size: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Discord client libraries leave filename out of attachments[] and name the file part instead.
+// A forum post carries its attachments under message.
+function nameAttachmentsAfterFiles(payload: unknown, files: Array<StoredMultipartFile>): unknown {
+	if (!isRecord(payload)) {
+		return payload;
+	}
+	const named = withNamedAttachments(payload, files);
+	return isRecord(payload.message) ? {...named, message: withNamedAttachments(payload.message, files)} : named;
+}
+
+function withNamedAttachments(
+	target: Record<string, unknown>,
+	files: Array<StoredMultipartFile>,
+): Record<string, unknown> {
+	if (!Array.isArray(target.attachments)) {
+		return target;
+	}
+	return {
+		...target,
+		attachments: target.attachments.map((attachment: unknown) => {
+			if (!isRecord(attachment) || 'filename' in attachment) {
+				return attachment;
+			}
+			// The id as the schema reads it; an id it refuses is left for validation to report.
+			const id = ClientAttachmentRequest.shape.id.safeParse(attachment.id);
+			const file = id.success ? files.find((stored) => stored.index === id.data) : undefined;
+			return file ? {...attachment, filename: file.filename} : attachment;
+		}),
+	};
 }
 
 async function readMultipartMessageBody(
@@ -399,9 +438,10 @@ export async function parseMessageRequestBody<T extends z.ZodType<MessageRequest
 	user: User,
 	channelId: ChannelID,
 	schema: T,
+	options?: ParseMultipartMessageDataOptions,
 ): Promise<z.output<T>> {
 	if (isMultipartFormData(ctx.req.header('content-type')))
-		return (await parseMultipartMessageData(ctx, user, channelId, schema)) as z.output<T>;
+		return (await parseMultipartMessageData(ctx, user, channelId, schema, options)) as z.output<T>;
 	const result = schema.safeParse(normalizeMessageRequestPayload(await readMessageJsonBody(ctx)));
 	if (!result.success) throw inputValidationErrorFromZodIssues(result.error.issues);
 	return result.data;

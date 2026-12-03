@@ -140,7 +140,10 @@ The session's initial state, sent once after a successful [Identify](/gateway/co
 | Field | Type | Description |
 | --- | --- | --- |
 | session_id | string | Identifier for [Resume](/gateway/commands/#resume) |
-| version | integer | Gateway API version the connection negotiated, always `1` |
+| version | integer | Gateway API version the connection asked for: `1`, or `10` for a Discord client library |
+| v | integer | The same as `version`, where Discord client libraries read it |
+| resume_gateway_url | string | The Gateway URL to [Resume](/gateway/commands/#resume) at, the same as [`GET /v1/gateway`](/http-api/gateway/#get-gateway-url) returns |
+| application? | object | On a bot session, `id`, the bot's application ID, which is also its user ID, and `flags`, always `0` |
 | user | [user](/http-api/users/#user-object) object | The authenticated account in its private representation |
 | guilds<sup>1</sup> | array[[guild ready object](#guild-ready-object)] | The session's guilds |
 | private_channels | array[[channel](/http-api/channels/#channel-object) object] | Direct message and group direct message channels |
@@ -203,6 +206,8 @@ The guild state in Ready, [Guild Create](#guild-create) and [Guild Sync](#guild-
 <sup>3</sup> Only for a session with [thread access](/gateway/threads/#session-flag)
 
 An unavailable guild has only `id`, `unavailable: true` and, when hidden, `unavailable_hidden: true`.
+
+In a bot session's [Guild Create](#guild-create), the fields of `properties` are also at the top level, where Discord client libraries read them, together with Discord fields that have no Fluxer meaning: `premium_tier` `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, `large` `true`, as `members` is never complete, and empty `stage_instances` and `guild_scheduled_events`. When the session connected with `v=10`, each sticker's `tags` is also one comma-separated string there, as Discord sends it; with `v=1` it stays a list.
 
 #### Session presence object
 
@@ -548,7 +553,7 @@ A user is no longer a member of a guild. Fluxer also sends a [Thread Members Upd
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the user left |
-| user | object | The user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The user who left or was removed; only `id` when the account was deleted, the user was an application's bot removed with it, or the profile couldn't be looked up |
 
 ### <span id="guild-members-chunk"></span>GUILD_MEMBERS_CHUNK
 
@@ -616,7 +621,7 @@ A user was banned.
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the ban was created in |
-| user | object | The banned user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The banned user |
 
 ### <span id="guild-ban-remove"></span>GUILD_BAN_REMOVE
 
@@ -625,7 +630,7 @@ A ban was removed.
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the ban was removed from |
-| user | object | The unbanned user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The unbanned user; only `id` when the profile couldn't be looked up |
 
 ### <span id="presence-update"></span>PRESENCE_UPDATE
 
@@ -737,6 +742,8 @@ A user reacted to a message.
 | guild_id? | snowflake | Guild the channel belongs to |
 | member? | [guild member](/http-api/guild-members/#guild-member-object) object | The reacting user's member object, in a guild channel |
 | session_id? | string | The session that made the request, in a private channel |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 #### Reaction emoji object
 
@@ -780,6 +787,8 @@ A user's reaction was removed.
 | guild_id? | snowflake | Guild the channel belongs to |
 | member? | [guild member](/http-api/guild-members/#guild-member-object) object | The user's member object, in a guild channel |
 | session_id? | string | The session that made the request, in a private channel |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 ### <span id="message-reaction-remove-all"></span>MESSAGE_REACTION_REMOVE_ALL
 
@@ -801,6 +810,8 @@ Every reaction with one emoji was removed from a message.
 | message_id | snowflake | Message the reactions were on |
 | emoji | [reaction emoji object](#reaction-emoji-object) | The emoji whose reactions were removed |
 | guild_id? | snowflake | Guild the channel belongs to |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 ### <span id="typing-start"></span>TYPING_START
 

@@ -6,7 +6,7 @@ import {SYSTEM_USER_ID} from '@app/api/constants/Core';
 import type {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {GuildMemberAuditService} from '@app/api/guild/services/member/GuildMemberAuditService';
-import {GuildMemberEventService} from '@app/api/guild/services/member/GuildMemberEventService';
+import {GuildMemberEventService, type MemberEventUser} from '@app/api/guild/services/member/GuildMemberEventService';
 import {GuildMemberOperationsService} from '@app/api/guild/services/member/GuildMemberOperationsService';
 import {GuildMemberRoleService} from '@app/api/guild/services/member/GuildMemberRoleService';
 import {
@@ -315,19 +315,21 @@ export class GuildMemberService {
 		const {userId, targetId, guildId} = params;
 		const targetMember = await this.guildRepository.getMember(guildId, targetId);
 		if (!targetMember) throw new UnknownGuildMemberError();
+		const user = await this.eventService.lookUpUser(targetId);
 		await this.operationsService.removeMember(params);
 		await recordOperatorPassLabsDeparture(guildId, targetId, 'kicked');
-		await this.finishMemberKick({guildId, targetId, actorId: userId}, auditLogReason ?? null);
+		await this.finishMemberKick({guildId, targetId, actorId: userId, user}, auditLogReason ?? null);
 	}
 
 	async removeMemberAsSystem(params: {targetId: UserID; guildId: GuildID}): Promise<void> {
+		const user = await this.eventService.lookUpUser(params.targetId);
 		await this.operationsService.removeMemberAsSystem(params);
 		await recordOperatorPassLabsDeparture(params.guildId, params.targetId, 'kicked');
-		await this.finishMemberKick({...params, actorId: SYSTEM_USER_ID}, null);
+		await this.finishMemberKick({...params, actorId: SYSTEM_USER_ID, user}, null);
 	}
 
 	private async finishMemberKick(
-		{guildId, targetId, actorId}: {guildId: GuildID; targetId: UserID; actorId: UserID},
+		{guildId, targetId, actorId, user}: {guildId: GuildID; targetId: UserID; actorId: UserID; user: MemberEventUser},
 		auditLogReason: string | null,
 	): Promise<void> {
 		const guild = await this.guildRepository.findUnique(guildId);
@@ -335,7 +337,7 @@ export class GuildMemberService {
 		if (searchIndexOptions) {
 			void this.searchIndexService.deleteMember(guildId, targetId, searchIndexOptions);
 		}
-		await this.eventService.dispatchGuildMemberRemove({guildId, userId: targetId});
+		await this.eventService.dispatchGuildMemberRemove({guildId, user});
 		await this.guildAuditLogService.record({
 			guildId,
 			userId: actorId,
@@ -376,6 +378,7 @@ export class GuildMemberService {
 		const {userId, guildId} = params;
 		const member = await this.guildRepository.getMember(guildId, userId);
 		if (!member) throw new UnknownGuildMemberError();
+		const user = await this.eventService.lookUpUser(userId);
 		await this.operationsService.leaveGuild(params);
 		await recordOperatorPassLabsDeparture(guildId, userId, 'left');
 		const guild = await this.guildRepository.findUnique(guildId);
@@ -383,6 +386,6 @@ export class GuildMemberService {
 		if (searchIndexOptions) {
 			void this.searchIndexService.deleteMember(guildId, userId, searchIndexOptions);
 		}
-		await this.eventService.dispatchGuildMemberRemove({guildId, userId});
+		await this.eventService.dispatchGuildMemberRemove({guildId, user});
 	}
 }

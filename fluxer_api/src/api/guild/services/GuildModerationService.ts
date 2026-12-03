@@ -8,6 +8,7 @@ import {mapGuildBansToResponse} from '@app/api/guild/GuildModel';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {assertNotBannedFromGuild} from '@app/api/guild/services/GuildBanChecks';
 import {requireGuildPermission} from '@app/api/guild/services/GuildMfaEnforcement';
+import {lookUpMemberEventUser, type MemberEventUser} from '@app/api/guild/services/member/GuildMemberEventService';
 import {GuildMemberSearchIndexService} from '@app/api/guild/services/member/GuildMemberSearchIndexService';
 import {onGuildBanAdded} from '@app/api/guild/visits/GuildVisitLifecycle';
 import type {BanBy} from '@app/api/infrastructure/activity/Contract.generated';
@@ -22,6 +23,7 @@ import type {GuildMember} from '@app/api/models/GuildMember';
 import type {User} from '@app/api/models/User';
 import {recordOperatorPassLabsDeparture} from '@app/api/operator_pass/OperatorPassLabsRole';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
+import {mapUserToPartialResponse} from '@app/api/user/UserMappers';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
 import {AuditLogActionType} from '@fluxer/constants/src/AuditLogActionType';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
@@ -146,6 +148,8 @@ export class GuildModerationService {
 			guild: guildBeforeBan,
 			guildAuditLogReason,
 		} = params;
+		// Built from the user already loaded, so the events can't fail the ban.
+		const eventUser = mapUserToPartialResponse(targetUser);
 		const effectiveDeleteMessageSeconds =
 			deleteMessageSeconds ?? (deleteMessageDays !== undefined ? deleteMessageDays * SECONDS_PER_DAY : undefined);
 		if (effectiveDeleteMessageSeconds && effectiveDeleteMessageSeconds > 0) {
@@ -201,14 +205,15 @@ export class GuildModerationService {
 			event: 'GUILD_BAN_ADD',
 			data: {
 				guild_id: guildId.toString(),
-				user: {id: targetId.toString()},
+				// The whole public user, as Discord sends it in ban and member removal events.
+				user: eventUser,
 			},
 		});
 		await onGuildBanAdded({guildId, targetUserId: targetId, targetIp, gateway: this.gatewayService});
 		if (targetMember) {
 			await this.guildRepository.deleteMember(guildId, targetId);
 			await this.guildRepository.syncMemberCount(guildId);
-			await this.dispatchGuildMemberRemove({guildId, userId: targetId});
+			await this.dispatchGuildMemberRemove({guildId, user: eventUser});
 			await this.gatewayService.leaveGuild({userId: targetId, guildId});
 			const guildForSearch = await this.guildRepository.findUnique(guildId);
 			if (guildForSearch) {
@@ -273,6 +278,7 @@ export class GuildModerationService {
 		if (!ban) {
 			throw InputValidationError.fromCode('user_id', ValidationErrorCodes.USER_IS_NOT_BANNED);
 		}
+		const eventUser = await lookUpMemberEventUser(this.userCacheService, targetId);
 		await this.guildRepository.deleteBan(guildId, targetId);
 		await emitGuildMemberUnbanned({guildId, userId: targetId, moderatorId: actorId, by});
 		await this.guildAuditLogService.record({
@@ -288,7 +294,7 @@ export class GuildModerationService {
 			event: 'GUILD_BAN_REMOVE',
 			data: {
 				guild_id: guildId.toString(),
-				user: {id: targetId.toString()},
+				user: eventUser,
 			},
 		});
 	}
@@ -324,11 +330,7 @@ export class GuildModerationService {
 		};
 	}
 
-	private async dispatchGuildMemberRemove({guildId, userId}: {guildId: GuildID; userId: UserID}): Promise<void> {
-		await this.gatewayService.dispatchGuild({
-			guildId,
-			event: 'GUILD_MEMBER_REMOVE',
-			data: {user: {id: userId.toString()}},
-		});
+	private async dispatchGuildMemberRemove({guildId, user}: {guildId: GuildID; user: MemberEventUser}): Promise<void> {
+		await this.gatewayService.dispatchGuild({guildId, event: 'GUILD_MEMBER_REMOVE', data: {user}});
 	}
 }

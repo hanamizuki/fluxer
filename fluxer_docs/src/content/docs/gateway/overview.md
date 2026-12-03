@@ -35,12 +35,12 @@ Add these to the query of the discovered URL and keep any query it already has.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| v | integer | The Gateway protocol version, which is `1` |
+| v | integer | The Gateway protocol version, which is `1`. `10`, which Discord client libraries send, names the same protocol; a bot that asks for it also gets the few Discord shapes that would change a type for a Fluxer client |
 | encoding? | string | The payload encoding, which is always `json` |
 | compress? | string | `zstd-stream` for compression, and any other value turns it off |
 | stream? | string | `1` or `true`, which `compress=zstd-stream` needs to take effect |
 
-A missing or different `v` closes the connection with `4012` and reason `Invalid API version` before Hello. The reference client connects with this query string.
+A missing `v`, or any other value, closes the connection with `4012` and reason `Invalid API version` before Hello. The reference client connects with this query string.
 
 ```text
 ?v=1&encoding=json&compress=zstd-stream&stream=1

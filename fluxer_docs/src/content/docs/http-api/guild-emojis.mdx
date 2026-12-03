@@ -19,6 +19,7 @@ An emoji as the API returns it.
 | id | snowflake | The ID of the emoji |
 | name | string | The name of the emoji (2-32 characters) |
 | animated | boolean | Whether the image is animated |
+| roles | array[snowflake] | Always empty, as an emoji is not limited to roles, for Discord client libraries |
 | user?<sup>1</sup> | [partial user](/http-api/users/#partial-user-object) object | The account that uploaded the emoji |
 
 <sup>1</sup> Only [List guild emojis](#list-guild-emojis) includes it
@@ -29,7 +30,8 @@ An emoji as the API returns it.
 {
   "id": "1501314428688998182",
   "name": "party_parrot",
-  "animated": true
+  "animated": true,
+  "roles": []
 }
 ```
 

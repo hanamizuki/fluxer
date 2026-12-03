@@ -40,6 +40,7 @@ import {
 	mapGuildToGuildResponse,
 } from '@app/api/guild/GuildModel';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
+import {lookUpMemberEventUser} from '@app/api/guild/services/member/GuildMemberEventService';
 import {GuildMemberSearchIndexService} from '@app/api/guild/services/member/GuildMemberSearchIndexService';
 import {enqueueEndGuildVisitsForCode} from '@app/api/guild/visits/GuildVisitLifecycle';
 import {resolveSessionGuildVisits} from '@app/api/guild/visits/GuildVisitSession';
@@ -1209,6 +1210,9 @@ export class RpcService {
 				),
 			),
 			version,
+			// Discord client libraries read these from READY; a bot's user ID is its application's ID.
+			resume_gateway_url: Config.endpoints.gateway,
+			...(user.isBot ? {application: {id: user.id.toString(), flags: 0}} : {}),
 			visit_guild_ids: visitGuildIds.map((visit) => visit.guildId.toString()),
 			operator_visit_guild_ids: visitGuildIds
 				.filter((visit) => visit.operator)
@@ -2041,6 +2045,9 @@ export class RpcService {
 
 	private async kickTemporaryMember(params: {userId: UserID; guildIds: Array<GuildID>}): Promise<boolean> {
 		const {userId, guildIds} = params;
+		// One user for every guild, looked up first so that each guild's temporary check is followed
+		// right away by its delete, as before; the lookup can't fail.
+		const user = await lookUpMemberEventUser(this.userCacheService, userId);
 		try {
 			await Promise.all(
 				guildIds.map(async (guildId) => {
@@ -2056,7 +2063,7 @@ export class RpcService {
 							await this.gatewayService.dispatchGuild({
 								guildId,
 								event: 'GUILD_MEMBER_REMOVE',
-								data: {user: {id: userId.toString()}},
+								data: {user},
 							});
 							await this.gatewayService.leaveGuild({userId, guildId});
 						}

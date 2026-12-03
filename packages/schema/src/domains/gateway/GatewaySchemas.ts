@@ -52,6 +52,12 @@ export const ReadStateResponse = z.object({
 
 export type ReadStateResponse = z.infer<typeof ReadStateResponse>;
 
+export const GatewayResponse = z.object({
+	url: z.string().describe('WebSocket URL to connect to the gateway'),
+});
+
+export type GatewayResponse = z.infer<typeof GatewayResponse>;
+
 export const GatewayBotResponse = z.object({
 	url: z.string().describe('WebSocket URL to connect to the gateway'),
 	shards: z.number().int().describe('Recommended number of shards to use when connecting'),

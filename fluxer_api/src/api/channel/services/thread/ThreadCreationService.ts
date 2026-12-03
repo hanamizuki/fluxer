@@ -91,8 +91,9 @@ export type ForumPostInput = Omit<StartForumThreadRequest, 'message'> & {message
 
 interface CreateThreadInput {
 	name: string;
-	autoArchiveDuration?: number;
-	rateLimitPerUser?: number;
+	// Null, which Discord client libraries send for a setting they leave alone, means the default.
+	autoArchiveDuration?: number | null;
+	rateLimitPerUser?: number | null;
 }
 
 type ThreadCreator = {kind: 'user'; user: User; parentAuth: AuthenticatedChannel} | {kind: 'webhook'; ownerId: UserID};

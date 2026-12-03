@@ -48,6 +48,20 @@ The API returns the same values on every call, and the Gateway doesn't use them.
 | reset_after | integer | Always `14400000` (four hours, in milliseconds) |
 | max_concurrency | integer | Always `1` |
 
+## Get Gateway URL
+
+<RouteHeader method="GET" path="/v1/gateway" unauthenticated />
+
+Returns `{"url": "..."}` with the same `url` as the [Gateway information object](#gateway-information-object). Discord client libraries that read the Gateway URL here before they connect need it.
+
+### Response
+
+| Status | Body | Condition |
+| --- | --- | --- |
+| 200 | object with `url` | Always |
+
+It shares the `gateway:bot_info` bucket of [Get Gateway information](#get-gateway-information).
+
 ## Get Gateway information
 
 <RouteHeader method="GET" path="/v1/gateway/bot" bot />

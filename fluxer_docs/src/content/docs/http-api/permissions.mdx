@@ -122,6 +122,8 @@ A role is a permission mask that a guild assigns to its members.
 | mentionable | boolean | Whether members without `MENTION_EVERYONE` can mention the role |
 | icon | ?string | The hash of the role icon image, or null |
 | unicode_emoji | ?string | The Unicode emoji used as the role icon, or null |
+| colors | object | `primary_color`, the same as `color`, and `secondary_color` and `tertiary_color`, always null, for Discord client libraries |
+| managed | boolean | Always `false`, for Discord client libraries |
 
 The everyone role has the guild's ID, is called `@everyone` and is always at position 0. You can change its colour and permissions, but you can't delete it, move it, give it a hoist position or give it an icon.
 

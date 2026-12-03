@@ -151,8 +151,8 @@ Starts a thread from a regular message or a reply in a guild text or announcemen
 | Field | Type | Description |
 | --- | --- | --- |
 | name | string | The name of the thread (1-100 characters) |
-| auto_archive_duration? | integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320) |
-| rate_limit_per_user? | integer | The slowmode interval in seconds (0-21,600, default from the parent) |
+| auto_archive_duration? | ?integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320, also for null) |
+| rate_limit_per_user? | ?integer | The slowmode interval in seconds (0-21,600, default from the parent, also for null) |
 
 ### Response
 
@@ -175,7 +175,7 @@ Starts a thread with no source message, or creates a post in a forum or media ch
 
 ### JSON body
 
-The body depends on the parent channel type, and you can send it as multipart form data with the JSON in `payload_json`. A forum post can attach `files[n]` parts as in [Create message](/http-api/messages/#create-message).
+The body depends on the parent channel type, and you can send it as multipart form data with the JSON in `payload_json`. A forum post can attach `files[n]` parts as in [Create message](/http-api/messages/#create-message), and an entry of `message.attachments` without a `filename` takes its file's name there too.
 
 #### Text and announcement channel body
 
@@ -183,8 +183,8 @@ The body depends on the parent channel type, and you can send it as multipart fo
 | --- | --- | --- |
 | name | string | The name of the thread (1-100 characters) |
 | type | integer | The [thread type](#thread-types) to start |
-| auto_archive_duration? | integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320) |
-| rate_limit_per_user? | integer | The slowmode interval in seconds (0-21,600, default from the parent) |
+| auto_archive_duration? | ?integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320, also for null) |
+| rate_limit_per_user? | ?integer | The slowmode interval in seconds (0-21,600, default from the parent, also for null) |
 | invitable? | boolean | Whether members who are not thread moderators can add members, on a private thread (default true) |
 
 #### Forum post body
@@ -194,8 +194,8 @@ The body depends on the parent channel type, and you can send it as multipart fo
 | name | string | The name of the post (1-100 characters) |
 | message | object | The first message, with the fields of [Create message](/http-api/messages/#create-message) other than `message_reference`, `nonce`, `tts` and `favorite_meme_id` |
 | applied_tags? | array[snowflake] | The IDs of the forum tags to apply (max 5, required under `REQUIRE_TAG`) |
-| auto_archive_duration? | integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320) |
-| rate_limit_per_user? | integer | The slowmode interval in seconds (0-21,600, default from the parent) |
+| auto_archive_duration? | ?integer | The [auto archive duration](#auto-archive-durations) in minutes (default 4320, also for null) |
+| rate_limit_per_user? | ?integer | The slowmode interval in seconds (0-21,600, default from the parent, also for null) |
 | type? | integer | The thread type (`11` only) |
 
 ### Response

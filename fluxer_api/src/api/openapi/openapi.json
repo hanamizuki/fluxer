@@ -7981,6 +7981,50 @@
 				"security": [{"sessionToken": []}, {"botToken": []}]
 			}
 		},
+		"/gateway": {
+			"get": {
+				"operationId": "get_gateway",
+				"summary": "Get gateway URL",
+				"tags": ["Gateway"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GatewayResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Retrieves the WebSocket URL of the gateway without authentication. Discord client libraries that read the URL from this endpoint before connecting need it."
+			}
+		},
 		"/gateway/bot": {
 			"get": {
 				"operationId": "get_gateway_bot",
@@ -35600,7 +35644,24 @@
 					"nsfw": {
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
-					}
+					},
+					"type": {
+						"description": "Always 2, a guild sticker, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"format_type": {
+						"description": "1 (PNG) for a still sticker and 4 (GIF) for an animated one, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"guild_id": {
+						"description": "The guild the sticker belongs to",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"available": {"description": "Always true, for Discord client libraries", "type": "boolean"}
 				},
 				"required": ["id", "name", "description", "tags", "animated", "nsfw"],
 				"additionalProperties": false
@@ -35735,7 +35796,25 @@
 					"unicode_emoji": {
 						"description": "The Unicode emoji used as the role icon, or null",
 						"type": ["string", "null"]
-					}
+					},
+					"colors": {
+						"description": "The colour in the shape Discord client libraries read",
+						"type": "object",
+						"properties": {
+							"primary_color": {"description": "The same as color", "$ref": "#/components/schemas/Int32Type"},
+							"secondary_color": {
+								"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
+								"description": "Always null"
+							},
+							"tertiary_color": {
+								"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
+								"description": "Always null"
+							}
+						},
+						"required": ["primary_color", "secondary_color", "tertiary_color"],
+						"additionalProperties": false
+					},
+					"managed": {"description": "Always false, for Discord client libraries", "type": "boolean"}
 				},
 				"required": ["id", "name", "color", "position", "permissions", "hoist", "mentionable", "icon", "unicode_emoji"],
 				"additionalProperties": false
@@ -35923,6 +36002,10 @@
 							},
 							{"type": "null"}
 						]
+					},
+					"flags": {
+						"description": "Discord guild member flags, which are always 0, for Discord client libraries",
+						"$ref": "#/components/schemas/Int32Type"
 					}
 				},
 				"required": ["user", "roles", "joined_at", "mute", "deaf"],
@@ -36116,6 +36199,11 @@
 					"nsfw": {
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
+					},
+					"roles": {
+						"description": "Always empty, as an emoji is not limited to roles; for Discord client libraries",
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/SnowflakeStringType"}
 					}
 				},
 				"required": ["id", "name", "animated", "nsfw"],
@@ -36721,6 +36809,12 @@
 					}
 				},
 				"required": ["url", "shards", "session_start_limit"],
+				"additionalProperties": false
+			},
+			"GatewayResponse": {
+				"type": "object",
+				"properties": {"url": {"type": "string", "description": "WebSocket URL to connect to the gateway"}},
+				"required": ["url"],
 				"additionalProperties": false
 			},
 			"ExperimentAssignmentsResponse": {
@@ -37390,11 +37484,18 @@
 				"type": "object",
 				"properties": {
 					"name": {"description": "The name of the thread (1-100 characters)", "type": "string"},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
-						"maximum": 21600,
-						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [
+							{
+								"maximum": 21600,
+								"description": "Seconds a user has to wait before sending another message (0-21600)",
+								"$ref": "#/components/schemas/Int32Type"
+							},
+							{"type": "null"}
+						]
 					}
 				},
 				"required": ["name"]
@@ -42873,11 +42974,12 @@
 						"description": "The type of thread, which is always a public thread in a forum",
 						"$ref": "#/components/schemas/Int32Type"
 					},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
 						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"maximum": 21600,
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [{"maximum": 21600, "$ref": "#/components/schemas/Int32Type"}, {"type": "null"}]
 					},
 					"applied_tags": {
 						"maxItems": 5,
@@ -42934,11 +43036,18 @@
 				"properties": {
 					"name": {"description": "The name of the thread (1-100 characters)", "type": "string"},
 					"type": {"$ref": "#/components/schemas/ThreadChannelType"},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
-						"maximum": 21600,
-						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [
+							{
+								"maximum": 21600,
+								"description": "Seconds a user has to wait before sending another message (0-21600)",
+								"$ref": "#/components/schemas/Int32Type"
+							},
+							{"type": "null"}
+						]
 					},
 					"invitable": {
 						"description": "Whether non-moderators can add other non-moderators (private threads)",
@@ -44253,6 +44362,11 @@
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
 					},
+					"roles": {
+						"description": "Always empty, as an emoji is not limited to roles; for Discord client libraries",
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/SnowflakeStringType"}
+					},
 					"user": {
 						"description": "The user who uploaded this emoji",
 						"$ref": "#/components/schemas/UserPartialResponse"
@@ -44381,6 +44495,23 @@
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
 					},
+					"type": {
+						"description": "Always 2, a guild sticker, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"format_type": {
+						"description": "1 (PNG) for a still sticker and 4 (GIF) for an animated one, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"guild_id": {
+						"description": "The guild the sticker belongs to",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"available": {"description": "Always true, for Discord client libraries", "type": "boolean"},
 					"user": {
 						"description": "The user who uploaded this sticker",
 						"$ref": "#/components/schemas/UserPartialResponse"

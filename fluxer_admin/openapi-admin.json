@@ -23833,6 +23833,10 @@
 						"nullable": true,
 						"description": "Per-guild reply mention preference override; NO_PREFERENCE means inherit the user-level mention_flags.",
 						"allOf": [{"$ref": "#/components/schemas/MentionReplyPreferences"}]
+					},
+					"flags": {
+						"description": "Discord guild member flags, which are always 0, for Discord client libraries",
+						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
 					}
 				},
 				"required": ["user", "roles", "joined_at", "mute", "deaf"],

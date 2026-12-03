@@ -19,6 +19,10 @@ A sticker is an image a guild stores for its members to send with a message. Nam
 | description | string | The sticker description, or an empty string when it has none |
 | tags | array[string] | The sticker tags |
 | animated | boolean | Whether the image is animated |
+| type | integer | Always `2`, a guild sticker, for Discord client libraries |
+| format_type | integer | `1` (PNG) for a still sticker and `4` (GIF) for an animated one, for Discord client libraries |
+| guild_id | snowflake | The guild the sticker belongs to |
+| available | boolean | Always `true`, for Discord client libraries |
 | user? | [partial user](/http-api/users/#partial-user-object) object | The account that uploaded the sticker, only on [List guild stickers](#list-guild-stickers) |
 
 ### Example
@@ -29,7 +33,11 @@ A sticker is an image a guild stores for its members to send with a message. Nam
   "name": "shipit",
   "description": "Ship it",
   "tags": ["ship", "deploy"],
-  "animated": false
+  "animated": false,
+  "type": 2,
+  "format_type": 1,
+  "guild_id": "1501314428688998100",
+  "available": true
 }
 ```
 

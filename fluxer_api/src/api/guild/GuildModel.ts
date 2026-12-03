@@ -94,6 +94,9 @@ export function mapGuildRoleToResponse(role: GuildRole): GuildRoleResponse {
 		mentionable: role.isMentionable,
 		icon: role.iconHash,
 		unicode_emoji: role.unicodeEmoji,
+		// Discord client libraries require these; a Fluxer role has one colour and none is managed.
+		colors: {primary_color: role.color, secondary_color: null, tertiary_color: null},
+		managed: false,
 	};
 }
 
@@ -104,7 +107,14 @@ export function mapGuildEmojiToResponse(emoji: GuildEmoji): GuildEmojiResponse {
 		name: emoji.name,
 		animated: emoji.isAnimated,
 		nsfw: false,
+		// Discord client libraries read the roles an emoji is limited to; discord.js throws without them.
+		roles: [],
 	};
+}
+
+// Discord client libraries require these: a guild sticker, served as PNG or GIF, always usable.
+function discordStickerFields(sticker: GuildSticker) {
+	return {type: 2, format_type: sticker.animated ? 4 : 1, guild_id: sticker.guildId.toString(), available: true};
 }
 
 export function mapGuildStickerToResponse(sticker: GuildSticker): GuildStickerResponse {
@@ -116,6 +126,7 @@ export function mapGuildStickerToResponse(sticker: GuildSticker): GuildStickerRe
 		tags: sticker.tags,
 		animated: sticker.animated,
 		nsfw: false,
+		...discordStickerFields(sticker),
 	};
 }
 
@@ -140,6 +151,8 @@ function mapMemberFields(member: GuildMember, userPartial: UserPartialResponse):
 		communication_disabled_until: member.communicationDisabledUntil?.toISOString() ?? null,
 		profile_flags: member.profileFlags || undefined,
 		mention_flags: member.mentionFlags || undefined,
+		// Discord client libraries require the member flags field; Fluxer has none of those flags.
+		flags: 0,
 	};
 }
 
@@ -167,6 +180,7 @@ function mapEmojiWithUser(emoji: GuildEmoji, userPartial: UserPartialResponse): 
 		name: emoji.name,
 		animated: emoji.isAnimated,
 		nsfw: false,
+		roles: [],
 		user: userPartial,
 	};
 }
@@ -191,6 +205,7 @@ function mapStickerWithUser(sticker: GuildSticker, userPartial: UserPartialRespo
 		tags: sticker.tags,
 		animated: sticker.animated,
 		nsfw: false,
+		...discordStickerFields(sticker),
 		user: userPartial,
 	};
 }

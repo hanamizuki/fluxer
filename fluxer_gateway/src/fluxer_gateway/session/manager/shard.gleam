@@ -263,7 +263,8 @@ fn fetch_seed(
   let fields =
     [
       #("token", json.string(identify.token)),
-      #("version", json.int(peer.api_version)),
+      // The API's session RPC has one version; the one the client asked for stays with the session.
+      #("version", json.int(1)),
       #("ip", json.string(peer.ip)),
     ]
     |> add_coordinate("latitude", identify.latitude)

@@ -35,6 +35,7 @@ export const GuildMemberResponse = z.object({
 		MentionReplyPreferencesSchema,
 		'Per-guild reply mention preference override; NO_PREFERENCE means inherit the user-level mention_flags.',
 	).nullish(),
+	flags: Int32Type.optional().describe('Discord guild member flags, which are always 0, for Discord client libraries'),
 });
 
 export type GuildMemberResponse = z.infer<typeof GuildMemberResponse>;

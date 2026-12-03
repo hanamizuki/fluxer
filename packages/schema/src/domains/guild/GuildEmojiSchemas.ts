@@ -11,6 +11,10 @@ export const GuildEmojiResponse = z.object({
 	name: z.string().describe('The name of the emoji'),
 	animated: z.boolean().describe('Whether this emoji is animated'),
 	nsfw: z.boolean().describe('Deprecated; always false. Retained for compatibility with older clients'),
+	roles: z
+		.array(SnowflakeStringType)
+		.optional()
+		.describe('Always empty, as an emoji is not limited to roles; for Discord client libraries'),
 });
 
 export type GuildEmojiResponse = z.infer<typeof GuildEmojiResponse>;
@@ -28,6 +32,14 @@ export const GuildStickerResponse = z.object({
 	tags: z.array(z.string()).max(MAX_GUILD_STICKER_TAGS).describe('Autocomplete/suggestion tags for the sticker'),
 	animated: z.boolean().describe('Whether this sticker is animated'),
 	nsfw: z.boolean().describe('Deprecated; always false. Retained for compatibility with older clients'),
+	type: z.number().int().optional().describe('Always 2, a guild sticker, for Discord client libraries'),
+	format_type: z
+		.number()
+		.int()
+		.optional()
+		.describe('1 (PNG) for a still sticker and 4 (GIF) for an animated one, for Discord client libraries'),
+	guild_id: SnowflakeStringType.optional().describe('The guild the sticker belongs to'),
+	available: z.boolean().optional().describe('Always true, for Discord client libraries'),
 });
 
 export type GuildStickerResponse = z.infer<typeof GuildStickerResponse>;

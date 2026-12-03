@@ -15,6 +15,15 @@ export const GuildRoleResponse = z.object({
 	mentionable: z.boolean().describe('Whether this role can be mentioned by anyone'),
 	icon: z.string().nullable().describe('The hash of the role icon image, or null'),
 	unicode_emoji: z.string().nullable().describe('The Unicode emoji used as the role icon, or null'),
+	colors: z
+		.object({
+			primary_color: Int32Type.describe('The same as color'),
+			secondary_color: Int32Type.nullable().describe('Always null'),
+			tertiary_color: Int32Type.nullable().describe('Always null'),
+		})
+		.optional()
+		.describe('The colour in the shape Discord client libraries read'),
+	managed: z.boolean().optional().describe('Always false, for Discord client libraries'),
 });
 
 export type GuildRoleResponse = z.infer<typeof GuildRoleResponse>;
