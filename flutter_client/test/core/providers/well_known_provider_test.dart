@@ -178,6 +178,62 @@ void main() {
     expect(addresses, <String?>['wss://chat.example/gateway']);
   });
 
+  // fork
+  test("doesn't carry a gateway address over to another API address", () async {
+    final Completer<void> release = Completer<void>();
+    WellKnownFluxerResponse document(int port) => wellKnownFixture(
+      api: 'https://chat.example:$port/api',
+      gateway: 'wss://chat.example:$port/gateway',
+      media: 'https://chat.example:$port/media',
+      staticCdn: 'https://chat.example:$port/static',
+    );
+    final _PortWellKnownAdapter adapter = _PortWellKnownAdapter(
+      <int, WellKnownFluxerResponse>{
+        8001: document(8001),
+        8002: document(8002),
+      },
+      gated: 8002,
+      gate: release.future,
+    );
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+        authTokenStorageProvider.overrideWithValue(MapAuthTokenStorage()),
+        fluxerDioProvider.overrideWith((Ref ref) {
+          return Dio(BaseOptions(baseUrl: ref.watch(fluxerBaseUrlProvider)))
+            ..httpClientAdapter = adapter;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    InstanceConfigSnapshot onPort(int port) => InstanceConfigSnapshot(
+      apiBaseUrl: 'https://chat.example:$port/api',
+      gatewayUrl: '',
+      displayDomain: 'chat.example',
+    );
+    container.read(activeInstanceProvider.notifier).applySnapshot(onPort(8001));
+    await container.read(wellKnownProvider.future);
+    final List<String?> addresses = <String?>[];
+    container.listen<String?>(
+      activeInstanceGatewayUrlProvider,
+      (String? previous, String? next) => addresses.add(next),
+      fireImmediately: true,
+    );
+
+    container.read(activeInstanceProvider.notifier).applySnapshot(onPort(8002));
+    await pumpEventQueue();
+    expect(container.read(wellKnownProvider).isLoading, isTrue);
+    expect(container.read(activeInstanceGatewayUrlProvider), isNull);
+    release.complete();
+    await container.read(wellKnownProvider.future);
+    await pumpEventQueue();
+    expect(addresses, <String?>[
+      'wss://chat.example:8001/gateway',
+      null,
+      'wss://chat.example:8002/gateway',
+    ]);
+  });
+
   test('decodes a well-known payload without the premium fields', () async {
     final Map<String, dynamic> payload =
         jsonDecode(
@@ -319,6 +375,40 @@ class _GatedJsonAdapter implements HttpClientAdapter {
     }
     return ResponseBody.fromString(
       jsonEncode(payload),
+      200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+// Answers with the document for the request's port; [gated] waits for [gate].
+class _PortWellKnownAdapter implements HttpClientAdapter {
+  _PortWellKnownAdapter(
+    this.documents, {
+    required this.gated,
+    required this.gate,
+  });
+
+  final Map<int, WellKnownFluxerResponse> documents;
+  final int gated;
+  final Future<void> gate;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.uri.port == gated) {
+      await gate;
+    }
+    return ResponseBody.fromString(
+      jsonEncode(documents[options.uri.port]!.toJson()),
       200,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>['application/json'],
