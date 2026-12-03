@@ -3,12 +3,12 @@
 import {BUILD_CHANNEL, type BuildChannel} from '@electron/common/BuildChannel';
 
 const DESKTOP_APP_NAMES: Record<BuildChannel, string> = {
-	stable: 'Fluxer Fork', // fork: our own Mac app (CHANNELS.stable in electron-builder.config.cjs)
+	stable: process.platform === 'darwin' ? 'SoloCrew' : 'Fluxer Fork', // fork: our own Mac app (CHANNELS.stable in electron-builder.config.cjs)
 	canary: 'Fluxer Canary',
 	development: 'Fluxer Development',
 };
 const MACOS_BUNDLE_IDS: Record<BuildChannel, string> = {
-	stable: 'tw.hanamizuki.fluxer.desktop', // fork: our own Mac app, as above
+	stable: 'tw.hanamizuki.solocrew.desktop', // fork: our own Mac app, as above
 	canary: 'app.fluxer.canary',
 	development: 'app.fluxer.development',
 };

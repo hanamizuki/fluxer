@@ -601,7 +601,9 @@ function registerBrowserHandoffHandlers(): void {
 		logger: log,
 		rendererDocumentOwners: createPrivilegedRendererDocumentOwners('BrowserHandoff'),
 		selectedInstanceClient: getDesktopSelectedInstanceClient(),
-		returnUri: () => (app.isDefaultProtocolClient(APP_PROTOCOL) ? `${APP_PROTOCOL}://handoff` : null),
+		// Fluxer servers accept only their own callback schemes. Use their existing code flow on SoloCrew.
+		returnUri: () =>
+			APP_PROTOCOL !== 'solocrew' && app.isDefaultProtocolClient(APP_PROTOCOL) ? `${APP_PROTOCOL}://handoff` : null,
 	});
 	browserHandoff = handoff;
 	setHandoffReturnLinkSink((url) => handoff.acceptReturnLink(url));

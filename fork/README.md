@@ -1,4 +1,4 @@
-# Fork notes (hanamizuki/fluxer)
+# Fork notes (hanamizuki/solocrew-fluxer)
 
 This fork holds everything we run: the self-hosted Fluxer server, the
 mobile app, built for our own iPhone, and the Mac desktop app. The server and
@@ -8,13 +8,17 @@ the desktop app are this repository, a fork of
 [fluxerapp/flutter_client](https://github.com/fluxerapp/flutter_client), which
 upstream keeps in its own repository.
 
+Builds link to the exact source revision. To build the mobile client from that
+revision, check it out and run `git submodule update --init flutter_client/dart_sdk flutter_client/fluxer`
+to fetch its two pinned dependencies.
+
 ## Branches
 
 | Branch | What it is |
 |---|---|
-| `main` | Upstream `main` as it was when we forked. We don't commit to it or keep it current; releases are merged straight into `hana`. |
-| `hana` | The upstream release we run, upstream's app under `flutter_client/`, and our changes. The server and both apps are built from here. |
-| feature branches | One per change, opened as a pull request into `hana`. |
+| `main` | Upstream `main` as it was when we forked. We don't commit to it or keep it current; releases are merged straight into `dogfood`. |
+| `dogfood` | The upstream release we run, upstream's app under `flutter_client/`, and our changes. The server and both apps are built from here. |
+| feature branches | One per change, opened as a pull request into `dogfood`. |
 
 For the server we follow upstream **release tags** (`fluxer-release@<version>`),
 not `main`. For the app we follow upstream's **`canary`** branch. Our own
@@ -23,8 +27,8 @@ upstream merges stay clean. Today they are:
 
 - `.github/workflows/fork-server-dist.yaml`: builds the server release tarball on GitHub.
 - `fork/`: these notes, `deploy-server.sh`, `ios-ota.sh` and `desktop-mac.sh`.
-- Desktop identity (`fork: our own Mac app identity`): `Fluxer Fork`, app ID
-  `tw.hanamizuki.fluxer.desktop`, signed for development, in `CHANNELS.stable`
+- Desktop identity (`fork: our own Mac app identity`): `SoloCrew`, app ID
+  `tw.hanamizuki.solocrew.desktop`, signed for development, in `CHANNELS.stable`
   of `fluxer_desktop/electron-builder.config.cjs` and in
   `fluxer_desktop/src/common/DesktopIdentity.ts`.
 - `fork: don't sign the bundled web app's files one by one` (`mac.sign.ignore`
@@ -62,9 +66,9 @@ default `~/Agents/references/fluxer-fork.env`).
 ```sh
 git fetch upstream --tags
 git push origin "fluxer-release@<version>"          # the tag has to exist in the fork
-git switch -c sync/<version> origin/hana
+git switch -c sync/<version> origin/dogfood
 git merge "fluxer-release@<version>"                # resolve conflicts, if any
-git push -u origin sync/<version>                   # then open a PR into hana
+git push -u origin sync/<version>                   # then open a PR into dogfood
 ```
 
 ## Build
@@ -74,7 +78,7 @@ version must be that release's, because Fluxer orders releases and upgrades
 its database by this version.
 
 ```sh
-git tag "hana-server@<version>" <commit on hana>
+git tag "hana-server@<version>" <commit on dogfood>
 git push origin "hana-server@<version>"
 ```
 
@@ -86,7 +90,7 @@ release `hana-server@<version>`. A build without cache takes one to two hours.
 
 Upstream's workflows run in the fork too (on pull requests, for example), and
 they need upstream's secrets and runners, so they are disabled here with
-`gh workflow disable <name> --repo hanamizuki/fluxer`. Only `fork server dist`
+`gh workflow disable <name> --repo hanamizuki/solocrew-fluxer`. Only `fork server dist`
 stays on; disable any other upstream workflow that shows up in Actions.
 
 ## Deploy
@@ -128,9 +132,9 @@ Anything posted after the upgrade is gone after a restore. Never use
 ```sh
 git remote add upstream-app https://github.com/fluxerapp/flutter_client.git   # once
 git fetch upstream-app canary
-git switch -c sync/app-$(date +%Y%m%d) origin/hana
+git switch -c sync/app-$(date +%Y%m%d) origin/dogfood
 git subtree pull --prefix=flutter_client upstream-app canary --squash   # resolve conflicts, if any
-git push -u origin HEAD                                                 # then open a PR into hana
+git push -u origin HEAD                                                 # then open a PR into dogfood
 ```
 
 The subtree started from upstream's own commit and our app changes sit on top
@@ -169,19 +173,24 @@ the Fluxer team's APNs key, which can't reach an app signed by another team.
 
 The Mac app is upstream's Electron shell (`fluxer_desktop/`) around the web
 app (`fluxer_app/`), and it bundles the web app it's built with. It's built
-from `hana`, so it's the same source as the server we run, and it comes along
+from `dogfood`, so it's the same source as the server we run, and it comes along
 with each upstream release we take for the server; there's nothing separate
 to sync. Changes in `flutter_client/` don't show up in it.
 
-It's our own app, installed next to the official one: `Fluxer Fork`, app ID
-`tw.hanamizuki.fluxer.desktop`. Upstream's provisioning profile and the
+It's our own app, installed next to the official one: `SoloCrew`, app ID
+`tw.hanamizuki.solocrew.desktop`. Upstream's provisioning profile and the
 entitlements that need it (application identifier, associated domains) belong
 to the Fluxer team, and we have no Developer ID to notarize with, so it's
 signed with an Apple Development certificate and the development channel's
 entitlements. Upstream's updater is off (`FLUXER_OFFLINE=1`), since it would
 download upstream's web app over ours. The app keeps its data in
-`~/Library/Application Support/fluxer-distro`, apart from the official app's
+`~/Library/Application Support/SoloCrew`, apart from the official app's
 `fluxer`.
+
+The app registers `solocrew://`. Browser sign-in uses the server’s code flow.
+See the [macOS desktop specification](../docs/spec/solocrew-desktop.md) for install and profile paths.
+Its preferences use `~/Library/Preferences/tw.hanamizuki.solocrew.desktop.plist`.
+Electron stores encryption material in the login keychain. Future SoloCrew builds reuse this profile.
 
 ## Build and install
 
@@ -194,19 +203,19 @@ fork/desktop-mac.sh --no-stage    # build and sign only: fluxer_desktop/dist-ele
 
 It installs the dependencies as `fluxer_desktop/PACKAGING.md` does, builds the
 stable channel offline with `BUILD_VERSION` set to the upstream release the
-commit is based on, has electron-builder package and sign `Fluxer Fork.app`,
+commit is based on, has electron-builder package and sign `SoloCrew.app`,
 checks the signature and copies the app into the staging folder
-(`FLUXER_DESKTOP_DIR`), where the previous build stays as
-`Fluxer Fork.prev.app`. It writes `install.sh` next to it and prints the
+(`FLUXER_DESKTOP_DIR/solocrew`), where the previous build stays as
+`SoloCrew.prev.app`. It writes `install.sh` next to it and prints the
 command for the other Mac:
 
 ```sh
-ssh <build Mac> cat <staging folder>/install.sh | bash                # install the latest build
-ssh <build Mac> cat <staging folder>/install.sh | bash -s -- --prev   # roll back to the one before
+ssh <build Mac> cat <staging folder>/solocrew/install.sh | bash                # install the latest build
+ssh <build Mac> cat <staging folder>/solocrew/install.sh | bash -s -- --prev   # roll back to the one before
 ```
 
 That copies the app over ssh, checks the signature, quits the running copy,
-replaces `/Applications/Fluxer Fork.app` and opens it. Copied this way the app
+replaces `/Applications/SoloCrew.app` and opens it. Copied this way the app
 isn't quarantined, so Gatekeeper opens it without notarization; downloaded
 with a browser, it would be blocked. The Mac that uses the app has to reach
 the build Mac over ssh, not the other way round.
@@ -221,10 +230,11 @@ codesign fails with `errSecInternalComponent`.
 
 # Sending changes upstream
 
+Choose the destination before implementation. Dogfood-only changes start at `origin/dogfood`. For both destinations, isolate the general change on its upstream base and cherry-pick it into a Dogfood PR if needed before the next upstream release.
+
 - **Server:** branch from `upstream/main`, put only the change there, push the
   branch here and open the pull request against `fluxerapp/fluxer`.
 - **App:** GitHub only takes pull requests from a fork of the same repository.
-  Fork `fluxerapp/flutter_client` when needed (`gh repo fork
-  fluxerapp/flutter_client --clone=false`), then move the change over with
+  Use the existing `hanamizuki/flutter_client` fork for submission. Move the change over with
   `git format-patch --relative=flutter_client <commit>` and `git am` on a branch
   from upstream `canary`.

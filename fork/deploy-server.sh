@@ -91,6 +91,6 @@ env_file="${FLUXER_FORK_ENV:-$HOME/Agents/references/fluxer-fork.env}"
 # shellcheck source=/dev/null
 source "$env_file"
 : "${FLUXER_SERVER_DIR:?set it in $env_file}"
-repo="${FLUXER_FORK_REPO:-hanamizuki/fluxer}"
+repo="${FLUXER_FORK_REPO:-hanamizuki/solocrew-fluxer}"
 gh release view "hana-server@${version}" --repo "$repo" >/dev/null # fail early when the build isn't published yet
 fluxer_remote "bash -s -- --remote $(printf '%q %q %q' "$version" "$FLUXER_SERVER_DIR" "$repo")" <"$0"

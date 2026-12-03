@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds the Mac desktop app as "Fluxer Fork.app" (our identity: CHANNELS.stable in
+# Builds the Mac desktop app as "SoloCrew.app" (our identity: CHANNELS.stable in
 # fluxer_desktop/electron-builder.config.cjs) and stages it on this Mac, where the
 # Mac that uses it installs it from, in one go.
 #
 #   fork/desktop-mac.sh               build, sign and stage
 #   fork/desktop-mac.sh --no-stage    build and sign only (fluxer_desktop/dist-electron/mac*/)
 #
-# Staging keeps the previous build as "Fluxer Fork.prev.app" and writes install.sh,
+# Staging keeps the previous build as "SoloCrew.prev.app" and writes install.sh,
 # which the other Mac pipes from ssh into bash to install or roll back; the script
 # prints that command (fork/README.md, "Desktop app").
 #
@@ -54,36 +54,43 @@ release="$(git describe --tags --abbrev=0 --match 'fluxer-release@*')"
 export BUILD_VERSION="${release#fluxer-release@}"
 export BUILD_CHANNEL=stable NODE_ENV=production
 # Turns off upstream's updater, which would otherwise download upstream's web app over
-# ours (fluxer_desktop/PACKAGING.md), and keeps the data in its own folder (fluxer-distro).
+# ours (fluxer_desktop/PACKAGING.md), and keeps the data in its own folder (SoloCrew).
 export FLUXER_OFFLINE=1
+export SOLOCREW_SOURCE_URL="https://github.com/hanamizuki/solocrew-fluxer/tree/$(git rev-parse HEAD)"
 
 pnpm install --frozen-lockfile --filter 'fluxer_desktop...' --filter 'fluxer_app...'
 rm -rf fluxer_desktop/dist-electron
 pnpm --filter fluxer_desktop package:dir
 
-name='Fluxer Fork'
+name='SoloCrew'
 app="$(echo fluxer_desktop/dist-electron/mac*/"$name.app")"
 codesign --verify --deep --strict "$app"
 echo "==> $app: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist") $BUILD_VERSION"
+plist="$app/Contents/Info.plist"
+for pair in 'CFBundleIdentifier tw.hanamizuki.solocrew.desktop' 'CFBundleExecutable SoloCrew' 'CFBundleURLTypes:0:CFBundleURLSchemes:0 solocrew'; do
+  read -r key expected <<<"$pair"
+  actual="$(/usr/libexec/PlistBuddy -c "Print :$key" "$plist")"
+  [[ "$actual" == "$expected" ]] || { echo "Unexpected $key: $actual" >&2; exit 1; }
+done
 ((stage)) || exit 0
 
-dir="$HOME/$FLUXER_DESKTOP_DIR"
+dir="$HOME/$FLUXER_DESKTOP_DIR/solocrew"
 mkdir -p "$dir"
 rm -rf "$dir/$name.prev.app"
 if [[ -d "$dir/$name.app" ]]; then mv "$dir/$name.app" "$dir/$name.prev.app"; fi
 ditto "$app" "$dir/$name.app"
 
 {
-  printf '# Written by fork/desktop-mac.sh in hanamizuki/fluxer.\nsrc=%q\ndir=%q\n' "$FLUXER_DESKTOP_SSH" "$FLUXER_DESKTOP_DIR"
+  printf '# Written by fork/desktop-mac.sh in hanamizuki/solocrew-fluxer.\nsrc=%q\ndir=%q\n' "$FLUXER_DESKTOP_SSH" "$FLUXER_DESKTOP_DIR/solocrew"
   cat <<'EOF'
-# Replaces /Applications/Fluxer Fork.app with the build staged on $src and starts it:
+# Replaces /Applications/SoloCrew.app with the build staged on $src and starts it:
 #   ssh <src> cat <dir>/install.sh | bash                # the latest build
 #   ssh <src> cat <dir>/install.sh | bash -s -- --prev   # the build before it
 # Everything sits in main so bash has read the whole script before ssh runs again.
 main() {
   set -euo pipefail
-  local name='Fluxer Fork' pick='Fluxer Fork.app'
-  if [[ "${1:-}" == --prev ]]; then pick='Fluxer Fork.prev.app'; fi
+  local name='SoloCrew' pick='SoloCrew.app'
+  if [[ "${1:-}" == --prev ]]; then pick='SoloCrew.prev.app'; fi
   tmp="$(mktemp -d)" # global: the EXIT trap runs after main has returned
   trap 'rm -rf "$tmp"' EXIT
   # Copied with tar over ssh the app isn't quarantined, so Gatekeeper doesn't ask for the
@@ -92,6 +99,15 @@ main() {
   ssh -n "$src" "set -o pipefail; tar -C '$dir' -cf - '$pick' | gzip -1" | tar -C "$tmp" -xzf -
   if [[ "$pick" != "$name.app" ]]; then mv "$tmp/$pick" "$tmp/$name.app"; fi
   codesign --verify --deep --strict "$tmp/$name.app"
+  local destination="/Applications/$name.app" id='tw.hanamizuki.solocrew.desktop'
+  local plist='Contents/Info.plist'
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$tmp/$name.app/$plist")" == "$id" ]] || return 1
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    if [[ -L "$destination" || "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$destination/$plist")" != "$id" ]]; then
+      echo "Another app occupies $destination" >&2
+      return 1
+    fi
+  fi
   # Quit the running copy first: helpers it starts later would come from the new bundle.
   if pkill -x "$name"; then
     for _ in {1..50}; do pgrep -xq "$name" || break; sleep 0.2; done
@@ -107,4 +123,4 @@ EOF
 } >"$dir/install.sh"
 
 echo "==> staged in ~/$FLUXER_DESKTOP_DIR; install it on the other Mac with:"
-echo "    ssh $FLUXER_DESKTOP_SSH cat $FLUXER_DESKTOP_DIR/install.sh | bash"
+echo "    ssh $FLUXER_DESKTOP_SSH cat $FLUXER_DESKTOP_DIR/solocrew/install.sh | bash"

@@ -9,7 +9,7 @@ import {
 } from '@fluxer/desktop_ipc/src/LocalAppRouteContract';
 
 const CHANNEL_APP_PROTOCOLS: Record<BuildChannel, string> = {
-	stable: 'fluxer',
+	stable: process.platform === 'darwin' ? 'solocrew' : 'fluxer',
 	canary: 'fluxer',
 	development: 'fluxer-development',
 };

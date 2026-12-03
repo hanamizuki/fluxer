@@ -1,3 +1,11 @@
+# SoloCrew
+
+SoloCrew is based on Fluxer. The `dogfood` branch contains the self-hosted server,
+web app, macOS desktop app and Flutter client. See the [fork guide](fork/README.md)
+for builds, deployment, and contributing fixes upstream.
+
+## Upstream Fluxer
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./fluxer_static/marketing/branding/logo-white.svg">

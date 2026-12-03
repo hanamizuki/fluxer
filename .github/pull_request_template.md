@@ -1,6 +1,4 @@
-Resolves https://feedback.fluxer.com/p/
-
-<!-- Repeat this line for each feedback.fluxer.com post this resolves, up to 20. Read https://docs.fluxer.com/contributing/ first: only approved contributors can open pull requests. -->
+Destination (choose one): Dogfood only / upstream only / both
 
 ## Summary
 
