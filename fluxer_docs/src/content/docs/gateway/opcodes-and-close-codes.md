@@ -83,7 +83,7 @@ Fluxer drops other invalid updates with no Gateway Error, such as an unknown or 
 | 4009 | Session timeout | No heartbeat was accepted within the [heartbeat timeout](/gateway/limits-and-rate-limits/#session-lifecycle) |
 | 4010 | Invalid shard | The Identify `shard` isn't a valid `[shard_id, shard_count]` pair<sup>1</sup> |
 | 4011 | Sharding required | More than 2,500 guilds belong to one bot session<sup>2</sup> |
-| 4012 | Invalid API version | The `v` connection parameter is missing or isn't `1` |
+| 4012 | Invalid API version | The `v` connection parameter is missing or isn't `1` or `10` |
 
 <sup>1</sup> `shard_count` is 1 to 16,384 and `shard_id` is a non-negative integer below it
 

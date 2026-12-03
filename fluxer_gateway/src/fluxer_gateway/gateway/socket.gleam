@@ -188,7 +188,8 @@ pub fn upgrade(req: Request(IpAddress), settings: Settings) -> Upgrade {
     Error(Nil) -> []
   }
   let api_version = case list.key_find(query, "v") {
-    Ok("1") -> Some(1)
+    // Discord client libraries ask for their own version, 10, and speak this protocol.
+    Ok("1") | Ok("10") -> Some(1)
     _ -> None
   }
   Upgrade(

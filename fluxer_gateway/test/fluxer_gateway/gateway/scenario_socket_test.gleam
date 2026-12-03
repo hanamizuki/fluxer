@@ -84,6 +84,16 @@ pub fn invalid_api_version_closes_4012_test_() {
   expect_closed_with(client, 4012, "Invalid API version")
 }
 
+pub fn discord_api_version_reaches_ready_test_() {
+  use <- h.within(30.0)
+  use scenario <- h.run(h.sessions_for("1000000000000610"))
+  let client = ws.connect(scenario.gateway.port, "?v=10&encoding=json")
+  let #(client, hello) = ws.expect_payload(client, 2000)
+  assert hello.op == 10
+  let #(_client, payload) = ready(client, "token-v10")
+  assert session_id(payload) != ""
+}
+
 pub fn missing_api_version_closes_4012_test_() {
   use <- h.within(10.0)
   use scenario <- h.run(no_api)
