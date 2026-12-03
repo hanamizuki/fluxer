@@ -1209,6 +1209,9 @@ export class RpcService {
 				),
 			),
 			version,
+			// Discord client libraries read these from READY; a bot's user ID is its application's ID.
+			resume_gateway_url: Config.endpoints.gateway,
+			...(user.isBot ? {application: {id: user.id.toString(), flags: 0}} : {}),
 			visit_guild_ids: visitGuildIds.map((visit) => visit.guildId.toString()),
 			operator_visit_guild_ids: visitGuildIds
 				.filter((visit) => visit.operator)

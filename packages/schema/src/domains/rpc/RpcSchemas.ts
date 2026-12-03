@@ -367,6 +367,14 @@ export const RpcResponseSessionData = z.object({
 		.array(WebAuthnCredentialResponse)
 		.describe('Registered WebAuthn credentials (passkeys) for the authenticated user'),
 	version: z.number().int().describe('Session data version for cache invalidation'),
+	resume_gateway_url: z.string().describe('Gateway URL to resume this session at'),
+	application: z
+		.object({
+			id: SnowflakeStringType.describe('The application ID, which is also the bot user ID'),
+			flags: z.number().int().describe('Discord application flags, which are always 0'),
+		})
+		.optional()
+		.describe('The application of a bot session'),
 	visit_guild_ids: z
 		.array(SnowflakeStringType)
 		.optional()
