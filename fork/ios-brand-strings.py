@@ -50,9 +50,8 @@ catalogs += [runner.parent / name / "InfoPlist.xcstrings" for name in ("ShareExt
 for catalog in catalogs:
     data = json.loads(catalog.read_text(encoding="utf-8"))
     for key, entry in data["strings"].items():
-        locs = entry.get("localizations")
-        if locs is None:
-            continue
+        # A key Xcode has just extracted has no localizations yet; its English is the key itself.
+        locs = entry.get("localizations", {})
         values(locs, f"{catalog.parent.name}/{catalog.name} {key}")
         # A key that is its own English text has no "en" entry; English needs one too.
         if "Fluxer" in key and "en" not in locs:
