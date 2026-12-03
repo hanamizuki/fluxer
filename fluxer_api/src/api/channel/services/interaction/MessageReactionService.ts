@@ -486,6 +486,7 @@ export class MessageReactionService {
 				channel_id: params.channel.id.toString(),
 				message_id: params.messageId.toString(),
 				emoji: params.emoji,
+				...DISCORD_REACTION_FIELDS,
 			},
 		});
 	}

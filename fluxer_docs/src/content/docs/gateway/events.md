@@ -810,6 +810,8 @@ Every reaction with one emoji was removed from a message.
 | message_id | snowflake | Message the reactions were on |
 | emoji | [reaction emoji object](#reaction-emoji-object) | The emoji whose reactions were removed |
 | guild_id? | snowflake | Guild the channel belongs to |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 ### <span id="typing-start"></span>TYPING_START
 

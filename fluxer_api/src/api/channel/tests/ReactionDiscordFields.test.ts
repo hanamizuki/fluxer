@@ -29,7 +29,13 @@ describe('Reaction events for Discord client libraries', () => {
 		await createBuilder(harness, members[0]!.token).put(path).body(null).expect(HTTP_STATUS.NO_CONTENT).execute();
 		await createBuilder(harness, members[0]!.token).delete(path).expect(HTTP_STATUS.NO_CONTENT).execute();
 
-		for (const event of ['MESSAGE_REACTION_ADD', 'MESSAGE_REACTION_REMOVE']) {
+		await createBuilder(harness, members[0]!.token).put(path).body(null).expect(HTTP_STATUS.NO_CONTENT).execute();
+		await createBuilder(harness, owner.token)
+			.delete(`/channels/${systemChannel.id}/messages/${message.id}/reactions/${encodeURIComponent('👍')}`)
+			.expect(HTTP_STATUS.NO_CONTENT)
+			.execute();
+
+		for (const event of ['MESSAGE_REACTION_ADD', 'MESSAGE_REACTION_REMOVE', 'MESSAGE_REACTION_REMOVE_EMOJI']) {
 			const call = dispatchGuild.mock.calls.find(([params]) => params.event === event);
 			expect(call?.[0].data).toMatchObject({type: 0, burst: false});
 		}
