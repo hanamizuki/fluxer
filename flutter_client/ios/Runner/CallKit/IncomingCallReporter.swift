@@ -756,7 +756,7 @@ final class IncomingCallReporter: NSObject, CXProviderDelegate, CXCallObserverDe
       "id": uuid.uuidString.lowercased(),
       "nameCaller": call.name,
       "handle": call.handle,
-      "appName": "Fluxer",
+      "appName": "SoloCrew",
       "type": 0,
       "isAccepted": accepted,
       "extra": extraFields(call),

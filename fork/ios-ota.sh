@@ -35,6 +35,9 @@ if ((publish)); then
   : "${FLUXER_OTA_DIR:?set it in $env_file}" "${FLUXER_OTA_URL:?set it in $env_file}"
 fi
 
+# An upstream pull can bring back "Fluxer" in permission prompts and Siri text; stop before the slow part.
+python3 ../fork/ios-brand-strings.py --check
+
 # The native build hooks run cargo. Homebrew's rustup is keg-only, so its cargo isn't on PATH by default.
 command -v cargo >/dev/null || PATH="$(brew --prefix rustup)/bin:$PATH"
 
@@ -87,7 +90,7 @@ cat >"$out/manifest.plist" <<EOF
         <key>bundle-identifier</key><string>${bundle_id}</string>
         <key>bundle-version</key><string>${version}</string>
         <key>kind</key><string>software</string>
-        <key>title</key><string>Fluxer</string>
+        <key>title</key><string>SoloCrew</string>
       </dict>
     </dict>
   </array>

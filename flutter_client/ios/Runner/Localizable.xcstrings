@@ -209,205 +209,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انضم إلى مكالمة في Fluxer قبل مشاركة شاشتك."
+            "value" : "انضم إلى مكالمة في SoloCrew قبل مشاركة شاشتك."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Присъедини се към разговор във Fluxer, преди да споделиш екрана си."
+            "value" : "Присъедини се към разговор във SoloCrew, преди да споделиш екрана си."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Než začnete sdílet obrazovku, připojte se k hovoru ve Fluxeru."
+            "value" : "Než začnete sdílet obrazovku, připojte se k hovoru ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deltag i et opkald i Fluxer, før du deler din skærm."
+            "value" : "Deltag i et opkald i SoloCrew, før du deler din skærm."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tritt in Fluxer einem Anruf bei, bevor du deinen Bildschirm teilst."
+            "value" : "Tritt in SoloCrew einem Anruf bei, bevor du deinen Bildschirm teilst."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συμμετάσχετε σε μια κλήση στο Fluxer πριν μοιραστείτε την οθόνη σας."
+            "value" : "Συμμετάσχετε σε μια κλήση στο SoloCrew πριν μοιραστείτε την οθόνη σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join a call in Fluxer before you share your screen."
+            "value" : "Join a call in SoloCrew before you share your screen."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join a call in Fluxer before you share your screen."
+            "value" : "Join a call in SoloCrew before you share your screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Únete a una llamada en Fluxer antes de compartir tu pantalla."
+            "value" : "Únete a una llamada en SoloCrew antes de compartir tu pantalla."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Únete a una llamada en Fluxer antes de compartir tu pantalla."
+            "value" : "Únete a una llamada en SoloCrew antes de compartir tu pantalla."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liity puheluun Fluxerissa ennen kuin jaat näyttösi."
+            "value" : "Liity puheluun SoloCrewissa ennen kuin jaat näyttösi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejoignez un appel dans Fluxer avant de partager votre écran."
+            "value" : "Rejoignez un appel dans SoloCrew avant de partager votre écran."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הצטרף לשיחה ב-Fluxer לפני שתשתף את המסך שלך."
+            "value" : "הצטרף לשיחה ב-SoloCrew לפני שתשתף את המסך שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपनी स्क्रीन शेयर करने से पहले Fluxer में किसी कॉल से जुड़ें।"
+            "value" : "अपनी स्क्रीन शेयर करने से पहले SoloCrew में किसी कॉल से जुड़ें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pridružite se pozivu u Fluxeru prije nego što podijelite zaslon."
+            "value" : "Pridružite se pozivu u SoloCrewu prije nego što podijelite zaslon."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A képernyőd megosztása előtt csatlakozz egy híváshoz a Fluxerben."
+            "value" : "A képernyőd megosztása előtt csatlakozz egy híváshoz a SoloCrewben."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gabung ke panggilan di Fluxer sebelum kamu membagikan layar."
+            "value" : "Gabung ke panggilan di SoloCrew sebelum kamu membagikan layar."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partecipa a una chiamata in Fluxer prima di condividere lo schermo."
+            "value" : "Partecipa a una chiamata in SoloCrew prima di condividere lo schermo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面を共有する前に、Fluxerで通話に参加してください。"
+            "value" : "画面を共有する前に、SoloCrewで通話に参加してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면을 공유하기 전에 Fluxer에서 통화에 참여하세요."
+            "value" : "화면을 공유하기 전에 SoloCrew에서 통화에 참여하세요."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prieš bendrindami ekraną, prisijunkite prie skambučio Fluxer."
+            "value" : "Prieš bendrindami ekraną, prisijunkite prie skambučio SoloCrew."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bli med i en samtale i Fluxer før du deler skjermen."
+            "value" : "Bli med i en samtale i SoloCrew før du deler skjermen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neem deel aan een gesprek in Fluxer voordat je je scherm deelt."
+            "value" : "Neem deel aan een gesprek in SoloCrew voordat je je scherm deelt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dołącz do rozmowy we Fluxer, zanim udostępnisz ekran."
+            "value" : "Dołącz do rozmowy we SoloCrew, zanim udostępnisz ekran."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre em uma chamada no Fluxer antes de compartilhar sua tela."
+            "value" : "Entre em uma chamada no SoloCrew antes de compartilhar sua tela."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intră într-un apel în Fluxer înainte să îți partajezi ecranul."
+            "value" : "Intră într-un apel în SoloCrew înainte să îți partajezi ecranul."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Присоединитесь к звонку в Fluxer, прежде чем демонстрировать экран."
+            "value" : "Присоединитесь к звонку в SoloCrew, прежде чем демонстрировать экран."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gå med i ett samtal i Fluxer innan du delar din skärm."
+            "value" : "Gå med i ett samtal i SoloCrew innan du delar din skärm."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เข้าร่วมการโทรใน Fluxer ก่อนแชร์หน้าจอ"
+            "value" : "เข้าร่วมการโทรใน SoloCrew ก่อนแชร์หน้าจอ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekranınızı paylaşmadan önce Fluxer'da bir aramaya katılın."
+            "value" : "Ekranınızı paylaşmadan önce SoloCrew'da bir aramaya katılın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приєднайтеся до дзвінка у Fluxer, перш ніж демонструвати екран."
+            "value" : "Приєднайтеся до дзвінка у SoloCrew, перш ніж демонструвати екран."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy tham gia một cuộc gọi trong Fluxer trước khi chia sẻ màn hình."
+            "value" : "Hãy tham gia một cuộc gọi trong SoloCrew trước khi chia sẻ màn hình."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先在 Fluxer 中加入通话，再共享屏幕。"
+            "value" : "请先在 SoloCrew 中加入通话，再共享屏幕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先在 Fluxer 中加入通話，再分享您的螢幕。"
+            "value" : "請先在 SoloCrew 中加入通話，再分享您的螢幕。"
           }
         }
       }
@@ -1037,199 +1037,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد الاتصال بـ %@ على Fluxer؟"
+            "value" : "هل تريد الاتصال بـ %@ على SoloCrew؟"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Да се обадя ли на %@ във Fluxer?"
+            "value" : "Да се обадя ли на %@ във SoloCrew?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zavolat přes Fluxer: %@?"
+            "value" : "Zavolat přes SoloCrew: %@?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vil du ringe til %@ på Fluxer?"
+            "value" : "Vil du ringe til %@ på SoloCrew?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ über Fluxer anrufen?"
+            "value" : "%@ über SoloCrew anrufen?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κλήση του/της %@ στο Fluxer;"
+            "value" : "Κλήση του/της %@ στο SoloCrew;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call %@ on SoloCrew?"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Call %@ on Fluxer?"
+            "value" : "Call %@ on SoloCrew?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Llamar a %@ en Fluxer?"
+            "value" : "¿Llamar a %@ en SoloCrew?"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Llamar a %@ en Fluxer?"
+            "value" : "¿Llamar a %@ en SoloCrew?"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soitetaanko Fluxerissa: %@?"
+            "value" : "Soitetaanko SoloCrewissa: %@?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appeler %@ sur Fluxer ?"
+            "value" : "Appeler %@ sur SoloCrew ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "להתקשר אל %@ ב-Fluxer?"
+            "value" : "להתקשר אל %@ ב-SoloCrew?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer पर %@ को कॉल करें?"
+            "value" : "SoloCrew पर %@ को कॉल करें?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nazvati %@ u Fluxeru?"
+            "value" : "Nazvati %@ u SoloCrewu?"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felhívod %@ partnert a Fluxeren?"
+            "value" : "Felhívod %@ partnert a SoloCrewen?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telepon %@ di Fluxer?"
+            "value" : "Telepon %@ di SoloCrew?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiamare %@ su Fluxer?"
+            "value" : "Chiamare %@ su SoloCrew?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerで%@に発信しますか？"
+            "value" : "SoloCrewで%@に発信しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer에서 %@님에게 전화를 걸까요?"
+            "value" : "SoloCrew에서 %@님에게 전화를 걸까요?"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skambinti %@ per Fluxer?"
+            "value" : "Skambinti %@ per SoloCrew?"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vil du ringe %@ på Fluxer?"
+            "value" : "Vil du ringe %@ på SoloCrew?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bellen via Fluxer?"
+            "value" : "%@ bellen via SoloCrew?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadzwonić do: %@ we Fluxer?"
+            "value" : "Zadzwonić do: %@ we SoloCrew?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligar para %@ no Fluxer?"
+            "value" : "Ligar para %@ no SoloCrew?"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Îl suni pe %@ în Fluxer?"
+            "value" : "Îl suni pe %@ în SoloCrew?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позвонить %@ в Fluxer?"
+            "value" : "Позвонить %@ в SoloCrew?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ringa %@ i Fluxer?"
+            "value" : "Ringa %@ i SoloCrew?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โทรหา %@ บน Fluxer ใช่หรือไม่"
+            "value" : "โทรหา %@ บน SoloCrew ใช่หรือไม่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer'da %@ aransın mı?"
+            "value" : "SoloCrew'da %@ aransın mı?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подзвонити %@ у Fluxer?"
+            "value" : "Подзвонити %@ у SoloCrew?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gọi %@ trên Fluxer?"
+            "value" : "Gọi %@ trên SoloCrew?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要在 Fluxer 上呼叫 %@ 吗？"
+            "value" : "要在 SoloCrew 上呼叫 %@ 吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要在 Fluxer 上打給 %@ 嗎？"
+            "value" : "要在 SoloCrew 上打給 %@ 嗎？"
           }
         }
       }
@@ -2451,199 +2457,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعذّر على Fluxer إكمال ذلك."
+            "value" : "تعذّر على SoloCrew إكمال ذلك."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer не успя да изпълни това."
+            "value" : "SoloCrew не успя да изпълни това."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer to nemohl dokončit."
+            "value" : "SoloCrew to nemohl dokončit."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer kunne ikke gennemføre det."
+            "value" : "SoloCrew kunne ikke gennemføre det."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer konnte das nicht ausführen."
+            "value" : "SoloCrew konnte das nicht ausführen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Fluxer δεν μπόρεσε να το ολοκληρώσει."
+            "value" : "Το SoloCrew δεν μπόρεσε να το ολοκληρώσει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SoloCrew could not complete that."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer could not complete that."
+            "value" : "SoloCrew could not complete that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer no ha podido completarlo."
+            "value" : "SoloCrew no ha podido completarlo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer no pudo completar eso."
+            "value" : "SoloCrew no pudo completar eso."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer ei voinut suorittaa tätä loppuun."
+            "value" : "SoloCrew ei voinut suorittaa tätä loppuun."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer n'a pas pu effectuer cette action."
+            "value" : "SoloCrew n'a pas pu effectuer cette action."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer לא הצליח להשלים את הפעולה."
+            "value" : "SoloCrew לא הצליח להשלים את הפעולה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer यह काम पूरा नहीं कर सका।"
+            "value" : "SoloCrew यह काम पूरा नहीं कर सका।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer to nije mogao dovršiti."
+            "value" : "SoloCrew to nije mogao dovršiti."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Fluxer ezt nem tudta végrehajtani."
+            "value" : "A SoloCrew ezt nem tudta végrehajtani."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer tidak dapat menyelesaikannya."
+            "value" : "SoloCrew tidak dapat menyelesaikannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer non è riuscito a completare l'operazione."
+            "value" : "SoloCrew non è riuscito a completare l'operazione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerはその操作を完了できませんでした。"
+            "value" : "SoloCrewはその操作を完了できませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer에서 해당 작업을 완료할 수 없습니다."
+            "value" : "SoloCrew에서 해당 작업을 완료할 수 없습니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer nepavyko to atlikti."
+            "value" : "SoloCrew nepavyko to atlikti."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer kunne ikke fullføre det."
+            "value" : "SoloCrew kunne ikke fullføre det."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer kon dat niet voltooien."
+            "value" : "SoloCrew kon dat niet voltooien."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer nie mógł tego wykonać."
+            "value" : "SoloCrew nie mógł tego wykonać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Fluxer não conseguiu concluir isso."
+            "value" : "O SoloCrew não conseguiu concluir isso."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer nu a putut finaliza acțiunea."
+            "value" : "SoloCrew nu a putut finaliza acțiunea."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer не удалось выполнить это действие."
+            "value" : "SoloCrew не удалось выполнить это действие."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer kunde inte slutföra det."
+            "value" : "SoloCrew kunde inte slutföra det."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer ดำเนินการนั้นไม่สำเร็จ"
+            "value" : "SoloCrew ดำเนินการนั้นไม่สำเร็จ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer bunu tamamlayamadı."
+            "value" : "SoloCrew bunu tamamlayamadı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer не вдалося це виконати."
+            "value" : "SoloCrew не вдалося це виконати."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer không thể hoàn tất thao tác đó."
+            "value" : "SoloCrew không thể hoàn tất thao tác đó."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 无法完成此操作。"
+            "value" : "SoloCrew 无法完成此操作。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 無法完成此操作。"
+            "value" : "SoloCrew 無法完成此操作。"
           }
         }
       }
@@ -4269,199 +4281,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انضم إلى قناة صوتية في Fluxer بعد تحديد اسم المجتمع والقناة."
+            "value" : "انضم إلى قناة صوتية في SoloCrew بعد تحديد اسم المجتمع والقناة."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Влез в гласов канал във Fluxer, след като посочиш общността и канала."
+            "value" : "Влез в гласов канал във SoloCrew, след като посочиш общността и канала."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Připojí se k hlasovému kanálu ve Fluxeru, jakmile řeknete komunitu a kanál."
+            "value" : "Připojí se k hlasovému kanálu ve SoloCrewu, jakmile řeknete komunitu a kanál."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deltag i en Fluxer-talekanal, når du har angivet fællesskabet og kanalen."
+            "value" : "Deltag i en SoloCrew-talekanal, når du har angivet fællesskabet og kanalen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tritt einem Fluxer-Sprachkanal bei, nachdem du Community und Kanal genannt hast."
+            "value" : "Tritt einem SoloCrew-Sprachkanal bei, nachdem du Community und Kanal genannt hast."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Συμμετοχή σε φωνητικό κανάλι του Fluxer αφού πείτε την κοινότητα και το κανάλι."
+            "value" : "Συμμετοχή σε φωνητικό κανάλι του SoloCrew αφού πείτε την κοινότητα και το κανάλι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join a SoloCrew voice channel after naming the community and channel."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join a Fluxer voice channel after naming the community and channel."
+            "value" : "Join a SoloCrew voice channel after naming the community and channel."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Únete a un canal de voz de Fluxer tras indicar la comunidad y el canal."
+            "value" : "Únete a un canal de voz de SoloCrew tras indicar la comunidad y el canal."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Únete a un canal de voz de Fluxer después de indicar la comunidad y el canal."
+            "value" : "Únete a un canal de voz de SoloCrew después de indicar la comunidad y el canal."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liity Fluxerin äänikanavalle kertomalla yhteisön ja kanavan nimet."
+            "value" : "Liity SoloCrewin äänikanavalle kertomalla yhteisön ja kanavan nimet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejoindre un salon vocal Fluxer après avoir indiqué la communauté et le salon."
+            "value" : "Rejoindre un salon vocal SoloCrew après avoir indiqué la communauté et le salon."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הצטרפות לערוץ קולי ב-Fluxer אחרי שתציין את הקהילה ואת הערוץ."
+            "value" : "הצטרפות לערוץ קולי ב-SoloCrew אחרי שתציין את הקהילה ואת הערוץ."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कम्युनिटी और चैनल का नाम बताकर Fluxer के किसी वॉइस चैनल से जुड़ें।"
+            "value" : "कम्युनिटी और चैनल का नाम बताकर SoloCrew के किसी वॉइस चैनल से जुड़ें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pridružite se glasovnom kanalu u Fluxeru nakon što navedete zajednicu i kanal."
+            "value" : "Pridružite se glasovnom kanalu u SoloCrewu nakon što navedete zajednicu i kanal."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Csatlakozás egy Fluxer-hangcsatornához a közösség és a csatorna megnevezése után."
+            "value" : "Csatlakozás egy SoloCrew-hangcsatornához a közösség és a csatorna megnevezése után."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gabung ke saluran suara Fluxer setelah menyebutkan komunitas dan salurannya."
+            "value" : "Gabung ke saluran suara SoloCrew setelah menyebutkan komunitas dan salurannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partecipa a un canale vocale di Fluxer dopo aver indicato la community e il canale."
+            "value" : "Partecipa a un canale vocale di SoloCrew dopo aver indicato la community e il canale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コミュニティとチャンネルを指定して、Fluxerのボイスチャンネルに参加します。"
+            "value" : "コミュニティとチャンネルを指定して、SoloCrewのボイスチャンネルに参加します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "커뮤니티와 채널 이름을 말하면 Fluxer 음성 채널에 참여합니다."
+            "value" : "커뮤니티와 채널 이름을 말하면 SoloCrew 음성 채널에 참여합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prisijunkite prie Fluxer balso kanalo nurodę bendruomenę ir kanalą."
+            "value" : "Prisijunkite prie SoloCrew balso kanalo nurodę bendruomenę ir kanalą."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bli med i en talekanal i Fluxer etter at du har oppgitt fellesskapet og kanalen."
+            "value" : "Bli med i en talekanal i SoloCrew etter at du har oppgitt fellesskapet og kanalen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neem deel aan een Fluxer-spraakkanaal nadat je de community en het kanaal hebt genoemd."
+            "value" : "Neem deel aan een SoloCrew-spraakkanaal nadat je de community en het kanaal hebt genoemd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dołącz do kanału głosowego we Fluxer po podaniu społeczności i kanału."
+            "value" : "Dołącz do kanału głosowego we SoloCrew po podaniu społeczności i kanału."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre em um canal de voz do Fluxer depois de dizer o nome da comunidade e do canal."
+            "value" : "Entre em um canal de voz do SoloCrew depois de dizer o nome da comunidade e do canal."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intră într-un canal vocal Fluxer după ce spui comunitatea și canalul."
+            "value" : "Intră într-un canal vocal SoloCrew după ce spui comunitatea și canalul."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключиться к голосовому каналу Fluxer, указав сообщество и канал."
+            "value" : "Подключиться к голосовому каналу SoloCrew, указав сообщество и канал."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gå med i en röstkanal i Fluxer när du har angett community och kanal."
+            "value" : "Gå med i en röstkanal i SoloCrew när du har angett community och kanal."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เข้าร่วมช่องเสียงใน Fluxer หลังจากระบุคอมมูนิตี้และช่อง"
+            "value" : "เข้าร่วมช่องเสียงใน SoloCrew หลังจากระบุคอมมูนิตี้และช่อง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Topluluğu ve kanalı söyledikten sonra bir Fluxer sesli kanalına katılın."
+            "value" : "Topluluğu ve kanalı söyledikten sonra bir SoloCrew sesli kanalına katılın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приєднатися до голосового каналу Fluxer, назвавши спільноту й канал."
+            "value" : "Приєднатися до голосового каналу SoloCrew, назвавши спільноту й канал."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tham gia một kênh thoại Fluxer sau khi nêu tên cộng đồng và kênh."
+            "value" : "Tham gia một kênh thoại SoloCrew sau khi nêu tên cộng đồng và kênh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说出社区和频道名称后，加入 Fluxer 语音频道。"
+            "value" : "说出社区和频道名称后，加入 SoloCrew 语音频道。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說出社群和頻道名稱後，加入 Fluxer 語音頻道。"
+            "value" : "說出社群和頻道名稱後，加入 SoloCrew 語音頻道。"
           }
         }
       }
@@ -4673,199 +4691,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "غادر القناة الصوتية الحالية في Fluxer."
+            "value" : "غادر القناة الصوتية الحالية في SoloCrew."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Напусни текущия гласов канал във Fluxer."
+            "value" : "Напусни текущия гласов канал във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opustí aktuální hlasový kanál ve Fluxeru."
+            "value" : "Opustí aktuální hlasový kanál ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forlad den aktuelle Fluxer-talekanal."
+            "value" : "Forlad den aktuelle SoloCrew-talekanal."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlässt den aktuellen Fluxer-Sprachkanal."
+            "value" : "Verlässt den aktuellen SoloCrew-Sprachkanal."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποχώρηση από το τρέχον φωνητικό κανάλι του Fluxer."
+            "value" : "Αποχώρηση από το τρέχον φωνητικό κανάλι του SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the current SoloCrew voice channel."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave the current Fluxer voice channel."
+            "value" : "Leave the current SoloCrew voice channel."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sal del canal de voz actual de Fluxer."
+            "value" : "Sal del canal de voz actual de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sal del canal de voz actual de Fluxer."
+            "value" : "Sal del canal de voz actual de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poistu nykyiseltä Fluxerin äänikanavalta."
+            "value" : "Poistu nykyiseltä SoloCrewin äänikanavalta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter le salon vocal Fluxer actuel."
+            "value" : "Quitter le salon vocal SoloCrew actuel."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יציאה מהערוץ הקולי הנוכחי ב-Fluxer."
+            "value" : "יציאה מהערוץ הקולי הנוכחי ב-SoloCrew."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मौजूदा Fluxer वॉइस चैनल छोड़ें।"
+            "value" : "मौजूदा SoloCrew वॉइस चैनल छोड़ें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napustite trenutačni glasovni kanal u Fluxeru."
+            "value" : "Napustite trenutačni glasovni kanal u SoloCrewu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilépés a jelenlegi Fluxer-hangcsatornából."
+            "value" : "Kilépés a jelenlegi SoloCrew-hangcsatornából."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keluar dari saluran suara Fluxer saat ini."
+            "value" : "Keluar dari saluran suara SoloCrew saat ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci dal canale vocale di Fluxer attuale."
+            "value" : "Esci dal canale vocale di SoloCrew attuale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在のFluxerボイスチャンネルから退出します。"
+            "value" : "現在のSoloCrewボイスチャンネルから退出します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 Fluxer 음성 채널에서 나갑니다."
+            "value" : "현재 SoloCrew 음성 채널에서 나갑니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palikite dabartinį Fluxer balso kanalą."
+            "value" : "Palikite dabartinį SoloCrew balso kanalą."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forlat den nåværende talekanalen i Fluxer."
+            "value" : "Forlat den nåværende talekanalen i SoloCrew."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlaat het huidige Fluxer-spraakkanaal."
+            "value" : "Verlaat het huidige SoloCrew-spraakkanaal."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opuść bieżący kanał głosowy we Fluxer."
+            "value" : "Opuść bieżący kanał głosowy we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do canal de voz atual do Fluxer."
+            "value" : "Sair do canal de voz atual do SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ieși din canalul vocal Fluxer curent."
+            "value" : "Ieși din canalul vocal SoloCrew curent."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти из текущего голосового канала Fluxer."
+            "value" : "Выйти из текущего голосового канала SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lämna den aktuella röstkanalen i Fluxer."
+            "value" : "Lämna den aktuella röstkanalen i SoloCrew."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ออกจากช่องเสียง Fluxer ปัจจุบัน"
+            "value" : "ออกจากช่องเสียง SoloCrew ปัจจุบัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut Fluxer sesli kanalından ayrılın."
+            "value" : "Mevcut SoloCrew sesli kanalından ayrılın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вийти з поточного голосового каналу Fluxer."
+            "value" : "Вийти з поточного голосового каналу SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rời kênh thoại Fluxer hiện tại."
+            "value" : "Rời kênh thoại SoloCrew hiện tại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "离开当前的 Fluxer 语音频道。"
+            "value" : "离开当前的 SoloCrew 语音频道。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "離開目前的 Fluxer 語音頻道。"
+            "value" : "離開目前的 SoloCrew 語音頻道。"
           }
         }
       }
@@ -5683,199 +5707,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كتم الصوت في مكالمة Fluxer الحالية."
+            "value" : "كتم الصوت في مكالمة SoloCrew الحالية."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изключи микрофона си в текущия разговор във Fluxer."
+            "value" : "Изключи микрофона си в текущия разговор във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ztlumí mikrofon v aktuálním hovoru ve Fluxeru."
+            "value" : "Ztlumí mikrofon v aktuálním hovoru ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå mikrofonen fra i det aktuelle Fluxer-opkald."
+            "value" : "Slå mikrofonen fra i det aktuelle SoloCrew-opkald."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schaltet dich im aktuellen Fluxer-Anruf stumm."
+            "value" : "Schaltet dich im aktuellen SoloCrew-Anruf stumm."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σίγαση στην τρέχουσα κλήση του Fluxer."
+            "value" : "Σίγαση στην τρέχουσα κλήση του SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute in the current SoloCrew call."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mute in the current Fluxer call."
+            "value" : "Mute in the current SoloCrew call."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silencia tu micrófono en la llamada actual de Fluxer."
+            "value" : "Silencia tu micrófono en la llamada actual de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silénciate en la llamada actual de Fluxer."
+            "value" : "Silénciate en la llamada actual de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mykistä mikrofoni nykyisessä Fluxer-puhelussa."
+            "value" : "Mykistä mikrofoni nykyisessä SoloCrew-puhelussa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couper votre micro dans l'appel Fluxer en cours."
+            "value" : "Couper votre micro dans l'appel SoloCrew en cours."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "השתקה בשיחת Fluxer הנוכחית."
+            "value" : "השתקה בשיחת SoloCrew הנוכחית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मौजूदा Fluxer कॉल में म्यूट करें।"
+            "value" : "मौजूदा SoloCrew कॉल में म्यूट करें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isključite mikrofon u trenutačnom Fluxer pozivu."
+            "value" : "Isključite mikrofon u trenutačnom SoloCrew pozivu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Némítás a jelenlegi Fluxer-hívásban."
+            "value" : "Némítás a jelenlegi SoloCrew-hívásban."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bisukan dirimu di panggilan Fluxer saat ini."
+            "value" : "Bisukan dirimu di panggilan SoloCrew saat ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disattiva il microfono nella chiamata Fluxer attuale."
+            "value" : "Disattiva il microfono nella chiamata SoloCrew attuale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在のFluxer通話でミュートします。"
+            "value" : "現在のSoloCrew通話でミュートします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 Fluxer 통화에서 마이크를 음소거합니다."
+            "value" : "현재 SoloCrew 통화에서 마이크를 음소거합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nutildykite mikrofoną dabartiniame Fluxer skambutyje."
+            "value" : "Nutildykite mikrofoną dabartiniame SoloCrew skambutyje."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demp deg selv i den nåværende Fluxer-samtalen."
+            "value" : "Demp deg selv i den nåværende SoloCrew-samtalen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dempen in het huidige Fluxer-gesprek."
+            "value" : "Dempen in het huidige SoloCrew-gesprek."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wycisz się w bieżącej rozmowie we Fluxer."
+            "value" : "Wycisz się w bieżącej rozmowie we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silenciar na chamada atual do Fluxer."
+            "value" : "Silenciar na chamada atual do SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dezactivează-ți sunetul în apelul Fluxer curent."
+            "value" : "Dezactivează-ți sunetul în apelul SoloCrew curent."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключить микрофон в текущем звонке Fluxer."
+            "value" : "Выключить микрофон в текущем звонке SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stäng av mikrofonen i det aktuella Fluxer-samtalet."
+            "value" : "Stäng av mikrofonen i det aktuella SoloCrew-samtalet."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปิดเสียงในการโทร Fluxer ปัจจุบัน"
+            "value" : "ปิดเสียงในการโทร SoloCrew ปัจจุบัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut Fluxer aramasında sesinizi kapatın."
+            "value" : "Mevcut SoloCrew aramasında sesinizi kapatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вимкнути мікрофон у поточному дзвінку Fluxer."
+            "value" : "Вимкнути мікрофон у поточному дзвінку SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tắt tiếng trong cuộc gọi Fluxer hiện tại."
+            "value" : "Tắt tiếng trong cuộc gọi SoloCrew hiện tại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在当前的 Fluxer 通话中静音。"
+            "value" : "在当前的 SoloCrew 通话中静音。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在目前的 Fluxer 通話中將麥克風靜音。"
+            "value" : "在目前的 SoloCrew 通話中將麥克風靜音。"
           }
         }
       }
@@ -6491,199 +6521,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح الرسائل المباشرة في Fluxer."
+            "value" : "افتح الرسائل المباشرة في SoloCrew."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отвори директните съобщения във Fluxer."
+            "value" : "Отвори директните съобщения във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevře přímé zprávy ve Fluxeru."
+            "value" : "Otevře přímé zprávy ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn direkte beskeder i Fluxer."
+            "value" : "Åbn direkte beskeder i SoloCrew."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet die Fluxer-Direktnachrichten."
+            "value" : "Öffnet die SoloCrew-Direktnachrichten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Άνοιγμα των απευθείας μηνυμάτων του Fluxer."
+            "value" : "Άνοιγμα των απευθείας μηνυμάτων του SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open SoloCrew direct messages."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Fluxer direct messages."
+            "value" : "Open SoloCrew direct messages."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre los mensajes directos de Fluxer."
+            "value" : "Abre los mensajes directos de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre los mensajes directos de Fluxer."
+            "value" : "Abre los mensajes directos de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa Fluxerin yksityisviestit."
+            "value" : "Avaa SoloCrewin yksityisviestit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les messages privés Fluxer."
+            "value" : "Ouvrir les messages privés SoloCrew."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פתיחת ההודעות הפרטיות ב-Fluxer."
+            "value" : "פתיחת ההודעות הפרטיות ב-SoloCrew."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer के डायरेक्ट मैसेज खोलें।"
+            "value" : "SoloCrew के डायरेक्ट मैसेज खोलें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite izravne poruke u Fluxeru."
+            "value" : "Otvorite izravne poruke u SoloCrewu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Fluxer közvetlen üzeneteinek megnyitása."
+            "value" : "A SoloCrew közvetlen üzeneteinek megnyitása."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka pesan langsung Fluxer."
+            "value" : "Buka pesan langsung SoloCrew."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri i messaggi diretti di Fluxer."
+            "value" : "Apri i messaggi diretti di SoloCrew."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerのダイレクトメッセージを開きます。"
+            "value" : "SoloCrewのダイレクトメッセージを開きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer DM을 엽니다."
+            "value" : "SoloCrew DM을 엽니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidarykite Fluxer tiesiogines žinutes."
+            "value" : "Atidarykite SoloCrew tiesiogines žinutes."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne direktemeldinger i Fluxer."
+            "value" : "Åpne direktemeldinger i SoloCrew."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open je directe berichten in Fluxer."
+            "value" : "Open je directe berichten in SoloCrew."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz wiadomości prywatne we Fluxer."
+            "value" : "Otwórz wiadomości prywatne we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir as mensagens diretas do Fluxer."
+            "value" : "Abrir as mensagens diretas do SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide mesajele directe Fluxer."
+            "value" : "Deschide mesajele directe SoloCrew."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть личные сообщения в Fluxer."
+            "value" : "Открыть личные сообщения в SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna direktmeddelanden i Fluxer."
+            "value" : "Öppna direktmeddelanden i SoloCrew."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดข้อความส่วนตัวใน Fluxer"
+            "value" : "เปิดข้อความส่วนตัวใน SoloCrew"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer doğrudan mesajlarını açın."
+            "value" : "SoloCrew doğrudan mesajlarını açın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити особисті повідомлення у Fluxer."
+            "value" : "Відкрити особисті повідомлення у SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở tin nhắn trực tiếp trên Fluxer."
+            "value" : "Mở tin nhắn trực tiếp trên SoloCrew."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Fluxer 私信。"
+            "value" : "打开 SoloCrew 私信。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 Fluxer 私訊。"
+            "value" : "開啟 SoloCrew 私訊。"
           }
         }
       }
@@ -10427,199 +10463,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أرسل رسالة مباشرة في Fluxer."
+            "value" : "أرسل رسالة مباشرة في SoloCrew."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изпрати директно съобщение във Fluxer."
+            "value" : "Изпрати директно съобщение във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošle přímou zprávu ve Fluxeru."
+            "value" : "Pošle přímou zprávu ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send en direkte besked i Fluxer."
+            "value" : "Send en direkte besked i SoloCrew."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sendet eine Fluxer-Direktnachricht."
+            "value" : "Sendet eine SoloCrew-Direktnachricht."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποστολή απευθείας μηνύματος στο Fluxer."
+            "value" : "Αποστολή απευθείας μηνύματος στο SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send a SoloCrew direct message."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send a Fluxer direct message."
+            "value" : "Send a SoloCrew direct message."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía un mensaje directo de Fluxer."
+            "value" : "Envía un mensaje directo de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía un mensaje directo de Fluxer."
+            "value" : "Envía un mensaje directo de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lähetä Fluxer-yksityisviesti."
+            "value" : "Lähetä SoloCrew-yksityisviesti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer un message privé Fluxer."
+            "value" : "Envoyer un message privé SoloCrew."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שליחת הודעה פרטית ב-Fluxer."
+            "value" : "שליחת הודעה פרטית ב-SoloCrew."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer पर डायरेक्ट मैसेज भेजें।"
+            "value" : "SoloCrew पर डायरेक्ट मैसेज भेजें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošaljite izravnu poruku u Fluxeru."
+            "value" : "Pošaljite izravnu poruku u SoloCrewu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer közvetlen üzenet küldése."
+            "value" : "SoloCrew közvetlen üzenet küldése."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kirim pesan langsung Fluxer."
+            "value" : "Kirim pesan langsung SoloCrew."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invia un messaggio diretto su Fluxer."
+            "value" : "Invia un messaggio diretto su SoloCrew."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerでダイレクトメッセージを送信します。"
+            "value" : "SoloCrewでダイレクトメッセージを送信します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer DM을 보냅니다."
+            "value" : "SoloCrew DM을 보냅니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Išsiųskite Fluxer tiesioginę žinutę."
+            "value" : "Išsiųskite SoloCrew tiesioginę žinutę."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send en direktemelding i Fluxer."
+            "value" : "Send en direktemelding i SoloCrew."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuur een direct bericht via Fluxer."
+            "value" : "Stuur een direct bericht via SoloCrew."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyślij wiadomość prywatną we Fluxer."
+            "value" : "Wyślij wiadomość prywatną we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar uma mensagem direta no Fluxer."
+            "value" : "Enviar uma mensagem direta no SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trimite un mesaj direct Fluxer."
+            "value" : "Trimite un mesaj direct SoloCrew."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить личное сообщение в Fluxer."
+            "value" : "Отправить личное сообщение в SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skicka ett direktmeddelande i Fluxer."
+            "value" : "Skicka ett direktmeddelande i SoloCrew."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ส่งข้อความส่วนตัวใน Fluxer"
+            "value" : "ส่งข้อความส่วนตัวใน SoloCrew"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer'da doğrudan mesaj gönderin."
+            "value" : "SoloCrew'da doğrudan mesaj gönderin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Надіслати особисте повідомлення у Fluxer."
+            "value" : "Надіслати особисте повідомлення у SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gửi tin nhắn trực tiếp trên Fluxer."
+            "value" : "Gửi tin nhắn trực tiếp trên SoloCrew."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "发送一条 Fluxer 私信。"
+            "value" : "发送一条 SoloCrew 私信。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "傳送 Fluxer 私訊。"
+            "value" : "傳送 SoloCrew 私訊。"
           }
         }
       }
@@ -11437,199 +11479,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عيّن حالتك المخصصة في Fluxer. اتركها فارغة لمسحها."
+            "value" : "عيّن حالتك المخصصة في SoloCrew. اتركها فارغة لمسحها."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задай персонализирания си статус във Fluxer. Остави го празен, за да го изчистиш."
+            "value" : "Задай персонализирания си статус във SoloCrew. Остави го празен, за да го изчистиш."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastaví váš vlastní stav ve Fluxeru. Pokud pole necháte prázdné, stav se vymaže."
+            "value" : "Nastaví váš vlastní stav ve SoloCrewu. Pokud pole necháte prázdné, stav se vymaže."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angiv din tilpassede status i Fluxer. Lad feltet være tomt for at rydde den."
+            "value" : "Angiv din tilpassede status i SoloCrew. Lad feltet være tomt for at rydde den."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt deinen eigenen Fluxer-Status fest. Leer lassen, um ihn zu löschen."
+            "value" : "Legt deinen eigenen SoloCrew-Status fest. Leer lassen, um ihn zu löschen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ορίστε την προσαρμοσμένη σας κατάσταση στο Fluxer. Αφήστε την κενή για να την καταργήσετε."
+            "value" : "Ορίστε την προσαρμοσμένη σας κατάσταση στο SoloCrew. Αφήστε την κενή για να την καταργήσετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set your SoloCrew custom status. Leave it blank to clear."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set your Fluxer custom status. Leave it blank to clear."
+            "value" : "Set your SoloCrew custom status. Leave it blank to clear."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establece tu estado personalizado de Fluxer. Déjalo en blanco para borrarlo."
+            "value" : "Establece tu estado personalizado de SoloCrew. Déjalo en blanco para borrarlo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establece tu estado personalizado de Fluxer. Déjalo en blanco para borrarlo."
+            "value" : "Establece tu estado personalizado de SoloCrew. Déjalo en blanco para borrarlo."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aseta mukautettu tilasi Fluxerissa. Tyhjennä tila jättämällä kenttä tyhjäksi."
+            "value" : "Aseta mukautettu tilasi SoloCrewissa. Tyhjennä tila jättämällä kenttä tyhjäksi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définir votre statut personnalisé Fluxer. Laissez vide pour l'effacer."
+            "value" : "Définir votre statut personnalisé SoloCrew. Laissez vide pour l'effacer."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הגדרת הסטטוס המותאם אישית שלך ב-Fluxer. השאר ריק כדי לנקות."
+            "value" : "הגדרת הסטטוס המותאם אישית שלך ב-SoloCrew. השאר ריק כדי לנקות."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपना Fluxer कस्टम स्टेटस सेट करें। इसे हटाने के लिए खाली छोड़ दें।"
+            "value" : "अपना SoloCrew कस्टम स्टेटस सेट करें। इसे हटाने के लिए खाली छोड़ दें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavite svoj prilagođeni status u Fluxeru. Ostavite prazno kako biste ga uklonili."
+            "value" : "Postavite svoj prilagođeni status u SoloCrewu. Ostavite prazno kako biste ga uklonili."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Fluxer egyéni állapotod beállítása. A törléshez hagyd üresen."
+            "value" : "A SoloCrew egyéni állapotod beállítása. A törléshez hagyd üresen."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur status kustom Fluxer-mu. Biarkan kosong untuk menghapusnya."
+            "value" : "Atur status kustom SoloCrew-mu. Biarkan kosong untuk menghapusnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta il tuo stato personalizzato su Fluxer. Lascialo vuoto per cancellarlo."
+            "value" : "Imposta il tuo stato personalizzato su SoloCrew. Lascialo vuoto per cancellarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerのカスタムステータスを設定します。空欄にするとクリアされます。"
+            "value" : "SoloCrewのカスタムステータスを設定します。空欄にするとクリアされます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 상태 메시지를 설정합니다. 비워 두면 상태 메시지가 지워집니다."
+            "value" : "SoloCrew 상태 메시지를 설정합니다. 비워 두면 상태 메시지가 지워집니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nustatykite savo Fluxer pasirinktinę būseną. Palikite tuščią, kad ją išvalytumėte."
+            "value" : "Nustatykite savo SoloCrew pasirinktinę būseną. Palikite tuščią, kad ją išvalytumėte."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angi den egendefinerte statusen din i Fluxer. La feltet stå tomt for å fjerne den."
+            "value" : "Angi den egendefinerte statusen din i SoloCrew. La feltet stå tomt for å fjerne den."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stel je aangepaste status in Fluxer in. Laat het leeg om de status te wissen."
+            "value" : "Stel je aangepaste status in SoloCrew in. Laat het leeg om de status te wissen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw swój status niestandardowy we Fluxer. Pozostaw puste, aby go wyczyścić."
+            "value" : "Ustaw swój status niestandardowy we SoloCrew. Pozostaw puste, aby go wyczyścić."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina seu status personalizado no Fluxer. Deixe em branco para limpar."
+            "value" : "Defina seu status personalizado no SoloCrew. Deixe em branco para limpar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setează-ți starea personalizată Fluxer. Las-o necompletată pentru a o șterge."
+            "value" : "Setează-ți starea personalizată SoloCrew. Las-o necompletată pentru a o șterge."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задать свой статус в Fluxer. Оставьте поле пустым, чтобы очистить его."
+            "value" : "Задать свой статус в SoloCrew. Оставьте поле пустым, чтобы очистить его."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange din anpassade status i Fluxer. Lämna tomt för att rensa den."
+            "value" : "Ange din anpassade status i SoloCrew. Lämna tomt för att rensa den."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตั้งสถานะกำหนดเองใน Fluxer เว้นว่างไว้เพื่อล้างสถานะ"
+            "value" : "ตั้งสถานะกำหนดเองใน SoloCrew เว้นว่างไว้เพื่อล้างสถานะ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer özel durumunuzu ayarlayın. Temizlemek için boş bırakın."
+            "value" : "SoloCrew özel durumunuzu ayarlayın. Temizlemek için boş bırakın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встановити власний статус у Fluxer. Залиште поле порожнім, щоб очистити його."
+            "value" : "Встановити власний статус у SoloCrew. Залиште поле порожнім, щоб очистити його."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đặt trạng thái tùy chỉnh trên Fluxer của bạn. Để trống để xóa."
+            "value" : "Đặt trạng thái tùy chỉnh trên SoloCrew của bạn. Để trống để xóa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置你的 Fluxer 自定义状态。留空即可清除。"
+            "value" : "设置你的 SoloCrew 自定义状态。留空即可清除。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定您的 Fluxer 自訂狀態。留白即可清除。"
+            "value" : "設定您的 SoloCrew 自訂狀態。留白即可清除。"
           }
         }
       }
@@ -11639,199 +11687,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عيّن حالتك في Fluxer."
+            "value" : "عيّن حالتك في SoloCrew."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задай статуса си във Fluxer."
+            "value" : "Задай статуса си във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastaví váš stav ve Fluxeru."
+            "value" : "Nastaví váš stav ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angiv din status i Fluxer."
+            "value" : "Angiv din status i SoloCrew."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt deinen Fluxer-Status fest."
+            "value" : "Legt deinen SoloCrew-Status fest."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ορίστε την κατάστασή σας στο Fluxer."
+            "value" : "Ορίστε την κατάστασή σας στο SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set your SoloCrew status."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set your Fluxer status."
+            "value" : "Set your SoloCrew status."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establece tu estado de Fluxer."
+            "value" : "Establece tu estado de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Establece tu estado de Fluxer."
+            "value" : "Establece tu estado de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aseta tilasi Fluxerissa."
+            "value" : "Aseta tilasi SoloCrewissa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définir votre statut Fluxer."
+            "value" : "Définir votre statut SoloCrew."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הגדרת הסטטוס שלך ב-Fluxer."
+            "value" : "הגדרת הסטטוס שלך ב-SoloCrew."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपना Fluxer स्टेटस सेट करें।"
+            "value" : "अपना SoloCrew स्टेटस सेट करें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavite svoj status u Fluxeru."
+            "value" : "Postavite svoj status u SoloCrewu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Fluxer állapotod beállítása."
+            "value" : "A SoloCrew állapotod beállítása."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur status Fluxer-mu."
+            "value" : "Atur status SoloCrew-mu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta il tuo stato su Fluxer."
+            "value" : "Imposta il tuo stato su SoloCrew."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerのステータスを設定します。"
+            "value" : "SoloCrewのステータスを設定します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 상태를 설정합니다."
+            "value" : "SoloCrew 상태를 설정합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nustatykite savo Fluxer būseną."
+            "value" : "Nustatykite savo SoloCrew būseną."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angi statusen din i Fluxer."
+            "value" : "Angi statusen din i SoloCrew."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stel je status in Fluxer in."
+            "value" : "Stel je status in SoloCrew in."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw swój status we Fluxer."
+            "value" : "Ustaw swój status we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defina seu status no Fluxer."
+            "value" : "Defina seu status no SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setează-ți starea Fluxer."
+            "value" : "Setează-ți starea SoloCrew."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задать статус в Fluxer."
+            "value" : "Задать статус в SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange din status i Fluxer."
+            "value" : "Ange din status i SoloCrew."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตั้งสถานะของคุณใน Fluxer"
+            "value" : "ตั้งสถานะของคุณใน SoloCrew"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer durumunuzu ayarlayın."
+            "value" : "SoloCrew durumunuzu ayarlayın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встановити статус у Fluxer."
+            "value" : "Встановити статус у SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đặt trạng thái trên Fluxer của bạn."
+            "value" : "Đặt trạng thái trên SoloCrew của bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置你的 Fluxer 状态。"
+            "value" : "设置你的 SoloCrew 状态。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定您的 Fluxer 狀態。"
+            "value" : "設定您的 SoloCrew 狀態。"
           }
         }
       }
@@ -11841,199 +11895,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ابدأ مكالمة صوتية في Fluxer مع صديق."
+            "value" : "ابدأ مكالمة صوتية في SoloCrew مع صديق."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Започни гласов разговор във Fluxer с приятел."
+            "value" : "Започни гласов разговор във SoloCrew с приятел."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zahájí hlasový hovor ve Fluxeru s přítelem."
+            "value" : "Zahájí hlasový hovor ve SoloCrewu s přítelem."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start et taleopkald i Fluxer med en ven."
+            "value" : "Start et taleopkald i SoloCrew med en ven."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet einen Fluxer-Sprachanruf mit einem Freund."
+            "value" : "Startet einen SoloCrew-Sprachanruf mit einem Freund."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έναρξη φωνητικής κλήσης στο Fluxer με έναν φίλο."
+            "value" : "Έναρξη φωνητικής κλήσης στο SoloCrew με έναν φίλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a SoloCrew voice call with a friend."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start a Fluxer voice call with a friend."
+            "value" : "Start a SoloCrew voice call with a friend."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia una llamada de voz de Fluxer con un amigo."
+            "value" : "Inicia una llamada de voz de SoloCrew con un amigo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia una llamada de voz de Fluxer con un amigo."
+            "value" : "Inicia una llamada de voz de SoloCrew con un amigo."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aloita Fluxer-äänipuhelu kaverin kanssa."
+            "value" : "Aloita SoloCrew-äänipuhelu kaverin kanssa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer un appel vocal Fluxer avec un ami."
+            "value" : "Lancer un appel vocal SoloCrew avec un ami."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "התחלת שיחה קולית ב-Fluxer עם חבר."
+            "value" : "התחלת שיחה קולית ב-SoloCrew עם חבר."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किसी दोस्त के साथ Fluxer वॉइस कॉल शुरू करें।"
+            "value" : "किसी दोस्त के साथ SoloCrew वॉइस कॉल शुरू करें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Započnite glasovni poziv u Fluxeru s prijateljem."
+            "value" : "Započnite glasovni poziv u SoloCrewu s prijateljem."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer-hanghívás indítása egy ismerősöddel."
+            "value" : "SoloCrew-hanghívás indítása egy ismerősöddel."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mulai panggilan suara Fluxer dengan teman."
+            "value" : "Mulai panggilan suara SoloCrew dengan teman."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia una chiamata vocale su Fluxer con un amico."
+            "value" : "Avvia una chiamata vocale su SoloCrew con un amico."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "友達とFluxerで音声通話を開始します。"
+            "value" : "友達とSoloCrewで音声通話を開始します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구와 Fluxer 음성 통화를 시작합니다."
+            "value" : "친구와 SoloCrew 음성 통화를 시작합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pradėkite Fluxer balso skambutį su draugu."
+            "value" : "Pradėkite SoloCrew balso skambutį su draugu."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start et taleanrop i Fluxer med en venn."
+            "value" : "Start et taleanrop i SoloCrew med en venn."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start een spraakoproep in Fluxer met een vriend."
+            "value" : "Start een spraakoproep in SoloCrew met een vriend."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpocznij połączenie głosowe we Fluxer ze znajomym."
+            "value" : "Rozpocznij połączenie głosowe we SoloCrew ze znajomym."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar uma chamada de voz no Fluxer com um amigo."
+            "value" : "Iniciar uma chamada de voz no SoloCrew com um amigo."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Începe un apel vocal Fluxer cu un prieten."
+            "value" : "Începe un apel vocal SoloCrew cu un prieten."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начать голосовой звонок с другом в Fluxer."
+            "value" : "Начать голосовой звонок с другом в SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starta ett röstsamtal i Fluxer med en vän."
+            "value" : "Starta ett röstsamtal i SoloCrew med en vän."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เริ่มการโทรด้วยเสียงใน Fluxer กับเพื่อน"
+            "value" : "เริ่มการโทรด้วยเสียงใน SoloCrew กับเพื่อน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir arkadaşınızla Fluxer sesli araması başlatın."
+            "value" : "Bir arkadaşınızla SoloCrew sesli araması başlatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Почати голосовий дзвінок із другом у Fluxer."
+            "value" : "Почати голосовий дзвінок із другом у SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bắt đầu cuộc gọi thoại Fluxer với một người bạn."
+            "value" : "Bắt đầu cuộc gọi thoại SoloCrew với một người bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "与好友发起 Fluxer 语音通话。"
+            "value" : "与好友发起 SoloCrew 语音通话。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與好友開始 Fluxer 語音通話。"
+            "value" : "與好友開始 SoloCrew 語音通話。"
           }
         }
       }
@@ -12851,199 +12911,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إلغاء كتم الصوت في مكالمة Fluxer الحالية."
+            "value" : "إلغاء كتم الصوت في مكالمة SoloCrew الحالية."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включи микрофона си в текущия разговор във Fluxer."
+            "value" : "Включи микрофона си в текущия разговор във SoloCrew."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapne mikrofon v aktuálním hovoru ve Fluxeru."
+            "value" : "Zapne mikrofon v aktuálním hovoru ve SoloCrewu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå mikrofonen til i det aktuelle Fluxer-opkald."
+            "value" : "Slå mikrofonen til i det aktuelle SoloCrew-opkald."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hebt deine Stummschaltung im aktuellen Fluxer-Anruf auf."
+            "value" : "Hebt deine Stummschaltung im aktuellen SoloCrew-Anruf auf."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Άρση σίγασης στην τρέχουσα κλήση του Fluxer."
+            "value" : "Άρση σίγασης στην τρέχουσα κλήση του SoloCrew."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmute in the current SoloCrew call."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unmute in the current Fluxer call."
+            "value" : "Unmute in the current SoloCrew call."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quita el silencio de tu micrófono en la llamada actual de Fluxer."
+            "value" : "Quita el silencio de tu micrófono en la llamada actual de SoloCrew."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactiva tu silencio en la llamada actual de Fluxer."
+            "value" : "Desactiva tu silencio en la llamada actual de SoloCrew."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poista mikrofonin mykistys nykyisessä Fluxer-puhelussa."
+            "value" : "Poista mikrofonin mykistys nykyisessä SoloCrew-puhelussa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réactiver votre micro dans l'appel Fluxer en cours."
+            "value" : "Réactiver votre micro dans l'appel SoloCrew en cours."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ביטול ההשתקה בשיחת Fluxer הנוכחית."
+            "value" : "ביטול ההשתקה בשיחת SoloCrew הנוכחית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मौजूदा Fluxer कॉल में अनम्यूट करें।"
+            "value" : "मौजूदा SoloCrew कॉल में अनम्यूट करें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uključite mikrofon u trenutačnom Fluxer pozivu."
+            "value" : "Uključite mikrofon u trenutačnom SoloCrew pozivu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Némítás feloldása a jelenlegi Fluxer-hívásban."
+            "value" : "Némítás feloldása a jelenlegi SoloCrew-hívásban."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka suaramu di panggilan Fluxer saat ini."
+            "value" : "Buka suaramu di panggilan SoloCrew saat ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riattiva il microfono nella chiamata Fluxer attuale."
+            "value" : "Riattiva il microfono nella chiamata SoloCrew attuale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在のFluxer通話でミュートを解除します。"
+            "value" : "現在のSoloCrew通話でミュートを解除します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 Fluxer 통화에서 마이크 음소거를 해제합니다."
+            "value" : "현재 SoloCrew 통화에서 마이크 음소거를 해제합니다."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Įjunkite mikrofoną dabartiniame Fluxer skambutyje."
+            "value" : "Įjunkite mikrofoną dabartiniame SoloCrew skambutyje."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå på lyden din i den nåværende Fluxer-samtalen."
+            "value" : "Slå på lyden din i den nåværende SoloCrew-samtalen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dempen opheffen in het huidige Fluxer-gesprek."
+            "value" : "Dempen opheffen in het huidige SoloCrew-gesprek."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłącz wyciszenie w bieżącej rozmowie we Fluxer."
+            "value" : "Wyłącz wyciszenie w bieżącej rozmowie we SoloCrew."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar o som na chamada atual do Fluxer."
+            "value" : "Ativar o som na chamada atual do SoloCrew."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activează-ți sunetul în apelul Fluxer curent."
+            "value" : "Activează-ți sunetul în apelul SoloCrew curent."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включить микрофон в текущем звонке Fluxer."
+            "value" : "Включить микрофон в текущем звонке SoloCrew."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå på mikrofonen i det aktuella Fluxer-samtalet."
+            "value" : "Slå på mikrofonen i det aktuella SoloCrew-samtalet."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดเสียงในการโทร Fluxer ปัจจุบัน"
+            "value" : "เปิดเสียงในการโทร SoloCrew ปัจจุบัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut Fluxer aramasında sesinizi açın."
+            "value" : "Mevcut SoloCrew aramasında sesinizi açın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Увімкнути мікрофон у поточному дзвінку Fluxer."
+            "value" : "Увімкнути мікрофон у поточному дзвінку SoloCrew."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bật tiếng trong cuộc gọi Fluxer hiện tại."
+            "value" : "Bật tiếng trong cuộc gọi SoloCrew hiện tại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在当前的 Fluxer 通话中取消静音。"
+            "value" : "在当前的 SoloCrew 通话中取消静音。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在目前的 Fluxer 通話中解除麥克風靜音。"
+            "value" : "在目前的 SoloCrew 通話中解除麥克風靜音。"
           }
         }
       }
@@ -14467,199 +14533,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بمن يجب أن يتصل Fluxer؟"
+            "value" : "بمن يجب أن يتصل SoloCrew؟"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На кого да се обади Fluxer?"
+            "value" : "На кого да се обади SoloCrew?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komu má Fluxer zavolat?"
+            "value" : "Komu má SoloCrew zavolat?"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvem skal Fluxer ringe til?"
+            "value" : "Hvem skal SoloCrew ringe til?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wen soll Fluxer anrufen?"
+            "value" : "Wen soll SoloCrew anrufen?"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ποιον να καλέσει το Fluxer;"
+            "value" : "Ποιον να καλέσει το SoloCrew;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who should SoloCrew call?"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Who should Fluxer call?"
+            "value" : "Who should SoloCrew call?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿A quién debe llamar Fluxer?"
+            "value" : "¿A quién debe llamar SoloCrew?"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿A quién debe llamar Fluxer?"
+            "value" : "¿A quién debe llamar SoloCrew?"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kenelle Fluxer soittaa?"
+            "value" : "Kenelle SoloCrew soittaa?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui Fluxer doit-il appeler ?"
+            "value" : "Qui SoloCrew doit-il appeler ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "למי Fluxer צריך להתקשר?"
+            "value" : "למי SoloCrew צריך להתקשר?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer किसे कॉल करे?"
+            "value" : "SoloCrew किसे कॉल करे?"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koga Fluxer treba nazvati?"
+            "value" : "Koga SoloCrew treba nazvati?"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kit hívjon a Fluxer?"
+            "value" : "Kit hívjon a SoloCrew?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siapa yang harus ditelepon Fluxer?"
+            "value" : "Siapa yang harus ditelepon SoloCrew?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi deve chiamare Fluxer?"
+            "value" : "Chi deve chiamare SoloCrew?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxerで誰に発信しますか？"
+            "value" : "SoloCrewで誰に発信しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer로 누구에게 전화를 걸까요?"
+            "value" : "SoloCrew로 누구에게 전화를 걸까요?"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kam Fluxer turėtų skambinti?"
+            "value" : "Kam SoloCrew turėtų skambinti?"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hvem skal Fluxer ringe?"
+            "value" : "Hvem skal SoloCrew ringe?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie moet Fluxer bellen?"
+            "value" : "Wie moet SoloCrew bellen?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do kogo Fluxer ma zadzwonić?"
+            "value" : "Do kogo SoloCrew ma zadzwonić?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para quem o Fluxer deve ligar?"
+            "value" : "Para quem o SoloCrew deve ligar?"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pe cine să sune Fluxer?"
+            "value" : "Pe cine să sune SoloCrew?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кому позвонить через Fluxer?"
+            "value" : "Кому позвонить через SoloCrew?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vem ska Fluxer ringa?"
+            "value" : "Vem ska SoloCrew ringa?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ Fluxer โทรหาใคร"
+            "value" : "ให้ SoloCrew โทรหาใคร"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer kimi arasın?"
+            "value" : "SoloCrew kimi arasın?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кому має подзвонити Fluxer?"
+            "value" : "Кому має подзвонити SoloCrew?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer nên gọi cho ai?"
+            "value" : "SoloCrew nên gọi cho ai?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 要呼叫谁？"
+            "value" : "SoloCrew 要呼叫谁？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 要打給誰？"
+            "value" : "SoloCrew 要打給誰？"
           }
         }
       }

@@ -59,7 +59,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>$(INFOPLIST_KEY_CFBundleDisplayName)</string>
+	<string>SoloCrew</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIcons</key>
@@ -249,7 +249,7 @@
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleSpokenName</key>
-	<string>$(INFOPLIST_KEY_CFBundleDisplayName)</string>
+	<string>SoloCrew</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -294,19 +294,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Fluxer uses the camera when you take a photo to send in a chat or turn on your camera in a call.</string>
+	<string>SoloCrew uses the camera when you take a photo to send in a chat or turn on your camera in a call.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Fluxer uses Face ID to unlock the app when app lock is turned on.</string>
+	<string>SoloCrew uses Face ID to unlock the app when app lock is turned on.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Fluxer uses your local network for calls between devices on the same network and to connect to a Fluxer instance running on your network.</string>
+	<string>SoloCrew uses your local network for calls between devices on the same network and to connect to a SoloCrew instance running on your network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Fluxer uses the microphone when you record a voice message, talk in a voice or video call, or test your microphone in settings.</string>
+	<string>SoloCrew uses the microphone when you record a voice message, talk in a voice or video call, or test your microphone in settings.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Fluxer uses motion data to move the animated star background when you tilt your device.</string>
+	<string>SoloCrew uses motion data to move the animated star background when you tilt your device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Fluxer saves to your library when you choose to save a photo or video from a chat, or your recovery kit as an image.</string>
+	<string>SoloCrew saves to your library when you choose to save a photo or video from a chat, or your recovery kit as an image.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Fluxer shows your photos and videos in the attachment panel so you can choose which ones to send in a chat.</string>
+	<string>SoloCrew shows your photos and videos in the attachment panel so you can choose which ones to send in a chat.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>INSendMessageIntent</string>
