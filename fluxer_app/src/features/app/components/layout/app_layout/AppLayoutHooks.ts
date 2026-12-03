@@ -203,12 +203,14 @@ export const useNagbarConditions = (): NagbarConditions => {
 	const canShowDesktopDownload = (() => {
 		if (nagbarState.forceHideDesktopDownload) return false;
 		if (nagbarState.forceDesktopDownload) return true;
+		if (isSelfHosted) return false; // fork: it links to Fluxer's download page, and SoloCrew has none
 		return isDesktopBrowser && syncedDismissalsLoaded && !nagbarState.desktopDownloadDismissed;
 	})();
 	const androidAppNagbarStarted = useAndroidAppNagbarStarted();
 	const canShowAndroidApp = (() => {
 		if (nagbarState.forceHideAndroidApp) return false;
 		if (nagbarState.forceAndroidApp) return true;
+		if (isSelfHosted) return false; // fork: it offers Fluxer's Android app, and SoloCrew has none
 		if (hasBrokenElectronNativeContext) return false;
 		if (isIOSMobileOrTabletUserAgent(navigator.userAgent, navigator.maxTouchPoints)) return false;
 		return androidAppNagbarStarted && syncedDismissalsLoaded && !nagbarState.androidAppDismissed;
