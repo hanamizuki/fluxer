@@ -110,6 +110,11 @@ export function mapGuildEmojiToResponse(emoji: GuildEmoji): GuildEmojiResponse {
 	};
 }
 
+// Discord client libraries require these: a guild sticker, served as PNG or GIF, always usable.
+function discordStickerFields(sticker: GuildSticker) {
+	return {type: 2, format_type: sticker.animated ? 4 : 1, guild_id: sticker.guildId.toString(), available: true};
+}
+
 export function mapGuildStickerToResponse(sticker: GuildSticker): GuildStickerResponse {
 	const id = sticker.id.toString();
 	return {
@@ -119,6 +124,7 @@ export function mapGuildStickerToResponse(sticker: GuildSticker): GuildStickerRe
 		tags: sticker.tags,
 		animated: sticker.animated,
 		nsfw: false,
+		...discordStickerFields(sticker),
 	};
 }
 
@@ -196,6 +202,7 @@ function mapStickerWithUser(sticker: GuildSticker, userPartial: UserPartialRespo
 		tags: sticker.tags,
 		animated: sticker.animated,
 		nsfw: false,
+		...discordStickerFields(sticker),
 		user: userPartial,
 	};
 }

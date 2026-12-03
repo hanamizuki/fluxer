@@ -35644,7 +35644,24 @@
 					"nsfw": {
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
-					}
+					},
+					"type": {
+						"description": "Always 2, a guild sticker, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"format_type": {
+						"description": "1 (PNG) for a still sticker and 4 (GIF) for an animated one, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"guild_id": {
+						"description": "The guild the sticker belongs to",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"available": {"description": "Always true, for Discord client libraries", "type": "boolean"}
 				},
 				"required": ["id", "name", "description", "tags", "animated", "nsfw"],
 				"additionalProperties": false
@@ -44468,6 +44485,23 @@
 						"type": "boolean",
 						"description": "Deprecated; always false. Retained for compatibility with older clients"
 					},
+					"type": {
+						"description": "Always 2, a guild sticker, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"format_type": {
+						"description": "1 (PNG) for a still sticker and 4 (GIF) for an animated one, for Discord client libraries",
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"guild_id": {
+						"description": "The guild the sticker belongs to",
+						"$ref": "#/components/schemas/SnowflakeStringType"
+					},
+					"available": {"description": "Always true, for Discord client libraries", "type": "boolean"},
 					"user": {
 						"description": "The user who uploaded this sticker",
 						"$ref": "#/components/schemas/UserPartialResponse"
