@@ -26,7 +26,22 @@ changes are kept small and in their own commits (all titled `fork: …`), so
 upstream merges stay clean. Today they are:
 
 - `.github/workflows/fork-server-dist.yaml`: builds the server release tarball on GitHub.
-- `fork/`: these notes, `deploy-server.sh`, `ios-ota.sh` and `desktop-mac.sh`.
+- `fork/`: these notes, `deploy-server.sh`, `ios-ota.sh`, `desktop-mac.sh`,
+  `apply-branding.sh` and `branding/` (the SoloCrew images).
+- SoloCrew branding ([specification](../docs/spec/solocrew-branding.md)): SoloCrew is
+  the default product name of the server, the web app, the admin panel and the desktop
+  title bar; the web app's build names SoloCrew where upstream's messages say Fluxer
+  (`fluxer_app/scripts/BrandCompiledCatalogs.ts`, run after `lingui compile`); the
+  default icons, favicons, logo, wordmark, avatars and the Mac menu bar icon are
+  SoloCrew's; the Mac permission prompts name the app; a self-hosted instance doesn't
+  offer Fluxer's downloads or Android app, and the sign-in instance picker doesn't list
+  Fluxer's hosted instance; and the client information credits Fluxer next to the source
+  link.
+  - The picker's official row is hidden only until SoloCrew runs its own hosted server;
+    then it offers ours, never Fluxer's. Before turning it on (`OFFERS_OFFICIAL_INSTANCE`
+    in `InstancePickerRows.tsx`), make the official instance in
+    `@fluxer/instance_bootstrap/src/OfficialInstance` SoloCrew's hosted server; today it
+    is Fluxer's.
 - Desktop identity (`fork: our own Mac app identity`): `SoloCrew`, app ID
   `tw.hanamizuki.solocrew.desktop`, signed for development, in `CHANNELS.stable`
   of `fluxer_desktop/electron-builder.config.cjs` and in
@@ -70,6 +85,11 @@ git switch -c sync/<version> origin/dogfood
 git merge "fluxer-release@<version>"                # resolve conflicts, if any
 git push -u origin sync/<version>                   # then open a PR into dogfood
 ```
+
+If the web app's build then stops at `BrandCompiledCatalogs.ts`, upstream added, reworded
+or removed a message that says Fluxer. Decide for each listed message whether it keeps the
+name (it is about Fluxer the company or something it runs) or says SoloCrew, and record it
+in `fluxer_app/scripts/BrandCompiledCatalogs.reviewed.json`.
 
 ## Build
 
@@ -124,6 +144,23 @@ If the volume lost its backups, copy ours back first:
 `docker compose cp backups/<archive> fluxer:/var/lib/fluxer/backups/`.
 Anything posted after the upgrade is gone after a restore. Never use
 `docker rm -f` on the fluxer container: it stops PostgreSQL uncleanly.
+
+# Branding
+
+The images are in `fork/branding/`: the SVG sources, and a PNG for each branding asset
+kind the admin API accepts (icon, symbol, logo, wordmark, favicon, dark favicon, sign-in
+backdrop). They derive from the monogram in `macos/AppIcon.icon`; the wordmark is a
+placeholder in Fluxer Sans Bold.
+
+```sh
+fork/apply-branding.sh
+```
+
+It sets the name SoloCrew, the colour `#00584e` and those images on our running instance,
+through the admin API's operator relay inside the container, as `rexctl branding set`
+does, so it needs no token. It reads the server from the private env file
+(`fluxer_remote`, `FLUXER_SERVER_DIR`) and needs `jq` where it runs. Running it again sets
+the same values. Run it once on a new instance, and again after changing an image.
 
 # Mobile app
 

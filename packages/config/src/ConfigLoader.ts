@@ -211,7 +211,7 @@ function defaultConfig(): MasterConfig {
 				allowed_domains: [],
 			},
 			passkeys: {
-				rp_name: 'Fluxer',
+				rp_name: 'SoloCrew', // fork: our product name
 				rp_id: '',
 				additional_allowed_origins: DEFAULT_PASSKEY_ORIGINS,
 			},
@@ -222,7 +222,7 @@ function defaultConfig(): MasterConfig {
 			},
 			bluesky: {
 				enabled: false,
-				client_name: 'Fluxer',
+				client_name: 'SoloCrew', // fork: our product name
 				client_uri: '',
 				logo_uri: '',
 				tos_uri: '',
@@ -309,7 +309,7 @@ function defaultConfig(): MasterConfig {
 		instance: {
 			self_hosted: false,
 			branding: {
-				product_name: 'Fluxer',
+				product_name: 'SoloCrew', // fork: our product name
 			},
 			setup: {
 				configured: false,

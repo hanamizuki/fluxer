@@ -106,8 +106,9 @@ export const ClientInfo = observer(() => {
 				</FocusRing>
 			</Tooltip>
 			{import.meta.env.SOLOCREW_SOURCE_URL && (
-				<a href={import.meta.env.SOLOCREW_SOURCE_URL} target="_blank" rel="noreferrer">
-					SoloCrew source code
+				<a href={import.meta.env.SOLOCREW_SOURCE_URL} target="_blank" rel="noreferrer" data-flx="app.client-info.a">
+					{/* fork: the one place that names Fluxer, as the credit the AGPL source link goes with */}
+					SoloCrew is built on Fluxer · Source code
 				</a>
 			)}
 		</>

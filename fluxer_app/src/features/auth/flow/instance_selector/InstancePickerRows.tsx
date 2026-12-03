@@ -44,6 +44,12 @@ const REMOVE_FROM_RECENT_INSTANCES_DESCRIPTOR = msg({
 	comment: 'Context menu item that removes a self-hosted instance from the authentication instance picker history.',
 });
 
+// fork: hidden only until SoloCrew runs its own hosted server; then this row offers ours, never Fluxer's.
+// Before turning it on, make the official instance in @fluxer/instance_bootstrap/src/OfficialInstance
+// SoloCrew's hosted server; today it is Fluxer's. The row stays in place, hidden, and its button is
+// disabled so the step's first-focus lookup passes over it.
+const OFFERS_OFFICIAL_INSTANCE = false;
+
 interface InstancePickerRowsProps {
 	readonly disabled: boolean;
 	readonly discoveryStatus: InstanceDiscoveryStatus;
@@ -169,8 +175,9 @@ export function InstancePickerRows({
 				data-flx="auth.flow.instance-selector.instance-picker-rows.instance-group"
 			>
 				<div
-					className={styles.instanceRow}
+					className={OFFERS_OFFICIAL_INSTANCE ? styles.instanceRow : undefined}
 					role="listitem"
+					hidden={!OFFERS_OFFICIAL_INSTANCE}
 					data-flx="auth.flow.instance-selector.instance-picker-rows.instance-row"
 				>
 					<FocusRing offset={-2} data-flx="auth.flow.instance-selector.instance-picker-rows.focus-ring">
@@ -178,9 +185,9 @@ export function InstancePickerRows({
 							type="button"
 							className={styles.instanceOption}
 							onClick={onSelectOfficial}
-							disabled={disabled || isDiscovering}
+							disabled={!OFFERS_OFFICIAL_INSTANCE || disabled || isDiscovering}
 							aria-label={i18n._(USE_OFFICIAL_INSTANCE_DESCRIPTOR)}
-							data-step-focus="true"
+							data-step-focus={OFFERS_OFFICIAL_INSTANCE ? 'true' : undefined}
 							data-flx="auth.flow.instance-selector.instance-picker-rows.button.select-official"
 						>
 							<span
@@ -251,6 +258,7 @@ export function InstancePickerRows({
 							onClick={onAddInstance}
 							disabled={disabled || isDiscovering}
 							aria-label={i18n._(ADD_INSTANCE_DESCRIPTOR)}
+							data-step-focus={OFFERS_OFFICIAL_INSTANCE ? undefined : 'true'}
 							data-flx="auth.flow.instance-selector.instance-picker-rows.button.add-instance"
 						>
 							<span

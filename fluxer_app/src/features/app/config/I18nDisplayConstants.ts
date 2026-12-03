@@ -6,7 +6,7 @@ import {formatAssetUploadExtensions, formatKnownAnimatedAssetExtensions} from '@
 import {THE_OTHER_PLATFORM} from '@fluxer/constants/src/ExternalPlatformConstants';
 
 export {PRODUCT_NAME};
-export const PRODUCT_LABS_COMMUNITY_NAME = `${PRODUCT_NAME} Labs`;
+export const PRODUCT_LABS_COMMUNITY_NAME = 'Fluxer Labs'; // fork: Fluxer's own community, not ours
 export const OPERATOR_PASS_NAME = 'Operator Pass';
 export const OPERATOR_PASS_SELLER_ADDRESS = 'c/o Embassy House, Östgötagatan 12, 116 25 Stockholm';
 export const OPERATOR_PASS_SELLER_PHONE = '+46 79 101 18 18';

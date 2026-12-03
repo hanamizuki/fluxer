@@ -212,7 +212,12 @@ function useGuildNavigationVisibility(): GuildNavigationVisibility {
 	const communityActionsVisible = !RuntimeConfig.singleCommunityEnabled;
 	const discoveryVisible = RuntimeConfig.discoveryAvailable;
 	const favoritesVisible = Accessibility.showFavorites;
-	const downloadVisible = !Platform.isElectron && !Platform.isPWA && !HiddenGuildListButtons.downloadButtonHidden;
+	// fork: a self-hosted SoloCrew has no public download page, and this would open Fluxer's
+	const downloadVisible =
+		!Platform.isElectron &&
+		!Platform.isPWA &&
+		!HiddenGuildListButtons.downloadButtonHidden &&
+		!RuntimeConfig.isSelfHosted();
 	const helpVisible = !HiddenGuildListButtons.helpButtonHidden && Routes.help() != null;
 	return useMemo(
 		() =>
