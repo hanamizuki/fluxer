@@ -140,6 +140,8 @@ function mapMemberFields(member: GuildMember, userPartial: UserPartialResponse):
 		communication_disabled_until: member.communicationDisabledUntil?.toISOString() ?? null,
 		profile_flags: member.profileFlags || undefined,
 		mention_flags: member.mentionFlags || undefined,
+		// Discord client libraries require the member flags field; Fluxer has none of those flags.
+		flags: 0,
 	};
 }
 

@@ -35967,6 +35967,10 @@
 							},
 							{"type": "null"}
 						]
+					},
+					"flags": {
+						"description": "Discord guild member flags, which are always 0, for Discord client libraries",
+						"$ref": "#/components/schemas/Int32Type"
 					}
 				},
 				"required": ["user", "roles", "joined_at", "mute", "deaf"],

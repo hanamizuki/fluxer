@@ -28,6 +28,7 @@ Every route here needs membership of the guild, and a target that isn't a member
 | communication_disabled_until<sup>4</sup> | ?ISO8601 timestamp | The time the communication timeout ends |
 | profile_flags?<sup>5</sup> | integer | The [guild member profile flags](#guild-member-profile-flags) set on the membership |
 | mention_flags?<sup>5</sup> | integer | The [reply mention preference](/http-api/users/#reply-mention-preferences) for this guild |
+| flags | integer | Always `0`, for Discord client libraries, which require Discord's member flags |
 
 <sup>1</sup> An animated hash starts with `a_`
 
