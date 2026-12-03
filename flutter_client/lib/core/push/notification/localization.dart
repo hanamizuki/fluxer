@@ -1,6 +1,7 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/l10n/solocrew_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kPushNotificationLocaleKey = 'push_notification_locale';
@@ -53,8 +54,8 @@ Locale parsePushNotificationLocaleTag(String tag) {
 
 FluxerLocalizations _lookup(Locale locale) {
   try {
-    return lookupFluxerLocalizations(locale);
+    return lookupSoloCrewLocalizations(locale);
   } on Object {
-    return lookupFluxerLocalizations(const Locale('en'));
+    return lookupSoloCrewLocalizations(const Locale('en'));
   }
 }

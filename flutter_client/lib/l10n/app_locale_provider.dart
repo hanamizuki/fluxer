@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/l10n/solocrew_localizations.dart';
 import 'package:fluxer_dart/models/locale.dart' as sdk;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -45,5 +46,5 @@ Locale effectiveAppLocale(Ref ref) {
 
 @Riverpod(keepAlive: true)
 FluxerLocalizations appLocalizations(Ref ref) {
-  return lookupFluxerLocalizations(ref.watch(effectiveAppLocaleProvider));
+  return lookupSoloCrewLocalizations(ref.watch(effectiveAppLocaleProvider));
 }
