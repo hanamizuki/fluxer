@@ -37462,11 +37462,18 @@
 				"type": "object",
 				"properties": {
 					"name": {"description": "The name of the thread (1-100 characters)", "type": "string"},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
-						"maximum": 21600,
-						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [
+							{
+								"maximum": 21600,
+								"description": "Seconds a user has to wait before sending another message (0-21600)",
+								"$ref": "#/components/schemas/Int32Type"
+							},
+							{"type": "null"}
+						]
 					}
 				},
 				"required": ["name"]
@@ -42945,11 +42952,12 @@
 						"description": "The type of thread, which is always a public thread in a forum",
 						"$ref": "#/components/schemas/Int32Type"
 					},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
 						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"maximum": 21600,
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [{"maximum": 21600, "$ref": "#/components/schemas/Int32Type"}, {"type": "null"}]
 					},
 					"applied_tags": {
 						"maxItems": 5,
@@ -43006,11 +43014,18 @@
 				"properties": {
 					"name": {"description": "The name of the thread (1-100 characters)", "type": "string"},
 					"type": {"$ref": "#/components/schemas/ThreadChannelType"},
-					"auto_archive_duration": {"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"},
+					"auto_archive_duration": {
+						"anyOf": [{"$ref": "#/components/schemas/ThreadAutoArchiveDurationSchema"}, {"type": "null"}]
+					},
 					"rate_limit_per_user": {
-						"maximum": 21600,
-						"description": "Seconds a user has to wait before sending another message (0-21600)",
-						"$ref": "#/components/schemas/Int32Type"
+						"anyOf": [
+							{
+								"maximum": 21600,
+								"description": "Seconds a user has to wait before sending another message (0-21600)",
+								"$ref": "#/components/schemas/Int32Type"
+							},
+							{"type": "null"}
+						]
 					},
 					"invitable": {
 						"description": "Whether non-moderators can add other non-moderators (private threads)",

@@ -44,8 +44,8 @@ const ThreadRateLimitPerUserType = Int32Type.max(THREAD_RATE_LIMIT_PER_USER_MAX)
 
 export const StartThreadFromMessageRequest = z.object({
 	name: ThreadNameType,
-	auto_archive_duration: ThreadAutoArchiveDurationSchema.optional(),
-	rate_limit_per_user: ThreadRateLimitPerUserType.optional(),
+	auto_archive_duration: ThreadAutoArchiveDurationSchema.nullish(),
+	rate_limit_per_user: ThreadRateLimitPerUserType.nullish(),
 });
 
 export type StartThreadFromMessageRequest = z.infer<typeof StartThreadFromMessageRequest>;
@@ -61,8 +61,8 @@ export const StartThreadRequest = z.object({
 		'The type of thread to create',
 		'ThreadChannelType',
 	),
-	auto_archive_duration: ThreadAutoArchiveDurationSchema.optional(),
-	rate_limit_per_user: ThreadRateLimitPerUserType.optional(),
+	auto_archive_duration: ThreadAutoArchiveDurationSchema.nullish(),
+	rate_limit_per_user: ThreadRateLimitPerUserType.nullish(),
 	invitable: z.boolean().optional().describe('Whether non-moderators can add other non-moderators (private threads)'),
 });
 

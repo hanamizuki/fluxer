@@ -138,9 +138,9 @@ export const StartForumThreadRequest = withSchemaMetadata(
 	z.object({
 		name: ThreadNameType,
 		type: Int32Type.optional().describe('The type of thread, which is always a public thread in a forum'),
-		auto_archive_duration: ThreadAutoArchiveDurationSchema.optional(),
+		auto_archive_duration: ThreadAutoArchiveDurationSchema.nullish(),
 		rate_limit_per_user: Int32Type.max(THREAD_RATE_LIMIT_PER_USER_MAX)
-			.optional()
+			.nullish()
 			.describe('Seconds a user has to wait before sending another message (0-21600)'),
 		applied_tags: AppliedTagsType.optional(),
 		message: ForumThreadMessageRequest.describe('The first message of the post'),
