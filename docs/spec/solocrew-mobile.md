@@ -23,8 +23,8 @@ lettering of `fork/branding/wordmark.svg`.
 
 Messages that use the name for the app itself say SoloCrew in every language.
 Messages that name Fluxer's own services keep "Fluxer": its push relay, its
-error tracker, Plutonium, Fluxer Labs, its releases, the official instance and
-its Google Play app. The app icon picker is hidden, because the alternate icons
+error tracker, Plutonium, Fluxer Labs, its releases, the official instance,
+its Google Play app and the app privacy policy, which is Fluxer's. The app icon picker is hidden, because the alternate icons
 are Fluxer artwork.
 
 In builds from `fork/ios-ota.sh`, Settings → App licenses starts with

@@ -5,7 +5,8 @@
 // rebranded where messages are loaded: each generated locale class gets
 // [SoloCrewProductName], which swaps the name in exactly those messages.
 // Messages that name Fluxer's own services (push relay, error tracker,
-// Plutonium, Fluxer Labs, releases, the official instance) keep it.
+// Plutonium, Fluxer Labs, releases, the official instance, the app privacy
+// policy, which is Fluxer's) keep it.
 // test/l10n/solocrew_localizations_test.dart fails when upstream adds a message
 // or a locale this file doesn't cover.
 
@@ -165,10 +166,6 @@ mixin SoloCrewProductName on FluxerLocalizations {
   @override
   String get observabilityReportingConsentSubtitle =>
       _rebrand(super.observabilityReportingConsentSubtitle);
-
-  @override
-  String get userSettingsNavFluxerAppPrivacyPolicy =>
-      _rebrand(super.userSettingsNavFluxerAppPrivacyPolicy);
 
   @override
   String get assistantNeedsLogin => _rebrand(super.assistantNeedsLogin);

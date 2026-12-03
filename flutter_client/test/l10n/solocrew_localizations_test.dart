@@ -38,8 +38,6 @@ final Map<String, _Message> _rebranded = <String, _Message>{
       l.appIconAndroidChangeDescription,
   'observabilityReportingConsentSubtitle': (FluxerLocalizations l) =>
       l.observabilityReportingConsentSubtitle,
-  'userSettingsNavFluxerAppPrivacyPolicy': (FluxerLocalizations l) =>
-      l.userSettingsNavFluxerAppPrivacyPolicy,
   'assistantNeedsLogin': (FluxerLocalizations l) => l.assistantNeedsLogin,
   'assistantNotFound': (FluxerLocalizations l) => l.assistantNotFound,
   'assistantFailed': (FluxerLocalizations l) => l.assistantFailed,
@@ -72,7 +70,8 @@ final Map<String, _Message> _rebranded = <String, _Message>{
 
 // Messages that name Fluxer's own services or files, so they keep the name:
 // the error tracker, the push relay, Plutonium, Fluxer Labs and releases, the
-// official instance, the Google Play app and the fluxer-verification file.
+// official instance, the Google Play app, the fluxer-verification file and the
+// app privacy policy, which is Fluxer's, about data Fluxer receives.
 const Set<String> _keepFluxer = <String>{
   'advancedCrashReportingDescription',
   'advancedCrashReportingSectionDescription',
@@ -99,6 +98,7 @@ const Set<String> _keepFluxer = <String>{
   'storePlutoniumOwnedByOtherAccount',
   'storePlutoniumTagFootnote',
   'userSettingsJoinFluxerLabs',
+  'userSettingsNavFluxerAppPrivacyPolicy',
   'userSettingsNavFluxerPlutonium',
 };
 
