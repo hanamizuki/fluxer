@@ -69,6 +69,16 @@ upstream merges stay clean. Today they are:
   - `fork: light up a held message before its menu opens`.
   - `fork: Discord-width bottom sheets on large touch screens`.
   - `fork: keep the screen still behind narrowed sheets`.
+  - SoloCrew branding ([spec](../docs/spec/solocrew-mobile.md)): the iOS app's
+    name (`Info.plist`), icon (`ios/Runner/AppIcon.icon`, the same file as
+    `fork/macos/AppIcon.icon`), launch logo and CallKit mark; the share and
+    screen-share extensions' names, permission prompts, Siri and Shortcuts text
+    in every language (`fork/ios-brand-strings.py`);
+    `InstanceConstants.defaultProductName` and the built-in symbol and
+    placeholder wordmark, drawn from `fork/branding`; messages that hardcode
+    Fluxer as the app's name, rebranded where they load
+    (`lib/l10n/solocrew_localizations.dart`); the app icon picker hidden, since
+    its icons are Fluxer artwork; the same name and icons on Android.
 
 Host names, addresses and paths of our machines never go into this public
 repository. The scripts read them from a private env file (`FLUXER_FORK_ENV`,
@@ -188,6 +198,15 @@ replacing it. When an iOS file of the identity commit conflicts, keep
 upstream's side and make the same edits again (`git show` on that commit lists
 them); upstream changes `project.pbxproj` often. Build and try the result
 (below) before merging the pull request.
+
+Then make sure the app still says SoloCrew. `fork/ios-brand-strings.py` puts
+SoloCrew into the iOS permission prompts, Siri and Shortcuts text and the share
+and screen-share extensions' names that upstream added or changed
+(`fork/ios-ota.sh` won't build until it has); when one of the String Catalogs
+(`*.xcstrings` under `ios/`) conflicts, keep upstream's side and run it. In `flutter_client/`, `flutter test test/l10n/solocrew_localizations_test.dart`
+fails when upstream added an in-app message that says Fluxer: add it to the mixin in
+`lib/l10n/solocrew_localizations.dart` and the test if it means this app, or to
+the test's list of kept messages if it names one of Fluxer's own services.
 
 ## Build and publish
 
