@@ -3,6 +3,8 @@
 import fluxer_gateway/core/raw_json
 import fluxer_gateway/session/payload
 import gleam/bit_array
+import gleam/dynamic/decode
+import gleam/json
 import gleam/list
 import gleeunit/should
 
@@ -42,4 +44,17 @@ pub fn discord_guild_writes_each_key_once_test() {
   list.filter(fields, fn(field) { field.0 == "id" })
   |> list.length
   |> should.equal(1)
+}
+
+pub fn discord_guild_joins_sticker_tags_test() {
+  let body =
+    payload.discord_guild(raw(
+      "{\"id\":\"1\",\"stickers\":[{\"id\":\"5\",\"tags\":[\"wave\",\"hi\"]},{\"id\":\"6\",\"tags\":[]}]}",
+    ))
+  json.parse(
+    text(body),
+    decode.at(["stickers"], decode.list(decode.at(["tags"], decode.string))),
+  )
+  |> should.equal(Ok(["wave, hi", ""]))
+  payload.discord_guild(body) |> text |> should.equal(text(body))
 }

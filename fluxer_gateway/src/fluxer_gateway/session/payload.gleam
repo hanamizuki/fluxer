@@ -9,6 +9,7 @@ import gleam/json.{type Json}
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
+import gleam/string
 
 pub fn read(raw: RawJson, decoder: Decoder(a)) -> Result(a, Nil) {
   raw
@@ -126,6 +127,7 @@ pub fn discord_guild(body: RawJson) -> RawJson {
       }
     })
   let lifted = list.reverse(lifted)
+  let body = discord_stickers(body)
   case present, lifted, raw_json.to_bits(body) {
     [_, ..], [_, ..], <<"{", rest:bits>> -> {
       let lifted = raw_json.to_bits(raw_json.object(lifted))
@@ -140,6 +142,38 @@ pub fn discord_guild(body: RawJson) -> RawJson {
       }
     }
     _, _, _ -> body
+  }
+}
+
+// Discord client libraries read a sticker's tags as one comma-separated string, where Fluxer
+// sends a list; Serenity drops the whole Guild Create otherwise.
+fn discord_stickers(body: RawJson) -> RawJson {
+  case raw_json.field(body, "stickers") |> result.try(raw_json.items) {
+    Ok(stickers) ->
+      raw_json.replace_field(
+        body,
+        key: "stickers",
+        value: raw_json.array(list.map(stickers, discord_sticker)),
+      )
+      |> result.unwrap(body)
+    Error(Nil) -> body
+  }
+}
+
+fn discord_sticker(sticker: RawJson) -> RawJson {
+  let tags =
+    raw_json.field(sticker, "tags")
+    |> result.try(raw_json.items)
+    |> result.try(list.try_map(_, raw_json.string))
+  case tags {
+    Ok(tags) ->
+      raw_json.replace_field(
+        sticker,
+        key: "tags",
+        value: raw_json.from_json(json.string(string.join(tags, ", "))),
+      )
+      |> result.unwrap(sticker)
+    Error(Nil) -> sticker
   }
 }
 
