@@ -2045,6 +2045,9 @@ export class RpcService {
 
 	private async kickTemporaryMember(params: {userId: UserID; guildIds: Array<GuildID>}): Promise<boolean> {
 		const {userId, guildIds} = params;
+		// One user for every guild, looked up first so that each guild's temporary check is followed
+		// right away by its delete, as before; the lookup can't fail.
+		const user = await lookUpMemberEventUser(this.userCacheService, userId);
 		try {
 			await Promise.all(
 				guildIds.map(async (guildId) => {
@@ -2054,7 +2057,6 @@ export class RpcService {
 							this.guildRepository.findUnique(guildId),
 						]);
 						if (member?.isTemporary && guild) {
-							const user = await lookUpMemberEventUser(this.userCacheService, userId);
 							await this.guildRepository.deleteMember(guildId, userId);
 							await new GuildMemberSearchIndexService().deleteMember(guildId, userId);
 							await this.guildRepository.syncMemberCount(guildId);
