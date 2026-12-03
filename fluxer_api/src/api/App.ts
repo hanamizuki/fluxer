@@ -75,6 +75,8 @@ export async function createAPIApp(options: CreateAPIAppOptions): Promise<APIApp
 		}),
 	);
 	app.route('/v1', routes);
+	// Discord client libraries build /v10 paths, some with no way to change the version.
+	app.route('/v10', routes);
 	app.route('/', routes);
 	app.onError(TelemetryAwareAppErrorHandler);
 	app.notFound(AppNotFoundHandler);

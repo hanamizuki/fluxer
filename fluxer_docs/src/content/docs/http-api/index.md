@@ -9,6 +9,7 @@ Use the HTTP API to read and change resources.
 ## Base URL
 
 - Every path starts with `/v1` under the base URL in [`/.well-known/fluxer`](/http-api/instance/#get-instance-discovery).
+- `/v10` serves the same routes, for Discord client libraries that build their paths with Discord's API version.
 - Third-party clients use `endpoints.api_public`.
 - Every instance serves its OpenAPI 3.1 document at [`/v1/openapi.json`](/http-api/instance/#get-openapi-document).
 
