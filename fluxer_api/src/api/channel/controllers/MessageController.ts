@@ -304,7 +304,9 @@ export function MessageController(app: HonoApp) {
 			if (!isPersonalNotesChannelId({userId, channelId})) {
 				assertTierAllows(user, TierGatedActions.MESSAGE, NO_TIER_CONTEXT);
 			}
-			const validatedData = await parseMessageRequestBody(ctx, user, channelId, MessageUpdateRequestSchema);
+			const validatedData = await parseMessageRequestBody(ctx, user, channelId, MessageUpdateRequestSchema, {
+				keepMissingFilenames: true,
+			});
 			return ctx.json(
 				await messageRequestService.editMessage({
 					viewer: viewerFromCtx(ctx),

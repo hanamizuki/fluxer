@@ -42,6 +42,9 @@ type AttachmentMetadata = ClientAttachmentRequest | ClientUploadedAttachmentRequ
 interface ParseMultipartMessageDataOptions {
 	onPayloadParsed?: (payload: unknown) => void;
 	actor?: 'member' | 'webhook';
+	// An edit already takes attachment metadata without a filename and names the file after validation,
+	// where the filename length check doesn't apply; filling it in first would refuse a long file name.
+	keepMissingFilenames?: boolean;
 }
 
 export async function parseMultipartMessageData(
@@ -75,10 +78,8 @@ export async function parseMultipartMessageData(
 					holder: {sender, clientIp: requireRequestClientIp(ctx)},
 				}),
 		});
-		const mergedJsonData = nameAttachmentsAfterFiles(
-			normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data)),
-			storedFiles,
-		);
+		const payload = normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data));
+		const mergedJsonData = options?.keepMissingFilenames ? payload : nameAttachmentsAfterFiles(payload, storedFiles);
 		options?.onPayloadParsed?.(mergedJsonData);
 		const validationResult = schema.safeParse(mergedJsonData);
 		if (!validationResult.success) {
@@ -437,9 +438,10 @@ export async function parseMessageRequestBody<T extends z.ZodType<MessageRequest
 	user: User,
 	channelId: ChannelID,
 	schema: T,
+	options?: ParseMultipartMessageDataOptions,
 ): Promise<z.output<T>> {
 	if (isMultipartFormData(ctx.req.header('content-type')))
-		return (await parseMultipartMessageData(ctx, user, channelId, schema)) as z.output<T>;
+		return (await parseMultipartMessageData(ctx, user, channelId, schema, options)) as z.output<T>;
 	const result = schema.safeParse(normalizeMessageRequestPayload(await readMessageJsonBody(ctx)));
 	if (!result.success) throw inputValidationErrorFromZodIssues(result.error.issues);
 	return result.data;

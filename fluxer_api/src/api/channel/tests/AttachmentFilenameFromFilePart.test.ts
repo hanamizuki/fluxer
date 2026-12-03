@@ -11,6 +11,7 @@ import {type ApiTestHarness, createApiTestHarness} from '@app/api/test/ApiTestHa
 import {ChannelTypes} from '@fluxer/constants/src/ChannelConstants';
 import type {ChannelResponse} from '@fluxer/schema/src/domains/channel/ChannelSchemas';
 import type {StartForumThreadResponse} from '@fluxer/schema/src/domains/channel/ForumRequestSchemas';
+import type {MessageResponse} from '@fluxer/schema/src/domains/message/MessageResponseSchemas';
 import {afterEach, beforeEach, describe, expect, test} from 'vitest';
 
 const NOTES = {index: 0, filename: 'notes.txt', data: Buffer.from('notes\n'), contentType: 'text/plain'};
@@ -52,6 +53,29 @@ describe('Attachment metadata without a filename', () => {
 		for (const id of [{toString: 1}, {}, 'zero', null, [0]]) {
 			expect((await send([{id}])).response.status).toBe(400);
 		}
+	});
+
+	test('leaves an edit to name its file after validation, so a long file name still works', async () => {
+		const {account, channel} = await setupTestGuildAndChannel(harness);
+		const {json: message} = await sendMessageWithAttachments(
+			harness,
+			account.token,
+			channel.id,
+			{content: 'a file', attachments: [{id: 0}]},
+			[NOTES],
+		);
+		const longName = `${'n'.repeat(252)}.txt`;
+		const {body, contentType} = createMultipartFormData({attachments: [{id: 0, description: 'renamed'}]}, [
+			{...NOTES, filename: longName},
+		]);
+		const response = await harness.app.request(`/channels/${channel.id}/messages/${message.id}`, {
+			method: 'PATCH',
+			headers: {'Content-Type': contentType, Authorization: account.token, 'x-forwarded-for': '127.0.0.1'},
+			body,
+		});
+		expect(response.status).toBe(200);
+		const edited = (await response.json()) as MessageResponse;
+		expect(edited.attachments?.map((attachment) => attachment.description)).toEqual(['renamed']);
 	});
 
 	test('names the attachments of a forum post too', async () => {
