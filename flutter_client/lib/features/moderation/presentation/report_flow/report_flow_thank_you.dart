@@ -1,4 +1,3 @@
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/moderation/presentation/report_flow/report_flow_parts.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -47,9 +46,8 @@ class ReportFlowThankYou extends StatelessWidget {
           reportSent && selfHosted
               ? l10n.reportFlowThankYouBodySelfHosted
               : reportSent
-              ? l10n.reportFlowThankYouBody(
-                  InstanceConstants.defaultProductName,
-                )
+              // fork: only the official instance gets here, and its safety team is Fluxer's.
+              ? l10n.reportFlowThankYouBody('Fluxer')
               : endedOnStartScreen
               ? l10n.reportFlowThankYouNoReportBody
               : l10n.reportFlowThankYouNoReportBodyShort,

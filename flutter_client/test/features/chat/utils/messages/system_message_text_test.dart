@@ -104,7 +104,7 @@ void main() {
         ),
         authorName: 'Monty',
       );
-      expect(text, 'Update Fluxer to view this message.');
+      expect(text, 'Update SoloCrew to view this message.');
     });
   });
 

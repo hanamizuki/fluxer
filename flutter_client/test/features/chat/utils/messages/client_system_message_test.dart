@@ -11,7 +11,7 @@ void main() {
     );
     expect(message.type, messageTypeClientSystem);
     expect(message.authorId, fluxerBotUserId);
-    expect(message.authorName, 'Fluxer');
+    expect(message.authorName, 'SoloCrew');
     expect(message.authorIsBot, isTrue);
     expect(message.authorIsSystem, isTrue);
     expect(message.isClientSystemMessage, isTrue);
