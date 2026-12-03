@@ -76,7 +76,8 @@ if [[ "${1:-}" == --remote ]]; then
     exit 1
   fi
   # A sidecar sharing fluxer's network (network_mode: service:fluxer) has to follow the new container.
-  if docker compose config --services | grep -qx edge-relay; then
+  # Not a pipe: grep -q stops reading at the match, and under pipefail the writer's broken pipe would fail the test.
+  if grep -qx edge-relay < <(docker compose config --services); then
     docker compose up -d --no-deps --force-recreate edge-relay
   fi
   docker compose ps
