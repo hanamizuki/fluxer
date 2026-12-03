@@ -212,35 +212,44 @@ mixin SoloCrewProductName on FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) =>
-      _rebrand(super.audioAndVideoExternalProcessorWarning(processor));
+      _rebrandAround(super.audioAndVideoExternalProcessorWarning, processor);
 
   @override
   String instanceOutdatedForClient(String domain) =>
-      _rebrand(super.instanceOutdatedForClient(domain));
+      _rebrandAround(super.instanceOutdatedForClient, domain);
 
   @override
   String instanceRequiresNewerClient(String domain) =>
-      _rebrand(super.instanceRequiresNewerClient(domain));
+      _rebrandAround(super.instanceRequiresNewerClient, domain);
 
   @override
   String instanceInsecureConnection(String domain) =>
-      _rebrand(super.instanceInsecureConnection(domain));
+      _rebrandAround(super.instanceInsecureConnection, domain);
 
   @override
   String appLockRowDescriptionWithBiometric(String method) =>
-      _rebrand(super.appLockRowDescriptionWithBiometric(method));
+      _rebrandAround(super.appLockRowDescriptionWithBiometric, method);
 
   @override
   String systemPermissionMicrophoneMessage(String productName) =>
-      _rebrand(super.systemPermissionMicrophoneMessage(productName));
+      _rebrandAround(super.systemPermissionMicrophoneMessage, productName);
 
   @override
   String systemPermissionCameraMessage(String productName) =>
-      _rebrand(super.systemPermissionCameraMessage(productName));
+      _rebrandAround(super.systemPermissionCameraMessage, productName);
 }
 
 String _rebrand(String message) =>
     message.replaceAll('Fluxer', InstanceConstants.defaultProductName);
+
+// Rebrands a message without touching the value put into it, so an instance
+// called "Fluxer Community" keeps its name.
+String _rebrandAround(String Function(String value) message, String value) =>
+    _rebrand(message(_valueMark)).replaceAll(_valueMark, value);
+
+// Stands in for the value while rebranding: a private-use character that no
+// translation contains.
+const String _valueMark = '\u{E000}';
 
 class _SoloCrewLocalizationsDelegate
     extends LocalizationsDelegate<FluxerLocalizations> {

@@ -11,6 +11,30 @@ import 'package:fluxer_app/l10n/solocrew_localizations.dart';
 
 typedef _Message = String Function(FluxerLocalizations l10n);
 
+typedef _MessageWithValue =
+    String Function(FluxerLocalizations l10n, String value);
+
+// Of those, the ones that take a value: an instance's name or domain, a sound
+// processor, a sign-in method. The value isn't rebranded.
+final Map<String, _MessageWithValue> _rebrandedWithValue =
+    <String, _MessageWithValue>{
+      'audioAndVideoExternalProcessorWarning':
+          (FluxerLocalizations l, String v) =>
+              l.audioAndVideoExternalProcessorWarning(v),
+      'instanceOutdatedForClient': (FluxerLocalizations l, String v) =>
+          l.instanceOutdatedForClient(v),
+      'instanceRequiresNewerClient': (FluxerLocalizations l, String v) =>
+          l.instanceRequiresNewerClient(v),
+      'instanceInsecureConnection': (FluxerLocalizations l, String v) =>
+          l.instanceInsecureConnection(v),
+      'appLockRowDescriptionWithBiometric': (FluxerLocalizations l, String v) =>
+          l.appLockRowDescriptionWithBiometric(v),
+      'systemPermissionMicrophoneMessage': (FluxerLocalizations l, String v) =>
+          l.systemPermissionMicrophoneMessage(v),
+      'systemPermissionCameraMessage': (FluxerLocalizations l, String v) =>
+          l.systemPermissionCameraMessage(v),
+    };
+
 // Messages where "Fluxer" means this app or the server it talks to.
 final Map<String, _Message> _rebranded = <String, _Message>{
   'gatewayOfflineToast': (FluxerLocalizations l) => l.gatewayOfflineToast,
@@ -52,20 +76,9 @@ final Map<String, _Message> _rebranded = <String, _Message>{
   'appLockRowDescriptionEnabledImmediately': (FluxerLocalizations l) =>
       l.appLockRowDescriptionEnabledImmediately,
   'reconnectingTitle': (FluxerLocalizations l) => l.reconnectingTitle,
-  'audioAndVideoExternalProcessorWarning': (FluxerLocalizations l) =>
-      l.audioAndVideoExternalProcessorWarning('Krisp'),
-  'instanceOutdatedForClient': (FluxerLocalizations l) =>
-      l.instanceOutdatedForClient('example.com'),
-  'instanceRequiresNewerClient': (FluxerLocalizations l) =>
-      l.instanceRequiresNewerClient('example.com'),
-  'instanceInsecureConnection': (FluxerLocalizations l) =>
-      l.instanceInsecureConnection('example.com'),
-  'appLockRowDescriptionWithBiometric': (FluxerLocalizations l) =>
-      l.appLockRowDescriptionWithBiometric('Face ID'),
-  'systemPermissionMicrophoneMessage': (FluxerLocalizations l) =>
-      l.systemPermissionMicrophoneMessage('SoloCrew'),
-  'systemPermissionCameraMessage': (FluxerLocalizations l) =>
-      l.systemPermissionCameraMessage('SoloCrew'),
+  for (final MapEntry<String, _MessageWithValue> message
+      in _rebrandedWithValue.entries)
+    message.key: (FluxerLocalizations l) => message.value(l, 'Acme'),
 };
 
 // Messages that name Fluxer's own services or files, so they keep the name:
@@ -128,6 +141,20 @@ void main() {
         expect(
           message.value(branded),
           isNot(contains('Fluxer')),
+          reason: '$locale ${message.key}',
+        );
+      }
+    }
+  });
+
+  test('a name put into a message keeps its own words', () {
+    for (final Locale locale in FluxerLocalizations.supportedLocales) {
+      final FluxerLocalizations branded = lookupSoloCrewLocalizations(locale);
+      for (final MapEntry<String, _MessageWithValue> message
+          in _rebrandedWithValue.entries) {
+        expect(
+          message.value(branded, 'Fluxer Community'),
+          message.value(branded, 'Acme').replaceAll('Acme', 'Fluxer Community'),
           reason: '$locale ${message.key}',
         );
       }
