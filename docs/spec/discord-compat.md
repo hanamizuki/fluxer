@@ -37,15 +37,24 @@ The server's address is its public origin, such as `https://chat.example.com`.
   `properties`, and the Discord fields that have no meaning on this server: `premium_tier`
   `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, empty
   `stage_instances` and `guild_scheduled_events`, and `large` `true`, because a bot's
-  Guild Create lists only its own member and those in voice. User sessions get Guild
-  Create as before.
+  Guild Create lists only its own member and those in voice. Each sticker's `tags` there
+  is one comma-separated string, as Discord sends it. User sessions get Guild Create as
+  before. A bot's Ready goes out before any of its guilds answers, so every Guild Create a
+  bot gets has whole member users.
 - Guild members carry `flags`, always `0`.
 - Roles carry `colors`, with `primary_color` the same as `color` and the other two null,
   and `managed`, always `false`.
-- Message Reaction Add and Remove carry `type`, always `0`, a normal reaction, and
-  `burst`, always `false`.
-- In a multipart message, an `attachments` entry without `filename` takes the name of the
-  file sent in its `files[N]` field, as Discord does.
+- Stickers carry `type`, always `2`, a guild sticker, `format_type`, `1` (PNG) for a still
+  sticker and `4` (GIF) for an animated one, `guild_id` and `available`, always `true`.
+- Emoji carry `roles`, always empty.
+- Guild Member Remove, Guild Ban Add and Guild Ban Remove carry the whole public user, not
+  only its ID. discord.py stops its client on a user without a username.
+- Message Reaction Add, Remove and Remove Emoji carry `type`, always `0`, a normal
+  reaction, and `burst`, always `false`.
+- In a multipart message or forum post, an `attachments` entry without `filename` takes the
+  name of the file sent in its `files[N]` field, as Discord does. The entry's `id` is read
+  as the schema reads it, so `"00"` names `files[0]`, and an `id` the schema refuses is
+  left to validation, which answers 400.
 - Starting a thread or a forum post takes null for `auto_archive_duration` and
   `rate_limit_per_user` and uses the default, as it does when they are left out.
 
@@ -66,6 +75,11 @@ These need changes on the bot's side, or aren't on this server:
   `HTTPException`.
 - Serenity can't read `GET /v1/oauth2/applications/@me`, whose `description` can be null,
   or a guild from `GET /v1/guilds/{guild_id}`, which lacks Discord-only fields such as
-  `premium_tier`.
+  `premium_tier` and has sticker `tags` as a list.
+- Serenity drops Guild Update, which has no `roles`, and Guild Stickers Update, whose
+  sticker `tags` is a list, so its cache keeps the old guild settings and stickers until
+  the next Guild Create. It drops events it can't read without a warning.
+- Guild Member Remove still carries only the user's ID when an account is deleted or an
+  application's bot leaves with its application. discord.py stops its client on those.
 - Links, avatars, emoji and attachment URLs a library builds itself point at Discord's
   hosts. URLs the server sends in payloads are its own.
