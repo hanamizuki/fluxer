@@ -35779,7 +35779,25 @@
 					"unicode_emoji": {
 						"description": "The Unicode emoji used as the role icon, or null",
 						"type": ["string", "null"]
-					}
+					},
+					"colors": {
+						"description": "The colour in the shape Discord client libraries read",
+						"type": "object",
+						"properties": {
+							"primary_color": {"description": "The same as color", "$ref": "#/components/schemas/Int32Type"},
+							"secondary_color": {
+								"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
+								"description": "Always null"
+							},
+							"tertiary_color": {
+								"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
+								"description": "Always null"
+							}
+						},
+						"required": ["primary_color", "secondary_color", "tertiary_color"],
+						"additionalProperties": false
+					},
+					"managed": {"description": "Always false, for Discord client libraries", "type": "boolean"}
 				},
 				"required": ["id", "name", "color", "position", "permissions", "hoist", "mentionable", "icon", "unicode_emoji"],
 				"additionalProperties": false

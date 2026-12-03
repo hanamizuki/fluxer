@@ -94,6 +94,9 @@ export function mapGuildRoleToResponse(role: GuildRole): GuildRoleResponse {
 		mentionable: role.isMentionable,
 		icon: role.iconHash,
 		unicode_emoji: role.unicodeEmoji,
+		// Discord client libraries require these; a Fluxer role has one colour and none is managed.
+		colors: {primary_color: role.color, secondary_color: null, tertiary_color: null},
+		managed: false,
 	};
 }
 
