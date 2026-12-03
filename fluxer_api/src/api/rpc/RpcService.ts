@@ -40,6 +40,7 @@ import {
 	mapGuildToGuildResponse,
 } from '@app/api/guild/GuildModel';
 import type {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
+import {lookUpMemberEventUser} from '@app/api/guild/services/member/GuildMemberEventService';
 import {GuildMemberSearchIndexService} from '@app/api/guild/services/member/GuildMemberSearchIndexService';
 import {enqueueEndGuildVisitsForCode} from '@app/api/guild/visits/GuildVisitLifecycle';
 import {resolveSessionGuildVisits} from '@app/api/guild/visits/GuildVisitSession';
@@ -56,7 +57,7 @@ import {Logger} from '@app/api/Logger';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
 import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder';
-import {createRequestCache, type RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
+import type {RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import {getOperatorPassEntitlementService} from '@app/api/middleware/ServiceSingletons';
 import type {AuthSession as AuthSessionModel} from '@app/api/models/AuthSession';
 import type {Channel} from '@app/api/models/Channel';
@@ -2053,14 +2054,14 @@ export class RpcService {
 							this.guildRepository.findUnique(guildId),
 						]);
 						if (member?.isTemporary && guild) {
+							const user = await lookUpMemberEventUser(this.userCacheService, userId);
 							await this.guildRepository.deleteMember(guildId, userId);
 							await new GuildMemberSearchIndexService().deleteMember(guildId, userId);
 							await this.guildRepository.syncMemberCount(guildId);
 							await this.gatewayService.dispatchGuild({
 								guildId,
 								event: 'GUILD_MEMBER_REMOVE',
-								// The whole public user, as Discord sends it.
-								data: {user: await this.userCacheService.getUserPartialResponse(userId, createRequestCache())},
+								data: {user},
 							});
 							await this.gatewayService.leaveGuild({userId, guildId});
 						}
