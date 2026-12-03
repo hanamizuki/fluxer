@@ -81,8 +81,9 @@ upstream merges stay clean. Today they are:
     going back to the build's default instance (`FLUXER_BASE_URL`, our server in
     builds from `fork/ios-ota.sh`); messages that hardcode Fluxer as the app's
     name, rebranded where they load (`lib/l10n/solocrew_localizations.dart`);
-    the app icon picker hidden, since its icons are Fluxer artwork; the same
-    name and icons on Android.
+    the app icon picker hidden, since its icons are Fluxer artwork, and an
+    alternate icon a phone still shows replaced on start
+    (`resetAlternateAppIcon`); the same name and icons on Android.
 
 Host names, addresses and paths of our machines never go into this public
 repository. The scripts read them from a private env file (`FLUXER_FORK_ENV`,

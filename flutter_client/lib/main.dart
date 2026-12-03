@@ -27,6 +27,7 @@ import 'package:fluxer_app/core/observability/observability_reporting_provider.d
 import 'package:fluxer_app/core/observability/reporting_consent/app_foreground_session_watchdog.dart';
 import 'package:fluxer_app/core/observability/reporting_consent/observability_reporting_prompt_coordinator.dart';
 import 'package:fluxer_app/core/observability/startup_timeline.dart';
+import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
 import 'package:fluxer_app/core/platform/android_proc_info.dart';
 import 'package:fluxer_app/core/platform/bundled_root_certificates.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
@@ -283,6 +284,7 @@ Future<void> _bootstrapFluxer(List<String> args) async {
     'app.run',
     () => _runFluxerApp(container),
   );
+  unawaited(resetAlternateAppIcon()); // fork
   unawaited(
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
       (_) => StartupTimeline.instance.markFirstFrame(),
