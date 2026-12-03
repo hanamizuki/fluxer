@@ -71,3 +71,27 @@ pub fn bot_guild_creates_replay_on_resume_test() {
   fake_guild.crash(b)
   fake_guild.crash(c)
 }
+
+pub fn bot_guild_creates_carry_discord_guild_fields_test() {
+  let first = h.unique_user()
+  let a = fake_guild.start(first, fake_guild.Accept)
+  use <- h.with_api(
+    h.session_api(h.session_data(h.unique_user(), True, [first])),
+  )
+  let socket = h.fake_socket()
+  let assert Ok(ref) = h.start_session(h.identify("tok-bot-discord"), socket)
+  let assert Ok(Frame(_, "GUILD_CREATE", burst)) =
+    h.await_event(socket, "GUILD_CREATE", 2000)
+  let second = h.unique_user()
+  let b = fake_guild.start(second, fake_guild.Accept)
+  control.send(ref, control.GuildJoin(h.guild_id(second)))
+  let assert Ok(Frame(_, "GUILD_CREATE", joined)) =
+    h.await_event(socket, "GUILD_CREATE", 2000)
+  list.map([burst, joined], fn(created) {
+    decode.run(created, decode.at(["premium_tier"], decode.int))
+  })
+  |> should.equal([Ok(0), Ok(0)])
+  h.terminate(ref)
+  fake_guild.crash(a)
+  fake_guild.crash(b)
+}

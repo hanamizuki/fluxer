@@ -11,6 +11,7 @@ import fluxer_gateway/presence/client as presence_client
 import fluxer_gateway/session/calls
 import fluxer_gateway/session/dispatch
 import fluxer_gateway/session/links
+import fluxer_gateway/session/payload
 import fluxer_gateway/session/pending_presences
 import fluxer_gateway/session/presence_link
 import fluxer_gateway/session/presence_view
@@ -164,7 +165,11 @@ fn bot_guild_creates(state: State) -> State {
   |> list.fold(state, fn(acc, collected) {
     case collected {
       Available(_, body) ->
-        st.deliver(acc, "GUILD_CREATE", created.bot_wire(body))
+        st.deliver(
+          acc,
+          "GUILD_CREATE",
+          payload.discord_guild(created.bot_wire(body)),
+        )
       Unavailable(guild, hidden) ->
         st.deliver(acc, "GUILD_DELETE", ready.unavailable_guild(guild, hidden))
     }

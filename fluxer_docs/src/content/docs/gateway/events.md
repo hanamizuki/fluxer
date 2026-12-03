@@ -207,6 +207,8 @@ The guild state in Ready, [Guild Create](#guild-create) and [Guild Sync](#guild-
 
 An unavailable guild has only `id`, `unavailable: true` and, when hidden, `unavailable_hidden: true`.
 
+In a bot session's [Guild Create](#guild-create), the fields of `properties` are also at the top level, where Discord client libraries read them, together with Discord fields that have no Fluxer meaning: `premium_tier` `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, `large` `true`, as `members` is never complete, and empty `stage_instances` and `guild_scheduled_events`.
+
 #### Session presence object
 
 | Field | Type | Description |

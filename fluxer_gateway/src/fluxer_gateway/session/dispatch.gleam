@@ -182,13 +182,13 @@ fn bot_guild_event(
             ..state,
             pending_bot_joins: set.delete(state.pending_bot_joins, guild),
           ),
-          payload,
+          body.discord_guild(payload),
         )
-        False -> #(state, body.mark_available(payload))
+        False -> #(state, body.discord_guild(body.mark_available(payload)))
       }
     True, "GUILD_CREATE", None, Guild(..) -> #(
       state,
-      body.mark_available(payload),
+      body.discord_guild(body.mark_available(payload)),
     )
     True, "GUILD_DELETE", Some(guild), Guild(unavailable: False, ..) -> #(
       State(

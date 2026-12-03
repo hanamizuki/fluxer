@@ -2,9 +2,11 @@
 
 import fluxer_gateway/core/raw_json.{type RawJson}
 import fluxer_gateway/util/decode as edge
+import gleam/bit_array
 import gleam/dynamic.{type Dynamic}
 import gleam/dynamic/decode.{type Decoder}
 import gleam/json.{type Json}
+import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
 
@@ -102,6 +104,55 @@ pub fn with_field(raw: RawJson, key: String, value: Json) -> RawJson {
 pub fn mark_available(body: RawJson) -> RawJson {
   raw_json.with_field(body, "unavailable", raw_json.wrap(<<"false">>))
   |> result.unwrap(body)
+}
+
+/// A bot's Guild Create also carries its guild record at the top level, where Discord client
+/// libraries read it, and the Discord fields that have no Fluxer meaning.
+pub fn discord_guild(body: RawJson) -> RawJson {
+  let present =
+    raw_json.fields(body)
+    |> result.unwrap([])
+    |> list.map(fn(field) { field.0 })
+  // Each key once: one already at the top level stays, and properties win over the defaults.
+  let #(lifted, _) =
+    raw_json.field(body, "properties")
+    |> result.try(raw_json.fields)
+    |> result.unwrap([])
+    |> list.append(discord_only_guild_fields())
+    |> list.fold(#([], present), fn(acc, field) {
+      case list.contains(acc.1, field.0) {
+        True -> acc
+        False -> #([field, ..acc.0], [field.0, ..acc.1])
+      }
+    })
+  let lifted = list.reverse(lifted)
+  case present, lifted, raw_json.to_bits(body) {
+    [_, ..], [_, ..], <<"{", rest:bits>> -> {
+      let lifted = raw_json.to_bits(raw_json.object(lifted))
+      case bit_array.slice(lifted, 0, bit_array.byte_size(lifted) - 1) {
+        Ok(open) ->
+          raw_json.concat([
+            raw_json.wrap(open),
+            raw_json.wrap(<<",">>),
+            raw_json.wrap(rest),
+          ])
+        Error(Nil) -> body
+      }
+    }
+    _, _, _ -> body
+  }
+}
+
+fn discord_only_guild_fields() -> List(#(String, RawJson)) {
+  [
+    #("premium_tier", raw_json.wrap(<<"0">>)),
+    #("premium_progress_bar_enabled", raw_json.wrap(<<"false">>)),
+    #("preferred_locale", raw_json.wrap(<<"\"en-US\"">>)),
+    // A bot's Guild Create lists only its own member and those in voice, never every member.
+    #("large", raw_json.wrap(<<"true">>)),
+    #("stage_instances", raw_json.wrap(<<"[]">>)),
+    #("guild_scheduled_events", raw_json.wrap(<<"[]">>)),
+  ]
 }
 
 pub fn text(value: String) -> RawJson {
