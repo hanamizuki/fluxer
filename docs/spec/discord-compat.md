@@ -94,10 +94,21 @@ These need changes on the bot's side, or aren't on this server:
   `HTTPException`.
 - Serenity can't read `GET /v1/oauth2/applications/@me`, whose `description` can be null,
   or a guild from `GET /v1/guilds/{guild_id}`, which lacks Discord-only fields such as
-  `premium_tier` and has sticker `tags` as a list.
-- Serenity drops Guild Update, which has no `roles`, and Guild Stickers Update, whose
-  sticker `tags` is a list, so its cache keeps the old guild settings and stickers until
-  the next Guild Create. It drops events it can't read without a warning.
+  `premium_tier`.
+- Serenity drops Guild Update, which has no `roles`, so its cache keeps the old guild
+  settings until the next Guild Create. It drops events it can't read without a warning.
+- A sticker's `tags` is one comma-separated string only in the Guild Create of a bot that
+  connected with `v=10`. Everywhere else it is a list, as it was before these changes:
+  over HTTP, where stickers are listed, created and edited and in `/guilds/{guild_id}`,
+  under `/v1` and `/v10` alike, and in Guild Stickers Update. So Serenity's
+  `get_guild_stickers` fails on a guild with stickers, and Serenity drops Guild Stickers
+  Update, keeping the stickers from the last Guild Create.
+- An embed refers to a file attached to the same message by the file's name as the server
+  stores it, after its filename rules: runs of dots become one dot, whitespace and slashes
+  become `_`, and characters such as `<>:"|?*` are dropped. An `attachment://` reference
+  to the name as sent, when the rules changed it, gets 400 with
+  `REFERENCED_ATTACHMENT_NOT_FOUND`. This is the server's rule whether the client sends
+  `filename` or the server takes it from the file.
 - Guild Member Remove still carries only the user's ID when an account is deleted or an
   application's bot leaves with its application. discord.py stops its client on those.
 - Links, avatars, emoji and attachment URLs a library builds itself point at Discord's
