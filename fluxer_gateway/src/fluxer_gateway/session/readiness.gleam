@@ -168,7 +168,7 @@ fn bot_guild_creates(state: State) -> State {
         st.deliver(
           acc,
           "GUILD_CREATE",
-          payload.discord_guild(created.bot_wire(body)),
+          payload.bot_guild_create(created.bot_wire(body), acc.version),
         )
       Unavailable(guild, hidden) ->
         st.deliver(acc, "GUILD_DELETE", ready.unavailable_guild(guild, hidden))

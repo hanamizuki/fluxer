@@ -188,8 +188,9 @@ pub fn upgrade(req: Request(IpAddress), settings: Settings) -> Upgrade {
     Error(Nil) -> []
   }
   let api_version = case list.key_find(query, "v") {
+    Ok("1") -> Some(1)
     // Discord client libraries ask for their own version, 10, and speak this protocol.
-    Ok("1") | Ok("10") -> Some(1)
+    Ok("10") -> Some(session.discord_api_version)
     _ -> None
   }
   Upgrade(
@@ -761,7 +762,10 @@ fn start_unless_draining(state: State, ident: Identify) -> State {
       let #(state, token) = new_token(state)
       manager.start(
         ident,
-        session.Peer(ip: state.config.peer_ip, api_version: 1),
+        session.Peer(
+          ip: state.config.peer_ip,
+          api_version: option.unwrap(state.config.api_version, 1),
+        ),
         socket_ref(state),
         state.config.start_replies,
       )

@@ -51,7 +51,12 @@ pub type Identify {
   )
 }
 
+/// The version Discord client libraries ask for. It speaks protocol version 1; a session that asked
+/// for it also gets the Discord shapes that would change a type for a Fluxer client.
+pub const discord_api_version = 10
+
 pub type Peer {
+  /// `api_version` is the version the client asked for: 1, or `discord_api_version`.
   Peer(ip: String, api_version: Int)
 }
 

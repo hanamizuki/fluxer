@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import fluxer_gateway/core/raw_json.{type RawJson}
+import fluxer_gateway/core/session
 import fluxer_gateway/util/decode as edge
 import gleam/bit_array
 import gleam/dynamic.{type Dynamic}
@@ -107,6 +108,16 @@ pub fn mark_available(body: RawJson) -> RawJson {
   |> result.unwrap(body)
 }
 
+/// A bot's Guild Create. Every bot gets the added Discord fields; only a session that asked for
+/// Discord's version gets the shapes that change a type a Fluxer bot decodes.
+pub fn bot_guild_create(body: RawJson, version: Int) -> RawJson {
+  let body = discord_guild(body)
+  case version == session.discord_api_version {
+    True -> discord_stickers(body)
+    False -> body
+  }
+}
+
 /// A bot's Guild Create also carries its guild record at the top level, where Discord client
 /// libraries read it, and the Discord fields that have no Fluxer meaning.
 pub fn discord_guild(body: RawJson) -> RawJson {
@@ -127,7 +138,6 @@ pub fn discord_guild(body: RawJson) -> RawJson {
       }
     })
   let lifted = list.reverse(lifted)
-  let body = discord_stickers(body)
   case present, lifted, raw_json.to_bits(body) {
     [_, ..], [_, ..], <<"{", rest:bits>> -> {
       let lifted = raw_json.to_bits(raw_json.object(lifted))

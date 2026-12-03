@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import fluxer_gateway/core/raw_json
+import fluxer_gateway/core/session
 import fluxer_gateway/session/control
+import gleam/dynamic.{type Dynamic}
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
@@ -92,10 +94,7 @@ pub fn bot_first_guild_create_keeps_member_users_test() {
     <> member_json(bot)
     <> "]}"
   let a =
-    fake_guild.start(
-      guild,
-      fake_guild.AcceptWith(raw_json.wrap(<<body:utf8>>)),
-    )
+    fake_guild.start(guild, fake_guild.AcceptWith(raw_json.wrap(<<body:utf8>>)))
   use <- h.with_api(h.session_api(h.session_data(bot, True, [guild])))
   let socket = h.fake_socket()
   let assert Ok(ref) = h.start_session(h.identify("tok-bot-members"), socket)
@@ -110,6 +109,48 @@ pub fn bot_first_guild_create_keeps_member_users_test() {
   )
   |> should.equal(Ok(["alice"]))
   h.terminate(ref)
+  fake_guild.crash(a)
+}
+
+fn first_guild_create(guild: Int, api_version: Int) -> Dynamic {
+  let bot = h.unique_user()
+  use <- h.with_api(h.session_api(h.session_data(bot, True, [guild])))
+  let socket = h.fake_socket()
+  let assert Ok(ref) =
+    h.start_session_asking(
+      h.identify("tok-bot-v" <> int.to_string(api_version)),
+      socket,
+      api_version,
+    )
+  let assert Ok(Frame(_, "GUILD_CREATE", created)) =
+    h.await_event(socket, "GUILD_CREATE", 2000)
+  h.terminate(ref)
+  created
+}
+
+fn sticker_tags(inner: decode.Decoder(a)) -> decode.Decoder(List(a)) {
+  decode.at(["stickers"], decode.list(decode.at(["tags"], inner)))
+}
+
+pub fn only_discord_bots_get_sticker_tags_as_a_string_test() {
+  let guild = h.unique_user()
+  let body =
+    "{\"id\":\""
+    <> int.to_string(guild)
+    <> "\",\"name\":\"g\",\"stickers\":[{\"id\":\"5\",\"name\":\"wave\",\"tags\":[\"wave\",\"hi\"]}],\"members\":[]}"
+  let a =
+    fake_guild.start(guild, fake_guild.AcceptWith(raw_json.wrap(<<body:utf8>>)))
+  // A Fluxer bot (v=1) keeps the list it decodes; a Discord client library (v=10) gets one string.
+  decode.run(
+    first_guild_create(guild, 1),
+    sticker_tags(decode.list(decode.string)),
+  )
+  |> should.equal(Ok([["wave", "hi"]]))
+  decode.run(
+    first_guild_create(guild, session.discord_api_version),
+    sticker_tags(decode.string),
+  )
+  |> should.equal(Ok(["wave, hi"]))
   fake_guild.crash(a)
 }
 

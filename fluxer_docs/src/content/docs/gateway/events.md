@@ -140,7 +140,7 @@ The session's initial state, sent once after a successful [Identify](/gateway/co
 | Field | Type | Description |
 | --- | --- | --- |
 | session_id | string | Identifier for [Resume](/gateway/commands/#resume) |
-| version | integer | Gateway API version the connection negotiated, always `1` |
+| version | integer | Gateway API version the connection asked for: `1`, or `10` for a Discord client library |
 | v | integer | The same as `version`, where Discord client libraries read it |
 | resume_gateway_url | string | The Gateway URL to [Resume](/gateway/commands/#resume) at, the same as [`GET /v1/gateway`](/http-api/gateway/#get-gateway-url) returns |
 | application? | object | On a bot session, `id`, the bot's application ID, which is also its user ID, and `flags`, always `0` |
@@ -207,7 +207,7 @@ The guild state in Ready, [Guild Create](#guild-create) and [Guild Sync](#guild-
 
 An unavailable guild has only `id`, `unavailable: true` and, when hidden, `unavailable_hidden: true`.
 
-In a bot session's [Guild Create](#guild-create), the fields of `properties` are also at the top level, where Discord client libraries read them, together with Discord fields that have no Fluxer meaning: `premium_tier` `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, `large` `true`, as `members` is never complete, and empty `stage_instances` and `guild_scheduled_events`. Each sticker's `tags` is one comma-separated string there, as Discord sends it.
+In a bot session's [Guild Create](#guild-create), the fields of `properties` are also at the top level, where Discord client libraries read them, together with Discord fields that have no Fluxer meaning: `premium_tier` `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, `large` `true`, as `members` is never complete, and empty `stage_instances` and `guild_scheduled_events`. When the session connected with `v=10`, each sticker's `tags` is also one comma-separated string there, as Discord sends it; with `v=1` it stays a list.
 
 #### Session presence object
 

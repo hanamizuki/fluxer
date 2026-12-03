@@ -378,10 +378,19 @@ pub fn start_session(
   identify: Identify,
   socket: FakeSocket,
 ) -> Result(SessionRef, StartError) {
+  start_session_asking(identify, socket, 1)
+}
+
+/// A session whose client asked for `api_version` in the gateway URL.
+pub fn start_session_asking(
+  identify: Identify,
+  socket: FakeSocket,
+  api_version: Int,
+) -> Result(SessionRef, StartError) {
   let reply = process.new_subject()
   manager.start(
     identify,
-    session.Peer(ip: "127.0.0.1", api_version: 1),
+    session.Peer(ip: "127.0.0.1", api_version:),
     socket.ref,
     reply,
   )

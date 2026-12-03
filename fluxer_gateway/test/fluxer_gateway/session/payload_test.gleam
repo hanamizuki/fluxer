@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import fluxer_gateway/core/raw_json
+import fluxer_gateway/core/session
 import fluxer_gateway/session/payload
 import gleam/bit_array
 import gleam/dynamic/decode
@@ -46,15 +47,27 @@ pub fn discord_guild_writes_each_key_once_test() {
   |> should.equal(1)
 }
 
-pub fn discord_guild_joins_sticker_tags_test() {
-  let body =
-    payload.discord_guild(raw(
+pub fn bot_guild_create_joins_sticker_tags_only_for_discord_test() {
+  let guild =
+    raw(
       "{\"id\":\"1\",\"stickers\":[{\"id\":\"5\",\"tags\":[\"wave\",\"hi\"]},{\"id\":\"6\",\"tags\":[]}]}",
-    ))
+    )
+  let discord = payload.bot_guild_create(guild, session.discord_api_version)
   json.parse(
-    text(body),
+    text(discord),
     decode.at(["stickers"], decode.list(decode.at(["tags"], decode.string))),
   )
   |> should.equal(Ok(["wave, hi", ""]))
-  payload.discord_guild(body) |> text |> should.equal(text(body))
+  payload.bot_guild_create(discord, session.discord_api_version)
+  |> text
+  |> should.equal(text(discord))
+  // A Fluxer bot keeps the list it decodes.
+  json.parse(
+    text(payload.bot_guild_create(guild, 1)),
+    decode.at(
+      ["stickers"],
+      decode.list(decode.at(["tags"], decode.list(decode.string))),
+    ),
+  )
+  |> should.equal(Ok([["wave", "hi"], []]))
 }
