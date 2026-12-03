@@ -1,0 +1,71 @@
+# Discord client compatibility
+
+Bots written with a Discord client library connect to a SoloCrew server when the
+library is pointed at the server's address. Nothing else in the bot changes. This covers
+connecting, Ready, the guilds after it, messages, reactions, files and threads for
+discord.py 2.7.1, Serenity 0.12.5 and discord.js 14, and OpenClaw's own client, which asks
+for the same gateway version.
+
+## Pointing a library at the server
+
+The server's address is its public origin, such as `https://chat.example.com`.
+
+- discord.js: the client's `rest.api` option is the origin followed by `/api`. Its default
+  version, 10, stays.
+- discord.py: `discord.http.Route.BASE` is the origin followed by `/api/v10`, and
+  `discord.gateway.DiscordWebSocket.DEFAULT_GATEWAY` is the gateway URL, the origin with
+  `ws` or `wss` in place of `http` or `https`, followed by `/gateway`. discord.py has no
+  option for either, so the bot sets them before it starts the client.
+- Serenity: the HTTP client is built with `proxy` set to the origin and its ratelimiter
+  turned off. Serenity applies the proxy only with the ratelimiter off; with it on, every
+  request still goes to Discord, the bot token included. The server's own rate limits
+  still apply, and a request over them gets a 429.
+- OpenClaw: `DISCORD_API_URL` is the origin followed by `/api/v1`.
+
+## What the server does for them
+
+- The gateway takes `v=10`, the version Discord client libraries ask for, as another name
+  for its protocol version `1`. Any other value still closes the connection with `4012`.
+- The HTTP API serves the same routes under `/v10` as under `/v1`, because some libraries
+  build Discord's versioned paths and can't be told otherwise.
+- `GET /v1/gateway` returns the gateway URL with no authentication. Serenity reads it
+  before it connects.
+- Ready carries `v`, the same as `version`, and `resume_gateway_url`, the URL
+  `GET /v1/gateway` returns. A bot's Ready also carries `application`: its ID, which is
+  the bot's user ID, and `flags`, always `0`.
+- A bot's Guild Create carries the guild record at the top level as well as in
+  `properties`, and the Discord fields that have no meaning on this server: `premium_tier`
+  `0`, `premium_progress_bar_enabled` `false`, `preferred_locale` `en-US`, empty
+  `stage_instances` and `guild_scheduled_events`, and `large` `true`, because a bot's
+  Guild Create lists only its own member and those in voice. User sessions get Guild
+  Create as before.
+- Guild members carry `flags`, always `0`.
+- Roles carry `colors`, with `primary_color` the same as `color` and the other two null,
+  and `managed`, always `false`.
+- Message Reaction Add and Remove carry `type`, always `0`, a normal reaction, and
+  `burst`, always `false`.
+- In a multipart message, an `attachments` entry without `filename` takes the name of the
+  file sent in its `files[N]` field, as Discord does.
+- Starting a thread or a forum post takes null for `auto_archive_duration` and
+  `rate_limit_per_user` and uses the default, as it does when they are left out.
+
+Every addition is a field or a route clients didn't have before, and clients that connect
+with `v=1` get the same events with these extra fields.
+
+## What they still can't do
+
+These need changes on the bot's side, or aren't on this server:
+
+- Buttons, select menus and other message components are dropped from messages without an
+  error, and slash commands, application command sync and interactions don't exist.
+- Voice uses LiveKit and doesn't speak Discord's voice gateway.
+- Error codes are strings, such as `UNKNOWN_MESSAGE`, where Discord uses numbers, so
+  Serenity can't decode an error response and reports only that the request failed. A
+  form error's `errors` is a list of `{path, message, code}`, where discord.py expects
+  Discord's nested object, so discord.py raises `AttributeError` for it instead of
+  `HTTPException`.
+- Serenity can't read `GET /v1/oauth2/applications/@me`, whose `description` can be null,
+  or a guild from `GET /v1/guilds/{guild_id}`, which lacks Discord-only fields such as
+  `premium_tier`.
+- Links, avatars, emoji and attachment URLs a library builds itself point at Discord's
+  hosts. URLs the server sends in payloads are its own.
