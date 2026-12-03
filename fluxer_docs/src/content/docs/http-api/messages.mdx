@@ -477,7 +477,7 @@ Each entry in a message's `attachments` array is one of these.
 | Field | Type | Description |
 | --- | --- | --- |
 | id | integer \| integer string | The index of the `files[N]` field |
-| filename | string | The filename |
+| filename? | string | The filename, which defaults to the name of the `files[N]` field's file, as in Discord |
 | content_type? | string | The media type (1-255 characters) |
 | title? | ?string | The display title (1-1,024 characters) |
 | description? | ?string | The alt text (1-4,096 characters) |

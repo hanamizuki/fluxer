@@ -75,7 +75,10 @@ export async function parseMultipartMessageData(
 					holder: {sender, clientIp: requireRequestClientIp(ctx)},
 				}),
 		});
-		const mergedJsonData = normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data));
+		const mergedJsonData = nameAttachmentsAfterFiles(
+			normalizeMessageRequestPayload(mergeMultipartScalarFields(body, data)),
+			storedFiles,
+		);
 		options?.onPayloadParsed?.(mergedJsonData);
 		const validationResult = schema.safeParse(mergedJsonData);
 		if (!validationResult.success) {
@@ -93,6 +96,25 @@ interface StoredMultipartFile {
 	filename: string;
 	uploadKey: string;
 	size: number;
+}
+
+// Discord client libraries leave filename out of attachments[] and name the file part instead.
+function nameAttachmentsAfterFiles(payload: unknown, files: Array<StoredMultipartFile>): unknown {
+	const attachments = (payload as {attachments?: unknown} | null)?.attachments;
+	if (!Array.isArray(attachments)) {
+		return payload;
+	}
+	return {
+		...(payload as Record<string, unknown>),
+		attachments: attachments.map((attachment: unknown) => {
+			if (!attachment || typeof attachment !== 'object' || 'filename' in attachment) {
+				return attachment;
+			}
+			const id = String((attachment as {id?: unknown}).id);
+			const file = files.find((stored) => String(stored.index) === id);
+			return file ? {...attachment, filename: file.filename} : attachment;
+		}),
+	};
 }
 
 async function readMultipartMessageBody(
