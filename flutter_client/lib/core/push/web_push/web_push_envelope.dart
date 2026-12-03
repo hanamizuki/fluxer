@@ -1,9 +1,10 @@
 import 'dart:convert';
 
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 
-const String kWebPushDefaultTitle = 'Fluxer';
+const String kWebPushDefaultTitle = InstanceConstants.defaultProductName;
 
 const Set<String> _kPayloadSkipKeys = <String>{'title', 'body', 'aps', 'data'};
 

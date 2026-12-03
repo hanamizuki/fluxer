@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -16,6 +18,13 @@ import '../../../helpers/test_l10n.dart';
 Widget _buildTestApp(Widget child) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
+    // fork: name the instance, so the copy doesn't depend on the build's default
+    // instance (FLUXER_BASE_URL from fork/ios-ota.sh is a SoloCrew server).
+    overrides: [
+      instanceRuntimeConfigProvider.overrideWithValue(
+        InstanceRuntimeConfig.officialDefaults,
+      ),
+    ],
     child: MaterialApp(
       localizationsDelegates: fluxerLocalizationsDelegates,
       supportedLocales: FluxerLocalizations.supportedLocales,

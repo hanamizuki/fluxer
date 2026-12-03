@@ -135,6 +135,7 @@ class _AppLicensesList extends StatelessWidget {
             if (const String.fromEnvironment('SOLOCREW_SOURCE_URL') != '')
               FluxerBottomSheetSubmenuItem(
                 label: 'SoloCrew source code',
+                hint: 'Built on Fluxer',
                 onTap: () => launchUrl(
                   Uri.parse(
                     const String.fromEnvironment('SOLOCREW_SOURCE_URL'),

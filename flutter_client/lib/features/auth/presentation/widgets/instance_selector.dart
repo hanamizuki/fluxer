@@ -15,6 +15,15 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+// fork: the instance field's text for the instance a build opens on, when it
+// was given one (fork/ios-ota.sh passes our server); null means Fluxer's.
+final String? _buildDefaultInput =
+    InstanceConstants.buildDefaultApiBaseUrl.isEmpty
+    ? null
+    : const InstanceEndpointNormalizer().describeApiEndpoint(
+        InstanceConstants.buildDefaultApiBaseUrl,
+      );
+
 class InstanceSelectorControl extends ConsumerStatefulWidget {
   const InstanceSelectorControl({
     required this.enabled,
@@ -86,7 +95,10 @@ class _InstanceSelectorControlState
   }
 
   Future<void> _connectTo(String value) async {
-    final String input = value.trim();
+    // fork: an empty field means the default instance, as below.
+    final String input = value.trim().isEmpty
+        ? _buildDefaultInput ?? ''
+        : value.trim();
     _replaceDraft(input);
     final bool connected = await ref
         .read(instanceSelectorProvider.notifier)
@@ -97,6 +109,11 @@ class _InstanceSelectorControlState
   }
 
   Future<void> _resetToOfficialDefault() async {
+    // fork: a build with a default instance resets to it, not to Fluxer's.
+    if (_buildDefaultInput case final String input) {
+      await _connectTo(input);
+      return;
+    }
     _replaceDraft(InstanceConstants.defaultInstanceInputUrl);
     final bool connected = await ref
         .read(instanceSelectorProvider.notifier)
@@ -213,6 +230,10 @@ class _InstanceSelectorControlState
       return false;
     }
     final String current = selector.instanceUrl.trim().toLowerCase();
+    // fork: no reset on a build's own default instance either.
+    if (_buildDefaultInput case final String input) {
+      return current != input.toLowerCase() || selector.requiresDiscovery;
+    }
     const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
     return !isOfficial || current != defaultUrl || selector.requiresDiscovery;
   }

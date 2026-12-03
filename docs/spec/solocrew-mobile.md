@@ -1,0 +1,40 @@
+# SoloCrew on iPhone
+
+The iOS app built from this fork is called SoloCrew under its icon, in
+Settings, in notifications, in permission prompts and to Siri and Shortcuts.
+The share sheet lists it as "Share to SoloCrew" and the screen broadcast picker
+as "SoloCrew Screen Share". Its icon is the SoloCrew monogram on #00584E, the
+same Icon Composer file as the Mac app. The launch screen shows the round mark
+from `fork/branding` (the one the instance's branding uses), and the system call
+screen uses the monogram as the app's mark.
+
+A build from `fork/ios-ota.sh` opens on our server: a fresh install shows its
+sign-in, signing out of the last account goes back to it, and the instance
+picker's reset button, labelled "Reset to SoloCrew", returns to it. Fluxer's
+hosted instance can still be reached by typing its address.
+
+Inside the app the product name and brand images come from the instance's
+branding (`product_name`, `theme_color` and the uploaded images). Without
+them, and before the app has reached an instance, it says SoloCrew and shows
+the built-in SoloCrew mark, except on Fluxer's hosted instance, which is
+called Fluxer: a sign-in form never shows a name other than its own server's.
+The built-in wordmark is a placeholder: the mark next to the "SoloCrew"
+lettering of `fork/branding/wordmark.svg`.
+
+Messages that use the name for the app itself say SoloCrew in every language.
+Messages that name Fluxer's own services keep "Fluxer": its push relay, its
+error tracker, Plutonium, Fluxer Labs, its releases, the official instance, its
+Google Play app and the app privacy policy, which is Fluxer's. The app icon
+picker is hidden, because the alternate icons are Fluxer artwork, and on start
+the iOS app puts the SoloCrew icon back on a phone that still shows one of
+them; iOS confirms that with its "icon changed" alert.
+
+In builds from `fork/ios-ota.sh`, Settings → App licenses starts with
+"SoloCrew source code", marked "Built on Fluxer", which opens the source
+revision the build came from; the licenses of everything the app bundles
+follow.
+
+Bundle IDs, the app group, the `fluxer://` URL scheme, package names and the
+`Fluxer.ipa` file name on the install page don't change. Android builds get the
+same name and launcher, splash and notification icons. See the
+[fork guide](../../fork/README.md) for commands.

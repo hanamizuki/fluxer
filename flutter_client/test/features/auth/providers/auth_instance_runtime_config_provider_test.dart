@@ -43,6 +43,20 @@ class _PendingUsernameInstanceSelector extends InstanceSelector {
   }
 }
 
+// fork: Fluxer's instance picked by name while signed in elsewhere.
+class _PendingOfficialInstanceSelector extends InstanceSelector {
+  @override
+  Future<InstanceSelectorState> build() async {
+    return InstanceSelectorState(
+      instanceUrl: InstanceConstants.defaultInstanceInputUrl,
+      status: InstanceDiscoveryStatus.success,
+      recentInstances: const <RecentInstance>[],
+      requiresDiscovery: false,
+      pendingSnapshot: InstanceConfigSnapshot.officialDefault(),
+    );
+  }
+}
+
 class _ResolvedInstanceSelector extends InstanceSelector {
   @override
   Future<InstanceSelectorState> build() async {
@@ -127,6 +141,33 @@ void main() {
       expect(
         container.read(authInstanceRuntimeConfigProvider).usernameSignIn,
         isTrue,
+      );
+    },
+  );
+
+  // fork
+  test(
+    "doesn't give Fluxer's pending instance the signed-in instance's name",
+    () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          instanceSelectorProvider.overrideWith(
+            _PendingOfficialInstanceSelector.new,
+          ),
+          instanceRuntimeConfigProvider.overrideWithValue(
+            InstanceRuntimeConfig.defaults,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(instanceSelectorProvider.future);
+      container
+          .read(activeInstanceProvider.notifier)
+          .applySnapshot(_usernameSelfHostedPending());
+
+      expect(
+        container.read(authInstanceRuntimeConfigProvider).productName,
+        'Fluxer',
       );
     },
   );

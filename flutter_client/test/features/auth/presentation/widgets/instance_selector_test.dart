@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_selector.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
@@ -17,6 +18,25 @@ class _FixedInstanceSelector extends InstanceSelector {
 
   @override
   Future<InstanceSelectorState> build() async => _state;
+}
+
+// fork: records where the reset button sends the selector.
+class _RecordingInstanceSelector extends _FixedInstanceSelector {
+  _RecordingInstanceSelector(super._state);
+
+  final List<String> calls = <String>[];
+
+  @override
+  Future<bool> connectToUrl(String input) async {
+    calls.add('connect $input');
+    return true;
+  }
+
+  @override
+  Future<bool> resetToOfficialDefault() async {
+    calls.add('reset to Fluxer');
+    return true;
+  }
 }
 
 InstanceSelectorState _officialState({
@@ -35,6 +55,8 @@ InstanceSelectorState _officialState({
 }
 
 void main() {
+  _resetTests();
+
   testWidgets('login entry shows official domain and Change', (tester) async {
     var opened = false;
     await tester.pumpWidget(
@@ -209,6 +231,54 @@ void main() {
     final TextFormField field = tester.widget(find.byType(TextFormField));
     expect(field.controller?.text, InstanceConstants.defaultInstanceInputUrl);
     expect(field.controller?.text.contains('api.fluxer.app'), isFalse);
+  });
+}
+
+// fork: also run with --dart-define=FLUXER_BASE_URL=https://chat.example.com/api,
+// like a build from fork/ios-ota.sh, which opens on that instance.
+void _resetTests() {
+  testWidgets('reset goes back to the default instance and says which', (
+    tester,
+  ) async {
+    final _RecordingInstanceSelector selector = _RecordingInstanceSelector(
+      const InstanceSelectorState(
+        instanceUrl: 'other.example',
+        status: InstanceDiscoveryStatus.success,
+        recentInstances: <RecentInstance>[],
+        requiresDiscovery: false,
+      ),
+    );
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: [
+          instanceSelectorProvider.overrideWith(() => selector),
+          activeInstanceProvider.overrideWithValue(
+            InstanceConfigSnapshot.officialDefault(),
+          ),
+        ],
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: InstanceSelectorControl(enabled: true),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final bool buildDefault =
+        InstanceConstants.buildDefaultApiBaseUrl.isNotEmpty;
+    expect(
+      testL10n.resetToDefaultInstance,
+      contains(buildDefault ? 'SoloCrew' : 'Fluxer'),
+    );
+    await tester.tap(find.text(testL10n.resetToDefaultInstance));
+    await tester.pumpAndSettle();
+    expect(selector.calls, <String>[
+      if (buildDefault)
+        'connect ${const InstanceEndpointNormalizer().describeApiEndpoint(InstanceConstants.buildDefaultApiBaseUrl)}'
+      else
+        'reset to Fluxer',
+    ]);
   });
 }
 

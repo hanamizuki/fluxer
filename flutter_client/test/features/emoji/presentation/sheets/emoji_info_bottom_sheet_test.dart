@@ -105,7 +105,7 @@ void main() {
 
     expect(find.text(':${entry.primaryName}:'), findsOneWidget);
     expect(
-      find.text(testL10n.emojiInfoDefaultDescription('Fluxer')),
+      find.text(testL10n.emojiInfoDefaultDescription('SoloCrew')),
       findsOneWidget,
     );
   });

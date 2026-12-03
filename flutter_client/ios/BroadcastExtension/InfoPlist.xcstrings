@@ -7,205 +7,205 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مشاركة شاشة Fluxer"
+            "value" : "مشاركة شاشة SoloCrew"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Споделяне на екран във Fluxer"
+            "value" : "Споделяне на екран във SoloCrew"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sdílení obrazovky Fluxer"
+            "value" : "Sdílení obrazovky SoloCrew"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer skærmdeling"
+            "value" : "SoloCrew skærmdeling"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer Bildschirmfreigabe"
+            "value" : "SoloCrew Bildschirmfreigabe"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κοινή χρήση οθόνης Fluxer"
+            "value" : "Κοινή χρήση οθόνης SoloCrew"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer Screen Share"
+            "value" : "SoloCrew Screen Share"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer Screen Share"
+            "value" : "SoloCrew Screen Share"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pantalla compartida de Fluxer"
+            "value" : "Pantalla compartida de SoloCrew"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartir pantalla de Fluxer"
+            "value" : "Compartir pantalla de SoloCrew"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer-näytönjako"
+            "value" : "SoloCrew-näytönjako"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partage d'écran Fluxer"
+            "value" : "Partage d'écran SoloCrew"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שיתוף מסך ב-Fluxer"
+            "value" : "שיתוף מסך ב-SoloCrew"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer स्क्रीन शेयर"
+            "value" : "SoloCrew स्क्रीन शेयर"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer dijeljenje zaslona"
+            "value" : "SoloCrew dijeljenje zaslona"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer képernyőmegosztás"
+            "value" : "SoloCrew képernyőmegosztás"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berbagi Layar Fluxer"
+            "value" : "Berbagi Layar SoloCrew"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Condivisione schermo Fluxer"
+            "value" : "Condivisione schermo SoloCrew"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer画面共有"
+            "value" : "SoloCrew画面共有"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 화면 공유"
+            "value" : "SoloCrew 화면 공유"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer ekrano bendrinimas"
+            "value" : "SoloCrew ekrano bendrinimas"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer skjermdeling"
+            "value" : "SoloCrew skjermdeling"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer-schermdeling"
+            "value" : "SoloCrew-schermdeling"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer – udostępnianie ekranu"
+            "value" : "SoloCrew – udostępnianie ekranu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartilhar tela do Fluxer"
+            "value" : "Compartilhar tela do SoloCrew"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partajare ecran Fluxer"
+            "value" : "Partajare ecran SoloCrew"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Демонстрация экрана Fluxer"
+            "value" : "Демонстрация экрана SoloCrew"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer skärmdelning"
+            "value" : "SoloCrew skärmdelning"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์หน้าจอ Fluxer"
+            "value" : "แชร์หน้าจอ SoloCrew"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer Ekran Paylaşımı"
+            "value" : "SoloCrew Ekran Paylaşımı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Демонстрація екрана Fluxer"
+            "value" : "Демонстрація екрана SoloCrew"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chia sẻ màn hình Fluxer"
+            "value" : "Chia sẻ màn hình SoloCrew"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 屏幕共享"
+            "value" : "SoloCrew 屏幕共享"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fluxer 螢幕分享"
+            "value" : "SoloCrew 螢幕分享"
           }
         }
       }

@@ -65,28 +65,40 @@ class InstanceRuntimeConfig {
   final bool uniqueUsernames;
   final List<InstanceConnectionProviderSchema> connectionProviders;
 
-  static const InstanceRuntimeConfig defaults = InstanceRuntimeConfig(
-    productName: InstanceConstants.defaultProductName,
-    selfHosted: false,
-    stripeEnabled: true,
-    emailsEnabled: true,
-    voiceEnabled: true,
-    presignedAttachmentUploads: true,
-    gifEnabled: true,
-    blueskyEnabled: true,
-    gifAttributionRequired: false,
-    singleCommunity: false,
-    directMessagesDisabled: false,
-    registrationClosed: false,
-    adminRegistrationUrlsEnabled: false,
-    collectDateOfBirth: true,
+  static const InstanceRuntimeConfig defaults = InstanceRuntimeConfig._defaults(
+    InstanceConstants.defaultProductName,
   );
 
+  // fork: Fluxer's hosted instance before its branding loads. Any other
+  // instance is SoloCrew until it names itself, but a sign-in form for
+  // Fluxer's never carries SoloCrew's name.
+  static const InstanceRuntimeConfig officialDefaults =
+      InstanceRuntimeConfig._defaults('Fluxer');
+
+  const InstanceRuntimeConfig._defaults(String productName)
+    : this(
+        productName: productName,
+        selfHosted: false,
+        stripeEnabled: true,
+        emailsEnabled: true,
+        voiceEnabled: true,
+        presignedAttachmentUploads: true,
+        gifEnabled: true,
+        blueskyEnabled: true,
+        gifAttributionRequired: false,
+        singleCommunity: false,
+        directMessagesDisabled: false,
+        registrationClosed: false,
+        adminRegistrationUrlsEnabled: false,
+        collectDateOfBirth: true,
+      );
+
   factory InstanceRuntimeConfig.fromWellKnown(
-    WellKnownFluxerResponse? response,
-  ) {
+    WellKnownFluxerResponse? response, {
+    bool official = false,
+  }) {
     if (response == null) {
-      return defaults;
+      return official ? officialDefaults : defaults;
     }
     final InstanceBrandingSchema branding = response.appPublic.branding;
     final String productName = branding.productName.trim();

@@ -57,6 +57,19 @@ void main() {
       );
     });
 
+    // fork: SoloCrew is the fallback name, except on Fluxer's own instance.
+    test("names Fluxer's own instance Fluxer before its branding loads", () {
+      expect(InstanceRuntimeConfig.fromWellKnown(null).productName, 'SoloCrew');
+      expect(
+        InstanceRuntimeConfig.fromWellKnown(null, official: true).productName,
+        'Fluxer',
+      );
+      expect(
+        InstanceRuntimeConfig.fromWellKnown(null, official: true).selfHosted,
+        InstanceRuntimeConfig.defaults.selfHosted,
+      );
+    });
+
     test('blocks public register when closed unless a URL code is present', () {
       const InstanceRuntimeConfig closed = InstanceRuntimeConfig(
         productName: 'Acme',

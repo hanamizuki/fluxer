@@ -12,8 +12,12 @@
 # whose login keychain is unlocked: codesign fails over a plain SSH session
 # with errSecInternalComponent.
 #
-# This repository is public, so where to publish comes from a private env file,
-# FLUXER_FORK_ENV (default ~/Agents/references/fluxer-fork.env). It must define:
+# This repository is public, so our server and where to publish come from a
+# private env file, FLUXER_FORK_ENV (default ~/Agents/references/fluxer-fork.env).
+# It must define:
+#   FLUXER_PUBLIC_URL           our instance's https origin, without a trailing slash;
+#                               the app opens on it (also with --no-publish)
+# and to publish:
 #   fluxer_remote "<command>"   runs <command> on the install page's host, stdin passed through
 #   FLUXER_OTA_DIR              the page's folder there, relative to the user's home
 #   FLUXER_OTA_URL              the page's https address, without a trailing slash
@@ -28,12 +32,16 @@ elif [[ -n "${1:-}" ]]; then
   echo "usage: fork/ios-ota.sh [--no-publish]" >&2
   exit 64
 fi
+env_file="${FLUXER_FORK_ENV:-$HOME/Agents/references/fluxer-fork.env}"
+# shellcheck source=/dev/null
+source "$env_file"
+: "${FLUXER_PUBLIC_URL:?set it in $env_file}"
 if ((publish)); then
-  env_file="${FLUXER_FORK_ENV:-$HOME/Agents/references/fluxer-fork.env}"
-  # shellcheck source=/dev/null
-  source "$env_file"
   : "${FLUXER_OTA_DIR:?set it in $env_file}" "${FLUXER_OTA_URL:?set it in $env_file}"
 fi
+
+# An upstream pull can bring back "Fluxer" in permission prompts and Siri text; stop before the slow part.
+python3 ../fork/ios-brand-strings.py --check
 
 # The native build hooks run cargo. Homebrew's rustup is keg-only, so its cargo isn't on PATH by default.
 command -v cargo >/dev/null || PATH="$(brew --prefix rustup)/bin:$PATH"
@@ -48,10 +56,13 @@ flutter pub get
 dart run build_runner build
 
 # iOS only replaces an installed app when the build number goes up, and a timestamp always does.
+# FLUXER_BASE_URL makes a fresh install open on our server instead of Fluxer's. <origin>/api is the
+# API base our instance announces in /.well-known/fluxer (api_client), as a self-hosted one does.
 build_number="$(date +%Y%m%d.%H%M)"
 flutter build ios --release --flavor stable \
   --dart-define-from-file=tool/dart_defines/stable.json \
   --dart-define="SOLOCREW_SOURCE_URL=https://github.com/hanamizuki/solocrew-fluxer/tree/$(git rev-parse HEAD)" \
+  --dart-define="FLUXER_BASE_URL=${FLUXER_PUBLIC_URL}/api" \
   --build-number="$build_number"
 
 app=build/ios/iphoneos/Runner.app
@@ -87,7 +98,7 @@ cat >"$out/manifest.plist" <<EOF
         <key>bundle-identifier</key><string>${bundle_id}</string>
         <key>bundle-version</key><string>${version}</string>
         <key>kind</key><string>software</string>
-        <key>title</key><string>Fluxer</string>
+        <key>title</key><string>SoloCrew</string>
       </dict>
     </dict>
   </array>

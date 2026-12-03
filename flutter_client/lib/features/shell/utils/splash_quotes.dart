@@ -108,7 +108,10 @@ const List<SplashQuote> _baseSplashQuotes = <SplashQuote>[
 ];
 
 List<SplashQuote> buildSplashQuotes() {
-  final List<SplashQuote> quotes = List<SplashQuote>.from(_baseSplashQuotes);
+  // fork: SoloCrew skips the quotes about Fluxer rather than put words in their authors' mouths.
+  final List<SplashQuote> quotes = _baseSplashQuotes
+      .where((SplashQuote quote) => !quote.text.contains('Fluxer'))
+      .toList();
   quotes.add(
     SplashQuote(
       text:

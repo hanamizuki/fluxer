@@ -13,7 +13,7 @@ import 'package:flutter_localizations/src/l10n/generated_date_localizations.dart
     as date_localizations;
 import 'package:flutter_localizations/src/utils/date_localizations.dart'
     show loadDateIntlDataIfNotLoaded;
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/l10n/solocrew_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:intl/date_symbol_data_custom.dart';
 import 'package:intl/date_symbols.dart';
@@ -72,7 +72,7 @@ class _EnglishBackedLocalizationsDelegate<T> extends LocalizationsDelegate<T> {
 
 const List<LocalizationsDelegate<dynamic>>
 fluxerLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
-  FluxerLocalizations.delegate,
+  soloCrewLocalizationsDelegate,
   ...GlobalMaterialLocalizations.delegates,
   GlobalMaterialLocalizations.delegate,
   _EnglishBackedLocalizationsDelegate<MaterialLocalizations>(

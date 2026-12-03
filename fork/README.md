@@ -75,6 +75,21 @@ upstream merges stay clean. Today they are:
   - `fork: light up a held message before its menu opens`.
   - `fork: Discord-width bottom sheets on large touch screens`.
   - `fork: keep the screen still behind narrowed sheets`.
+  - SoloCrew branding ([spec](../docs/spec/solocrew-mobile.md)): the iOS app's
+    name (`Info.plist`), icon (`ios/Runner/AppIcon.icon`, the same file as
+    `fork/macos/AppIcon.icon`), launch logo and CallKit mark; the share and
+    screen-share extensions' names, permission prompts, Siri and Shortcuts text
+    in every language (`fork/ios-brand-strings.py`);
+    `InstanceConstants.defaultProductName` and the built-in symbol and
+    placeholder wordmark, drawn from `fork/branding`; Fluxer's hosted instance
+    called Fluxer until its branding loads, so its sign-in form never says
+    SoloCrew; signing out of the last account and the instance picker's reset
+    going back to the build's default instance (`FLUXER_BASE_URL`, our server in
+    builds from `fork/ios-ota.sh`); messages that hardcode Fluxer as the app's
+    name, rebranded where they load (`lib/l10n/solocrew_localizations.dart`);
+    the app icon picker hidden, since its icons are Fluxer artwork, and an
+    alternate icon a phone still shows replaced on start
+    (`resetAlternateAppIcon`); the same name and icons on Android.
 
 Host names, addresses and paths of our machines never go into this public
 repository. The scripts read them from a private env file (`FLUXER_FORK_ENV`,
@@ -195,6 +210,18 @@ upstream's side and make the same edits again (`git show` on that commit lists
 them); upstream changes `project.pbxproj` often. Build and try the result
 (below) before merging the pull request.
 
+Then make sure the app still says SoloCrew, and commit what that changes to the
+sync branch and push it, so the pull request and the build from it have it.
+`fork/ios-brand-strings.py` puts SoloCrew into the iOS permission prompts, Siri
+and Shortcuts text and the share and screen-share extensions' names that
+upstream added or changed (`fork/ios-ota.sh` won't build until it has); when one
+of the String Catalogs (`*.xcstrings` under `ios/`) conflicts, keep upstream's
+side and run it. In `flutter_client/`,
+`flutter test test/l10n/solocrew_localizations_test.dart` fails when upstream
+added an in-app message that says Fluxer: add it to the mixin in
+`lib/l10n/solocrew_localizations.dart` and the test if it means this app, or to
+the test's list of kept messages if it names one of Fluxer's own services.
+
 ## Build and publish
 
 ```sh
@@ -210,6 +237,13 @@ treats every build as an update), checks the signature, zips `Runner.app`
 into `Fluxer.ipa`, writes `manifest.plist`, and swaps both into the install
 page's folder. The previous IPA stays there as `Fluxer.prev.ipa`; to roll
 back, move it back to `Fluxer.ipa` and install again.
+
+The app opens on our server. The script reads its https origin,
+`FLUXER_PUBLIC_URL`, from the private env file (`FLUXER_FORK_ENV`, as below),
+with and without `--no-publish`, and builds the app with `<origin>/api`, the
+API address our instance announces, as its default instance (`FLUXER_BASE_URL`).
+Publishing also needs `fluxer_remote`, `FLUXER_OTA_DIR` and `FLUXER_OTA_URL`
+from that file.
 
 It needs a Mac with Xcode signed in to team `Q9DF4CGJX3` (the development
 profile must list the phone), flutter, cocoapods, rustup (the 1.98.1

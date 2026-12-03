@@ -3,6 +3,7 @@ import 'package:flutter_callkit_incoming/entities/call_kit_params.dart';
 import 'package:flutter_callkit_incoming/entities/ios_params.dart';
 import 'package:flutter_callkit_incoming/entities/notification_params.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_ring.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_display_info.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
@@ -32,7 +33,7 @@ CallKitParams buildVoiceCallKitParams({
   return CallKitParams(
     id: callKitId,
     nameCaller: display.nameCaller,
-    appName: 'Fluxer',
+    appName: InstanceConstants.defaultProductName,
     avatar: display.avatar,
     handle: display.handle,
     type: kVoiceCallKitAudioType,
@@ -99,7 +100,7 @@ CallKitParams buildIncomingCallRingParams({
   return CallKitParams(
     id: callKitId,
     nameCaller: display.nameCaller,
-    appName: 'Fluxer',
+    appName: InstanceConstants.defaultProductName,
     avatar: display.avatar,
     handle: display.handle,
     type: kVoiceCallKitAudioType,
