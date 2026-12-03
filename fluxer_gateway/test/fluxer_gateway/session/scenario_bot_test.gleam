@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import fluxer_gateway/core/raw_json
 import fluxer_gateway/session/control
 import gleam/dynamic/decode
 import gleam/int
@@ -70,6 +71,46 @@ pub fn bot_guild_creates_replay_on_resume_test() {
   fake_guild.crash(a)
   fake_guild.crash(b)
   fake_guild.crash(c)
+}
+
+// A member as the guild sends it, from a live Guild Create. A bot's Ready goes out before any guild
+// answers (ReadyDeadline), so its first Guild Create keeps whole member users, which Discord
+// client libraries need.
+fn member_json(user: Int) -> String {
+  "{\"user\":{\"id\":\""
+  <> int.to_string(user)
+  <> "\",\"username\":\"alice\",\"discriminator\":\"0001\",\"global_name\":\"Alice\",\"avatar\":null,\"avatar_color\":null,\"bot\":false,\"flags\":0},\"nick\":null,\"avatar\":null,\"banner\":null,\"accent_color\":null,\"roles\":[],\"joined_at\":\"2026-12-03T16:44:40.016Z\",\"mute\":false,\"deaf\":false,\"communication_disabled_until\":null,\"flags\":0}"
+}
+
+pub fn bot_first_guild_create_keeps_member_users_test() {
+  let guild = h.unique_user()
+  let bot = h.unique_user()
+  let body =
+    "{\"id\":\""
+    <> int.to_string(guild)
+    <> "\",\"name\":\"g\",\"members\":["
+    <> member_json(bot)
+    <> "]}"
+  let a =
+    fake_guild.start(
+      guild,
+      fake_guild.AcceptWith(raw_json.wrap(<<body:utf8>>)),
+    )
+  use <- h.with_api(h.session_api(h.session_data(bot, True, [guild])))
+  let socket = h.fake_socket()
+  let assert Ok(ref) = h.start_session(h.identify("tok-bot-members"), socket)
+  let assert Ok(Frame(_, "GUILD_CREATE", burst)) =
+    h.await_event(socket, "GUILD_CREATE", 2000)
+  decode.run(
+    burst,
+    decode.at(
+      ["members"],
+      decode.list(decode.at(["user", "username"], decode.string)),
+    ),
+  )
+  |> should.equal(Ok(["alice"]))
+  h.terminate(ref)
+  fake_guild.crash(a)
 }
 
 pub fn bot_guild_creates_carry_discord_guild_fields_test() {
