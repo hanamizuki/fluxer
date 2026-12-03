@@ -7981,6 +7981,50 @@
 				"security": [{"sessionToken": []}, {"botToken": []}]
 			}
 		},
+		"/gateway": {
+			"get": {
+				"operationId": "get_gateway",
+				"summary": "Get gateway URL",
+				"tags": ["Gateway"],
+				"responses": {
+					"200": {
+						"description": "Success",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/GatewayResponse"}}}
+					},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"description": "Retrieves the WebSocket URL of the gateway without authentication. Discord client libraries that read the URL from this endpoint before connecting need it."
+			}
+		},
 		"/gateway/bot": {
 			"get": {
 				"operationId": "get_gateway_bot",
@@ -36721,6 +36765,12 @@
 					}
 				},
 				"required": ["url", "shards", "session_start_limit"],
+				"additionalProperties": false
+			},
+			"GatewayResponse": {
+				"type": "object",
+				"properties": {"url": {"type": "string", "description": "WebSocket URL to connect to the gateway"}},
+				"required": ["url"],
 				"additionalProperties": false
 			},
 			"ExperimentAssignmentsResponse": {
