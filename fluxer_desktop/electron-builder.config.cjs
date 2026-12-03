@@ -1765,11 +1765,15 @@ module.exports = {
 				'128x128.png',
 				'256x256.png',
 				'512x512.png',
-				'FluxerTrayTemplate.png',
-				'FluxerTrayTemplate@2x.png',
 				'icon.ico',
 				'icon.png',
 			],
+		},
+		{
+			// fork: our own menu bar icon on the SoloCrew Mac app
+			from: soloCrewMac ? '../fork/macos/tray/' : `build_resources/${iconDir}/`,
+			to: 'icons',
+			filter: ['FluxerTrayTemplate.png', 'FluxerTrayTemplate@2x.png'],
 		},
 		{
 			from: `build_resources/${iconDir}/badges/`,
@@ -1883,13 +1887,13 @@ module.exports = {
 			},
 		],
 		extendInfo: {
-			NSMicrophoneUsageDescription: 'Fluxer needs access to your microphone to enable voice chat features.',
-			NSCameraUsageDescription: 'Fluxer needs access to your camera to enable video chat features.',
-			NSAppleEventsUsageDescription: 'Fluxer needs access to Apple Events for automation features.',
-			NSScreenCaptureUsageDescription: 'Fluxer captures the screen or window you choose to share.',
+			// fork: the permission prompts name the app (SoloCrew on our Mac build)
+			NSMicrophoneUsageDescription: `${channel.productName} needs access to your microphone to enable voice chat features.`,
+			NSCameraUsageDescription: `${channel.productName} needs access to your camera to enable video chat features.`,
+			NSAppleEventsUsageDescription: `${channel.productName} needs access to Apple Events for automation features.`,
+			NSScreenCaptureUsageDescription: `${channel.productName} captures the screen or window you choose to share.`,
 			CFBundleIconName: 'AppIcon',
-			NSLocalNetworkUsageDescription:
-				'Fluxer needs local network access to reach a Fluxer instance you host on your own network. It never scans your network or connects to devices you have not pointed it at.',
+			NSLocalNetworkUsageDescription: `${channel.productName} needs local network access to reach a ${channel.productName} instance you host on your own network. It never scans your network or connects to devices you have not pointed it at.`,
 		},
 	},
 	dmg: {
