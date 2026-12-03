@@ -25,10 +25,10 @@ import {inputValidationErrorFromZodIssues} from '@app/api/Validator';
 import {MAX_ATTACHMENTS_PER_MESSAGE} from '@fluxer/constants/src/LimitConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
-import type {
-	ClientAttachmentReferenceRequest,
+import {
+	type ClientAttachmentReferenceRequest,
 	ClientAttachmentRequest,
-	ClientUploadedAttachmentRequest,
+	type ClientUploadedAttachmentRequest,
 } from '@fluxer/schema/src/domains/message/AttachmentSchemas';
 import type {Context} from 'hono';
 import type {z} from 'zod';
@@ -110,8 +110,9 @@ function nameAttachmentsAfterFiles(payload: unknown, files: Array<StoredMultipar
 			if (!attachment || typeof attachment !== 'object' || 'filename' in attachment) {
 				return attachment;
 			}
-			const id = String((attachment as {id?: unknown}).id);
-			const file = files.find((stored) => String(stored.index) === id);
+			// The id as the schema reads it; an id it refuses is left for validation to report.
+			const id = ClientAttachmentRequest.shape.id.safeParse((attachment as {id?: unknown}).id);
+			const file = id.success ? files.find((stored) => stored.index === id.data) : undefined;
 			return file ? {...attachment, filename: file.filename} : attachment;
 		}),
 	};
