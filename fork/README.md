@@ -8,6 +8,10 @@ the desktop app are this repository, a fork of
 [fluxerapp/flutter_client](https://github.com/fluxerapp/flutter_client), which
 upstream keeps in its own repository.
 
+Builds link to the exact source revision. To build the mobile client from that
+revision, check it out and run `git submodule update --init flutter_client/dart_sdk flutter_client/fluxer`
+to fetch its two pinned dependencies.
+
 ## Branches
 
 | Branch | What it is |
@@ -231,7 +235,6 @@ Choose the destination before implementation. Dogfood-only changes start at `ori
 - **Server:** branch from `upstream/main`, put only the change there, push the
   branch here and open the pull request against `fluxerapp/fluxer`.
 - **App:** GitHub only takes pull requests from a fork of the same repository.
-  Fork `fluxerapp/flutter_client` when needed (`gh repo fork
-  fluxerapp/flutter_client --clone=false`), then move the change over with
+  Use the existing `hanamizuki/flutter_client` fork for submission. Move the change over with
   `git format-patch --relative=flutter_client <commit>` and `git am` on a branch
   from upstream `canary`.
