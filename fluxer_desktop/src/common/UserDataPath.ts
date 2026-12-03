@@ -72,9 +72,12 @@ function resolveUserDataPaths(channel: BuildChannel): {
 	base: string;
 	portable: boolean;
 } {
-	const directoryName = IS_OFFLINE_BUILD
-		? `${channelStorageDirectoryMap[channel]}-distro`
-		: channelStorageDirectoryMap[channel];
+	const directoryName =
+		process.platform === 'darwin' && channel === 'stable'
+			? 'SoloCrew'
+			: IS_OFFLINE_BUILD
+				? `${channelStorageDirectoryMap[channel]}-distro`
+				: channelStorageDirectoryMap[channel];
 	const portable = detectPortableMode();
 	if (portable) {
 		const base = path.join(getPortableBasePath(), directoryName);

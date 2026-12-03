@@ -92,17 +92,24 @@ export const ClientInfo = observer(() => {
 		TextCopyCommands.copy(i18n, formatClientBuildInfo(clientInfo, {unknownLabel}));
 	};
 	return (
-		<Tooltip text={i18n._(CLICK_TO_COPY_DESCRIPTOR)} data-flx="app.client-info.tooltip">
-			<FocusRing data-flx="app.client-info.focus-ring">
-				<button type="button" onClick={onClick} className={styles.button} data-flx="app.client-info.button.click">
-					{desktopBuildLabel && <span data-flx="app.client-info.span">{desktopBuildLabel}</span>}
-					<span data-flx="app.client-info.span--2">{buildLabel}</span>
-					<span data-flx="app.client-info.span--4">
-						{browserName} {browserVersion}
-					</span>
-					<span data-flx="app.client-info.span--5">{osDescription}</span>
-				</button>
-			</FocusRing>
-		</Tooltip>
+		<>
+			<Tooltip text={i18n._(CLICK_TO_COPY_DESCRIPTOR)} data-flx="app.client-info.tooltip">
+				<FocusRing data-flx="app.client-info.focus-ring">
+					<button type="button" onClick={onClick} className={styles.button} data-flx="app.client-info.button.click">
+						{desktopBuildLabel && <span data-flx="app.client-info.span">{desktopBuildLabel}</span>}
+						<span data-flx="app.client-info.span--2">{buildLabel}</span>
+						<span data-flx="app.client-info.span--4">
+							{browserName} {browserVersion}
+						</span>
+						<span data-flx="app.client-info.span--5">{osDescription}</span>
+					</button>
+				</FocusRing>
+			</Tooltip>
+			{import.meta.env.SOLOCREW_SOURCE_URL && (
+				<a href={import.meta.env.SOLOCREW_SOURCE_URL} target="_blank" rel="noreferrer">
+					SoloCrew source code
+				</a>
+			)}
+		</>
 	);
 });

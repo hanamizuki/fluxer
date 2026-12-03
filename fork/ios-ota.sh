@@ -51,6 +51,7 @@ dart run build_runner build
 build_number="$(date +%Y%m%d.%H%M)"
 flutter build ios --release --flavor stable \
   --dart-define-from-file=tool/dart_defines/stable.json \
+  --dart-define="SOLOCREW_SOURCE_URL=https://github.com/hanamizuki/solocrew-fluxer/tree/$(git rev-parse HEAD)" \
   --build-number="$build_number"
 
 app=build/ios/iphoneos/Runner.app

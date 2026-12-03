@@ -90,6 +90,14 @@ if (linuxRequested) {
 } else {
 	targetPlatform = process.platform;
 }
+const soloCrewMac = targetPlatform === 'darwin' && isStable;
+if (soloCrewMac) {
+	channel.productName = 'SoloCrew';
+	channel.artifactProductName = 'SoloCrew';
+	channel.appId = 'tw.hanamizuki.solocrew.desktop';
+	channel.protocolScheme = 'solocrew';
+}
+const macIconDir = soloCrewMac ? '../fork/macos/_compiled' : `build_resources/${channel.iconDirectory}/_compiled`;
 const isLinuxBuild = targetPlatform === 'linux';
 const customLinuxElectron =
 	isLinuxBuild && process.env.FLUXER_ELECTRON_DIST?.trim() ? require('./scripts/custom-electron.cjs') : null;
@@ -1769,7 +1777,7 @@ module.exports = {
 			filter: ['**/*'],
 		},
 		...(targetPlatform === 'darwin'
-			? [{from: `build_resources/${iconDir}/_compiled/Assets.car`, to: 'Assets.car'}]
+			? [{from: `${macIconDir}/Assets.car`, to: 'Assets.car'}]
 			: []),
 	],
 	asar: {
@@ -1851,7 +1859,7 @@ module.exports = {
 			x64ArchFiles: '**/@fluxer/**/*.node',
 		},
 		minimumSystemVersion: macOSMinimumSystemVersion,
-		icon: `build_resources/${iconDir}/_compiled/AppIcon.icns`,
+		icon: `${macIconDir}/AppIcon.icns`,
 		darkModeSupport: true,
 		notarize: channel.notarize,
 		sign: {

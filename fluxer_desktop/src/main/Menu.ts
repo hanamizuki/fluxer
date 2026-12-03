@@ -239,7 +239,7 @@ function buildTemplate(): Array<MenuItemConstructorOptions> {
 			{
 				label: t('desktop.appMenu.github'),
 				click: async () => {
-					await openExternalDeduped('https://github.com/fluxerapp/fluxer');
+					await openExternalDeduped(process.env.SOLOCREW_SOURCE_URL || 'https://github.com/fluxerapp/fluxer');
 				},
 			},
 			{type: 'separator'},

@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 Future<void> showAppLicensePackageSheet(
   BuildContext context, {
@@ -131,6 +132,15 @@ class _AppLicensesList extends StatelessWidget {
       children: [
         FluxerMenuGroup(
           children: [
+            if (const String.fromEnvironment('SOLOCREW_SOURCE_URL') != '')
+              FluxerBottomSheetSubmenuItem(
+                label: 'SoloCrew source code',
+                onTap: () => launchUrl(
+                  Uri.parse(
+                    const String.fromEnvironment('SOLOCREW_SOURCE_URL'),
+                  ),
+                ),
+              ),
             for (final String packageName in data.packages)
               FluxerBottomSheetSubmenuItem(
                 label: packageName,
