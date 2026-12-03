@@ -4,7 +4,7 @@ import type {GuildID, UserID} from '@app/api/BrandedTypes';
 import {mapGuildMemberToResponse} from '@app/api/guild/GuildModel';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
-import type {RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
+import {createRequestCache, type RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {GuildMember} from '@app/api/models/GuildMember';
 
 export class GuildMemberEventService {
@@ -48,7 +48,8 @@ export class GuildMemberEventService {
 		await this.gatewayService.dispatchGuild({
 			guildId,
 			event: 'GUILD_MEMBER_REMOVE',
-			data: {user: {id: userId.toString()}},
+			// The whole public user, as Discord sends it: discord.py stops its client on a user without a username.
+			data: {user: await this.userCacheService.getUserPartialResponse(userId, createRequestCache())},
 		});
 	}
 }

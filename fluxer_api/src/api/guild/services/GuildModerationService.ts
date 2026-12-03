@@ -15,7 +15,7 @@ import {emitGuildMemberBanned, emitGuildMemberUnbanned} from '@app/api/infrastru
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
 import {Logger} from '@app/api/Logger';
-import type {RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
+import {createRequestCache, type RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {Guild} from '@app/api/models/Guild';
 import type {GuildBan} from '@app/api/models/GuildBan';
 import type {GuildMember} from '@app/api/models/GuildMember';
@@ -201,7 +201,8 @@ export class GuildModerationService {
 			event: 'GUILD_BAN_ADD',
 			data: {
 				guild_id: guildId.toString(),
-				user: {id: targetId.toString()},
+				// The whole public user, as Discord sends it in ban and member removal events.
+				user: await this.userCacheService.getUserPartialResponse(targetId, createRequestCache()),
 			},
 		});
 		await onGuildBanAdded({guildId, targetUserId: targetId, targetIp, gateway: this.gatewayService});
@@ -288,7 +289,7 @@ export class GuildModerationService {
 			event: 'GUILD_BAN_REMOVE',
 			data: {
 				guild_id: guildId.toString(),
-				user: {id: targetId.toString()},
+				user: await this.userCacheService.getUserPartialResponse(targetId, createRequestCache()),
 			},
 		});
 	}
@@ -328,7 +329,7 @@ export class GuildModerationService {
 		await this.gatewayService.dispatchGuild({
 			guildId,
 			event: 'GUILD_MEMBER_REMOVE',
-			data: {user: {id: userId.toString()}},
+			data: {user: await this.userCacheService.getUserPartialResponse(userId, createRequestCache())},
 		});
 	}
 }

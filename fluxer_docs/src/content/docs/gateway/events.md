@@ -553,7 +553,7 @@ A user is no longer a member of a guild. Fluxer also sends a [Thread Members Upd
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the user left |
-| user | object | The user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The user who left or was removed; only `id` when the account was deleted or the user was an application's bot removed with it |
 
 ### <span id="guild-members-chunk"></span>GUILD_MEMBERS_CHUNK
 
@@ -621,7 +621,7 @@ A user was banned.
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the ban was created in |
-| user | object | The banned user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The banned user |
 
 ### <span id="guild-ban-remove"></span>GUILD_BAN_REMOVE
 
@@ -630,7 +630,7 @@ A ban was removed.
 | Field | Type | Description |
 | --- | --- | --- |
 | guild_id | snowflake | Guild the ban was removed from |
-| user | object | The unbanned user, with `id` only |
+| user | [partial user](/http-api/users/#partial-user-object) object | The unbanned user |
 
 ### <span id="presence-update"></span>PRESENCE_UPDATE
 
