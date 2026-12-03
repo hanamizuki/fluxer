@@ -51,6 +51,9 @@ function toParsedEmoji(reaction: MessageReaction): ParsedEmoji {
 	return {id: reaction.emojiId.toString(), name: reaction.emojiName, animated: reaction.isEmojiAnimated};
 }
 
+// Discord client libraries require these on reaction events; Fluxer has only normal reactions.
+const DISCORD_REACTION_FIELDS = {type: 0, burst: false} as const;
+
 export class MessageReactionService {
 	private async assertReactionRemovalAllowed(authChannel: AuthenticatedChannel, messageId: MessageID): Promise<void> {
 		const {channel, guild} = authChannel;
@@ -443,6 +446,7 @@ export class MessageReactionService {
 				emoji: params.emoji,
 				user_id: params.userId.toString(),
 				session_id: params.sessionId,
+				...DISCORD_REACTION_FIELDS,
 			},
 		});
 	}
@@ -464,6 +468,7 @@ export class MessageReactionService {
 				emoji: params.emoji,
 				user_id: params.userId.toString(),
 				session_id: params.sessionId,
+				...DISCORD_REACTION_FIELDS,
 			},
 		});
 	}

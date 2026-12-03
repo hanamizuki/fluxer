@@ -742,6 +742,8 @@ A user reacted to a message.
 | guild_id? | snowflake | Guild the channel belongs to |
 | member? | [guild member](/http-api/guild-members/#guild-member-object) object | The reacting user's member object, in a guild channel |
 | session_id? | string | The session that made the request, in a private channel |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 #### Reaction emoji object
 
@@ -785,6 +787,8 @@ A user's reaction was removed.
 | guild_id? | snowflake | Guild the channel belongs to |
 | member? | [guild member](/http-api/guild-members/#guild-member-object) object | The user's member object, in a guild channel |
 | session_id? | string | The session that made the request, in a private channel |
+| type | integer | Always `0`, a normal reaction, for Discord client libraries |
+| burst | boolean | Always `false`, for Discord client libraries |
 
 ### <span id="message-reaction-remove-all"></span>MESSAGE_REACTION_REMOVE_ALL
 
