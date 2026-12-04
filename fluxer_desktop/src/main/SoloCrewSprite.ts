@@ -168,7 +168,20 @@ async function resolveToolchain(): Promise<Toolchain> {
 		SoloCrewTool,
 		string | null
 	>;
-	return {shell, path: searchPath, tools};
+	lastToolchain = {at: Date.now(), toolchain: {shell, path: searchPath, tools}};
+	return lastToolchain.toolchain;
+}
+
+const STATUS_PROBE_TTL_MS = 60_000;
+let lastToolchain: {readonly at: number; readonly toolchain: Toolchain} | null = null;
+
+/** Status polls reuse a recent probe rather than start a login shell every few seconds. */
+async function recentToolchain(): Promise<Toolchain> {
+	const recent = lastToolchain;
+	if (recent !== null && Date.now() - recent.at < STATUS_PROBE_TTL_MS && recent.toolchain.tools.tmux !== null) {
+		return recent.toolchain;
+	}
+	return resolveToolchain();
 }
 
 function toolEnvironment(toolchain: Toolchain, claudeConfig: string): NodeJS.ProcessEnv {
@@ -305,7 +318,7 @@ async function readStatus(toolchain: Toolchain, target: TmuxTarget): Promise<Sol
 }
 
 export async function spriteStatus(target: TmuxTarget): Promise<SoloCrewStatus> {
-	return readStatus(await resolveToolchain(), target);
+	return readStatus(await recentToolchain(), target);
 }
 
 export async function stopSprite(target: TmuxTarget): Promise<SoloCrewStatus> {
