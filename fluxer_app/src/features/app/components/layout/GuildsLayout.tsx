@@ -93,6 +93,7 @@ import {useLocation} from '@app/features/platform/components/router/RouterReact'
 import {Platform} from '@app/features/platform/types/Platform';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
 import ReadStates from '@app/features/read_state/state/ReadStates';
+import {hasSoloCrewSettings, SoloCrewSettingsButton} from '@app/features/solocrew/components/SoloCrewSettingsButton';
 import {getRemScaleForDocument} from '@app/features/theme/layout/RemFromPx';
 import type {VerticalEdge} from '@app/features/ui/AxisOrientation';
 import * as DimensionCommands from '@app/features/ui/commands/DimensionCommands';
@@ -197,6 +198,7 @@ type GuildNavigationRow =
 	| (NavigationRow & {readonly kind: 'visiting-guild'; readonly guild: Guild})
 	| (NavigationRow & {readonly kind: 'discovery'})
 	| (NavigationRow & {readonly kind: 'add-guild'})
+	| (NavigationRow & {readonly kind: 'solocrew-settings'})
 	| (NavigationRow & {readonly kind: 'download'})
 	| (NavigationRow & {readonly kind: 'help'});
 
@@ -351,6 +353,15 @@ function createGuildNavigationRows({
 			focusTargetIdentity: 'add-guild',
 		});
 	}
+	// fork: SoloCrew's settings, next to the add-community button, in the macOS app only
+	if (hasSoloCrewSettings()) {
+		rows.push({
+			kind: 'solocrew-settings',
+			key: 'solocrew-settings',
+			focusable: true,
+			focusTargetIdentity: 'solocrew-settings',
+		});
+	}
 	if (visibility.downloadVisible) {
 		rows.push({
 			kind: 'download',
@@ -375,6 +386,7 @@ function hasGapAfterGuildNavigationRow(row: GuildNavigationRow, nextRow: GuildNa
 		case 'fluxer':
 		case 'discovery':
 		case 'add-guild':
+		case 'solocrew-settings':
 		case 'download':
 			return true;
 		case 'favorites':
@@ -2129,6 +2141,8 @@ const GuildList = observer(() => {
 				return <DiscoveryButton data-flx="app.guilds-layout.render-guild-navigation-row.discovery-button" />;
 			case 'add-guild':
 				return <AddGuildButton data-flx="app.guilds-layout.render-guild-navigation-row.add-guild-button" />;
+			case 'solocrew-settings':
+				return <SoloCrewSettingsButton data-flx="app.guilds-layout.render-guild-navigation-row.solocrew-settings" />;
 			case 'download':
 				return <DownloadButton data-flx="app.guilds-layout.render-guild-navigation-row.download-button" />;
 			case 'help':

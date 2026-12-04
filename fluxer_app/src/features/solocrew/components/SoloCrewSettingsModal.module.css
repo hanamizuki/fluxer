@@ -1,0 +1,117 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.heading {
+	margin: 0.25rem 0 0;
+	color: var(--text-primary);
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.description {
+	margin: 0;
+	color: var(--text-primary-muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.problem {
+	margin: 0;
+	color: var(--status-danger);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.row .heading {
+	margin: 0;
+}
+
+.choice {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.path {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--text-primary);
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+}
+
+.command {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	border-radius: 0.375rem;
+	background-color: var(--background-secondary);
+	padding: 0.5rem 0.75rem;
+}
+
+.commandText {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--text-primary);
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	user-select: text;
+}
+
+.lastLines {
+	margin: 0;
+	max-height: 12rem;
+	overflow: auto;
+	border-radius: 0.375rem;
+	background-color: var(--background-secondary);
+	padding: 0.5rem 0.75rem;
+	color: var(--text-primary);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	white-space: pre-wrap;
+	user-select: text;
+}
+
+.dot {
+	flex: none;
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 50%;
+	background-color: var(--text-tertiary);
+}
+
+.running {
+	background-color: var(--accent-success);
+}
+
+.waiting {
+	background-color: var(--status-warning);
+}
+
+.failed {
+	background-color: var(--status-danger);
+}
+
+.stopped {
+	background-color: var(--text-tertiary);
+}

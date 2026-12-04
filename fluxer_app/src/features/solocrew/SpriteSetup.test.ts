@@ -1,0 +1,340 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import assert from 'node:assert/strict';
+import {describe, it} from 'node:test';
+import {HttpError} from '@app/features/platform/types/EndpointError';
+import {
+	belongsElsewhere,
+	postWhile,
+	type SpritePost,
+	SpriteSaveError,
+	type SpriteSetupRequest,
+	setUpSprite,
+	spriteApiUrl,
+} from '@app/features/solocrew/SpriteSetup';
+import {SpriteSetupState} from '@app/features/solocrew/SpriteSetupState';
+import type {SoloCrewSprite, SoloCrewSpriteUpdate, SoloCrewState} from '@fluxer/desktop_ipc/src/SoloCrewContract';
+
+const request: SpriteSetupRequest = {
+	claudeConfig: '/Users/someone/.claude',
+	name: 'Sprite',
+	ownerId: '100',
+	ownerName: 'someone',
+	apiUrl: 'https://chat.example.com/api/v10',
+	community: {kind: 'new', name: 'SoloCrew'},
+	skipPermissions: false,
+};
+
+/** Records each update the way the Mac app merges it; the token only flips hasToken. */
+function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
+	let sprite: SoloCrewSprite | null = null;
+	const saved: Array<SoloCrewSpriteUpdate> = [];
+	let starts = 0;
+	return {
+		saved,
+		get starts() {
+			return starts;
+		},
+		start: async () => {
+			starts += 1;
+			return {
+				state: 'running' as const,
+				lastLines: null,
+				attachCommand: 'tmux attach -t solocrew:sprite',
+				problem: null,
+				reason: null,
+				runningWithoutAsking: false,
+			};
+		},
+		get sprite() {
+			return sprite;
+		},
+		saveSprite: async (update: SoloCrewSpriteUpdate): Promise<SoloCrewState> => {
+			if (failOn?.(update)) throw new Error('disk full');
+			saved.push(update);
+			const {token, ...fields} = update;
+			const base: SoloCrewSprite = sprite ?? {
+				name: 'Sprite',
+				claudeConfig: fields.claudeConfig ?? '',
+				applicationId: null,
+				botId: null,
+				guildId: null,
+				guildCreated: false,
+				channelId: null,
+				ownerId: null,
+				ownerName: null,
+				apiUrl: null,
+				skipPermissions: false,
+				hasToken: false,
+			};
+			sprite = {...base, ...fields, hasToken: base.hasToken || token !== undefined};
+			return {workspace: '/Users/someone/SoloCrew', claudeConfigs: [], sprite};
+		},
+	};
+}
+
+/** Answers like the API, recording each request: shapes as in fluxer_api's BotTestUtils. */
+function fakeServer(options: {botAlreadyInGuild?: boolean; failChannelOnce?: boolean; failConsent?: boolean} = {}) {
+	const requests: Array<{path: string; body: Record<string, unknown>}> = [];
+	let failChannel = options.failChannelOnce ?? false;
+	let guilds = 300;
+	const post: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+		requests.push({path, body});
+		if (path === '/oauth2/applications') {
+			return {id: '200', bot: {id: '200', token: 'MjAw.bot-token.for-tests-only'}} as T;
+		}
+		if (path === '/guilds') return {id: String(guilds++)} as T;
+		if (path === '/oauth2/authorize/consent') {
+			if (options.failConsent)
+				throw new HttpError({method: 'POST', path, status: 403, body: {code: 'MISSING_PERMISSIONS'}});
+			if (options.botAlreadyInGuild) {
+				throw new HttpError({method: 'POST', path, status: 400, body: {code: 'BOT_ALREADY_IN_GUILD'}});
+			}
+			return {redirect_to: 'https://chat.example.com/oauth2/authorized'} as T;
+		}
+		if (path === '/guilds/300/channels' || path === '/guilds/301/channels') {
+			if (failChannel) {
+				failChannel = false;
+				throw new HttpError({method: 'POST', path, status: 500});
+			}
+			return {id: '400'} as T;
+		}
+		throw new Error(`unexpected request ${path}`);
+	};
+	return {post, requests};
+}
+
+describe('setUpSprite', () => {
+	it('creates the bot, a community and its channel, with the API’s request shapes', async () => {
+		const desktop = fakeDesktop();
+		const server = fakeServer();
+		const sprite = await setUpSprite(server.post, desktop, request);
+		assert.deepStrictEqual(server.requests, [
+			{path: '/oauth2/applications', body: {name: 'Sprite', redirect_uris: []}},
+			{path: '/guilds', body: {name: 'SoloCrew'}},
+			{
+				path: '/oauth2/authorize/consent',
+				body: {client_id: '200', scope: 'bot', guild_id: '300', permissions: '117824'},
+			},
+			{path: '/guilds/300/channels', body: {name: 'sprite', type: 0}},
+		]);
+		assert.partialDeepStrictEqual(sprite, {
+			applicationId: '200',
+			botId: '200',
+			guildId: '300',
+			channelId: '400',
+			hasToken: true,
+		});
+		assert.deepStrictEqual(desktop.saved[1], {
+			applicationId: '200',
+			botId: '200',
+			token: 'MjAw.bot-token.for-tests-only',
+			ownerId: '100',
+			apiUrl: 'https://chat.example.com/api/v10',
+		});
+		assert.partialDeepStrictEqual(desktop.saved[0], {ownerId: '100', ownerName: 'someone'});
+		assert.partialDeepStrictEqual(desktop.saved[2], {guildId: '300', guildCreated: true});
+	});
+
+	it('uses an existing community without creating one', async () => {
+		const server = fakeServer();
+		await setUpSprite(server.post, fakeDesktop(), {...request, community: {kind: 'existing', guildId: '300'}});
+		assert.ok(!server.requests.some((entry) => entry.path === '/guilds'));
+	});
+
+	it('resumes after a failed channel without a second bot or community', async () => {
+		const desktop = fakeDesktop();
+		const server = fakeServer({failChannelOnce: true});
+		await assert.rejects(setUpSprite(server.post, desktop, request), HttpError);
+		const retry = fakeServer({botAlreadyInGuild: true});
+		const sprite = await setUpSprite(retry.post, desktop, request);
+		assert.deepStrictEqual(
+			retry.requests.map((entry) => entry.path),
+			['/oauth2/authorize/consent', '/guilds/300/channels'],
+		);
+		assert.strictEqual(sprite.channelId, '400');
+	});
+
+	it('moves to another existing community the user picks before the channel exists', async () => {
+		const desktop = fakeDesktop();
+		await assert.rejects(setUpSprite(fakeServer({failChannelOnce: true}).post, desktop, request));
+		const retry = fakeServer();
+		await setUpSprite(retry.post, desktop, {...request, community: {kind: 'existing', guildId: '301'}});
+		assert.deepStrictEqual(
+			retry.requests.map((entry) => entry.path),
+			['/oauth2/authorize/consent', '/guilds/301/channels'],
+		);
+		assert.strictEqual(desktop.sprite?.guildId, '301');
+	});
+
+	it('makes a new community when the user switches to one after an existing one failed', async () => {
+		const desktop = fakeDesktop();
+		const existing = {...request, community: {kind: 'existing', guildId: '350'}} as const;
+		await assert.rejects(setUpSprite(fakeServer({failConsent: true}).post, desktop, existing), HttpError);
+		assert.partialDeepStrictEqual(desktop.sprite, {guildId: '350', guildCreated: false, channelId: null});
+		const retry = fakeServer();
+		await setUpSprite(retry.post, desktop, request);
+		assert.deepStrictEqual(
+			retry.requests.map((entry) => entry.path),
+			['/guilds', '/oauth2/authorize/consent', '/guilds/300/channels'],
+		);
+		assert.partialDeepStrictEqual(desktop.sprite, {guildId: '300', guildCreated: true, channelId: '400'});
+	});
+
+	it('reuses the community it made when the user keeps a new one', async () => {
+		const desktop = fakeDesktop();
+		await assert.rejects(setUpSprite(fakeServer({failChannelOnce: true}).post, desktop, request));
+		const retry = fakeServer({botAlreadyInGuild: true});
+		await setUpSprite(retry.post, desktop, request);
+		assert.ok(!retry.requests.some((entry) => entry.path === '/guilds'));
+		assert.strictEqual(desktop.sprite?.guildId, '300');
+	});
+
+	it('keeps nothing when the first save fails, since no server result is at stake', async () => {
+		const desktop = fakeDesktop((update) => update.claudeConfig !== undefined);
+		const failure = await setUpSprite(fakeServer().post, desktop, request).catch((error: unknown) => error);
+		assert.ok(failure instanceof SpriteSaveError);
+		assert.strictEqual(failure.update, undefined);
+	});
+
+	it('hands back what the Mac app could not save, and saves it first on the retry', async () => {
+		let failing = true;
+		const desktop = fakeDesktop((update) => failing && update.token !== undefined);
+		const server = fakeServer();
+		const failure = await setUpSprite(server.post, desktop, request).catch((error: unknown) => error);
+		assert.ok(failure instanceof SpriteSaveError);
+		assert.strictEqual(failure.message, 'Could not save the Sprite on this Mac: disk full.');
+		// Kept with the account and server it was made for, so the Mac app can refuse another's retry.
+		assert.partialDeepStrictEqual(failure.update, {applicationId: '200', ownerId: '100'});
+		failing = false;
+		const retry = fakeServer();
+		await setUpSprite(retry.post, desktop, request, {unsaved: (failure as SpriteSaveError).update});
+		assert.ok(!retry.requests.some((entry) => entry.path === '/oauth2/applications'));
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
+	});
+
+	it('stops before the next request once the account changes, keeping what it got for the first owner', async () => {
+		const desktop = fakeDesktop();
+		const server = fakeServer();
+		let signedIn = true;
+		const post: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+			const answer = await server.post<T>(path, body);
+			signedIn = false; // The user switched accounts while this answer was on its way.
+			return answer;
+		};
+		await assert.rejects(
+			setUpSprite(
+				postWhile(post, () => signedIn),
+				desktop,
+				request,
+			),
+			/account or server changed/,
+		);
+		assert.deepStrictEqual(
+			server.requests.map((entry) => entry.path),
+			['/oauth2/applications'],
+		);
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', ownerId: '100', hasToken: true});
+	});
+
+	it('adds a bot made to replace a lost token to the community already recorded', async () => {
+		const desktop = fakeDesktop();
+		await desktop.saveSprite({
+			claudeConfig: request.claudeConfig,
+			applicationId: '199',
+			botId: '199',
+			guildId: '300',
+			channelId: '400',
+			ownerId: '100',
+			apiUrl: request.apiUrl,
+		});
+		const server = fakeServer();
+		await setUpSprite(server.post, desktop, request);
+		assert.deepStrictEqual(server.requests.slice(1), [
+			{
+				path: '/oauth2/authorize/consent',
+				body: {client_id: '200', scope: 'bot', guild_id: '300', permissions: '117824'},
+			},
+		]);
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
+	});
+
+	it('does nothing once the Sprite has its channel', async () => {
+		const desktop = fakeDesktop();
+		await setUpSprite(fakeServer().post, desktop, request);
+		const again = fakeServer();
+		await setUpSprite(again.post, desktop, request);
+		assert.deepStrictEqual(again.requests, []);
+	});
+});
+
+describe('spriteApiUrl', () => {
+	it('adds the Discord API version the plugin speaks', () => {
+		assert.strictEqual(spriteApiUrl('https://chat.example.com/api'), 'https://chat.example.com/api/v10');
+		assert.strictEqual(spriteApiUrl('https://chat.example.com/api/'), 'https://chat.example.com/api/v10');
+		assert.strictEqual(spriteApiUrl('https://api.example.com'), 'https://api.example.com/v10');
+	});
+});
+
+describe('belongsElsewhere', () => {
+	const sprite = {
+		name: 'Sprite',
+		claudeConfig: '/Users/someone/.claude',
+		applicationId: '200',
+		botId: '200',
+		guildId: null,
+		guildCreated: false,
+		channelId: null,
+		ownerId: '100',
+		ownerName: 'someone',
+		apiUrl: 'https://chat.example.com/api/v10',
+		skipPermissions: false,
+		hasToken: true,
+	};
+
+	it('tells another account or server apart once the bot exists', () => {
+		assert.strictEqual(belongsElsewhere(sprite, '100', 'https://chat.example.com/api/v10'), false);
+		assert.strictEqual(belongsElsewhere(sprite, '101', 'https://chat.example.com/api/v10'), true);
+		assert.strictEqual(belongsElsewhere(sprite, '100', 'https://other.example.com/api/v10'), true);
+		assert.strictEqual(belongsElsewhere({...sprite, applicationId: null, botId: null}, '101', 'x'), false);
+		assert.strictEqual(belongsElsewhere(null, '101', 'x'), false);
+	});
+});
+
+describe('SpriteSetupState', () => {
+	it('runs one setup at a time', async () => {
+		const state = new SpriteSetupState();
+		const desktop = fakeDesktop();
+		const server = fakeServer();
+		let release: () => void = () => undefined;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const slow: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+			await gate;
+			return server.post<T>(path, body);
+		};
+		const first = state.run(slow, desktop, request);
+		assert.strictEqual(state.running, true);
+		assert.strictEqual(await state.run(server.post, desktop, request), false);
+		release();
+		assert.strictEqual(await first, true);
+		assert.strictEqual(state.running, false);
+		assert.strictEqual(server.requests.filter((entry) => entry.path === '/oauth2/applications').length, 1);
+		assert.strictEqual(desktop.starts, 1);
+	});
+
+	it('keeps what the Mac app could not save for the next try, whichever window starts it', async () => {
+		const state = new SpriteSetupState();
+		let failing = true;
+		const desktop = fakeDesktop((update) => failing && update.token !== undefined);
+		assert.strictEqual(await state.run(fakeServer().post, desktop, request), false);
+		assert.match(state.error ?? '', /Could not save the Sprite on this Mac/);
+		failing = false;
+		const retry = fakeServer();
+		assert.strictEqual(await state.run(retry.post, desktop, request), true);
+		assert.ok(!retry.requests.some((entry) => entry.path === '/oauth2/applications'));
+		assert.strictEqual(state.error, null);
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
+	});
+});
