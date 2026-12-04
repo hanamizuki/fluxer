@@ -10,6 +10,7 @@ import {
 	setUpSprite,
 	spriteApiUrl,
 } from '@app/features/solocrew/SpriteSetup';
+import {SpriteSetupState} from '@app/features/solocrew/SpriteSetupState';
 import type {SoloCrewSprite, SoloCrewSpriteUpdate, SoloCrewState} from '@fluxer/desktop_ipc/src/SoloCrewContract';
 
 const request: SpriteSetupRequest = {
@@ -18,14 +19,28 @@ const request: SpriteSetupRequest = {
 	ownerId: '100',
 	apiUrl: 'https://chat.example.com/api/v10',
 	community: {kind: 'new', name: 'SoloCrew'},
+	skipPermissions: false,
 };
 
 /** Records each update the way the Mac app merges it; the token only flips hasToken. */
 function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
 	let sprite: SoloCrewSprite | null = null;
 	const saved: Array<SoloCrewSpriteUpdate> = [];
+	let starts = 0;
 	return {
 		saved,
+		get starts() {
+			return starts;
+		},
+		start: async () => {
+			starts += 1;
+			return {
+				state: 'running' as const,
+				lastLines: null,
+				attachCommand: 'tmux attach -t solocrew:sprite',
+				problem: null,
+			};
+		},
 		get sprite() {
 			return sprite;
 		},
@@ -42,6 +57,7 @@ function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
 				channelId: null,
 				ownerId: null,
 				apiUrl: null,
+				skipPermissions: false,
 				hasToken: false,
 			};
 			sprite = {...base, ...fields, hasToken: base.hasToken || token !== undefined};
@@ -164,5 +180,43 @@ describe('spriteApiUrl', () => {
 	it('adds the Discord API version the plugin speaks', () => {
 		assert.strictEqual(spriteApiUrl('https://chat.example.com/api'), 'https://chat.example.com/api/v10');
 		assert.strictEqual(spriteApiUrl('https://chat.example.com/api/'), 'https://chat.example.com/api/v10');
+	});
+});
+
+describe('SpriteSetupState', () => {
+	it('runs one setup at a time', async () => {
+		const state = new SpriteSetupState();
+		const desktop = fakeDesktop();
+		const server = fakeServer();
+		let release: () => void = () => undefined;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const slow: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+			await gate;
+			return server.post<T>(path, body);
+		};
+		const first = state.run(slow, desktop, request);
+		assert.strictEqual(state.running, true);
+		assert.strictEqual(await state.run(server.post, desktop, request), false);
+		release();
+		assert.strictEqual(await first, true);
+		assert.strictEqual(state.running, false);
+		assert.strictEqual(server.requests.filter((entry) => entry.path === '/oauth2/applications').length, 1);
+		assert.strictEqual(desktop.starts, 1);
+	});
+
+	it('keeps what the Mac app could not save for the next try, whichever window starts it', async () => {
+		const state = new SpriteSetupState();
+		let failing = true;
+		const desktop = fakeDesktop((update) => failing && update.token !== undefined);
+		assert.strictEqual(await state.run(fakeServer().post, desktop, request), false);
+		assert.match(state.error ?? '', /Could not save the Sprite on this Mac/);
+		failing = false;
+		const retry = fakeServer();
+		assert.strictEqual(await state.run(retry.post, desktop, request), true);
+		assert.ok(!retry.requests.some((entry) => entry.path === '/oauth2/applications'));
+		assert.strictEqual(state.error, null);
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
 	});
 });

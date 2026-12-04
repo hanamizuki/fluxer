@@ -10,6 +10,7 @@ import path from 'node:path';
 import {requirePrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {
 	isAbsolutePathValue,
+	isApiUrl,
 	mergeSprite,
 	readSoloCrewConfig,
 	readSpriteToken,
@@ -156,7 +157,13 @@ export function registerSoloCrewHandlers(): void {
 		const paths = soloCrewPaths();
 		const config = await readSoloCrewConfig(paths);
 		const update = readSpriteUpdate(value, await claudeConfigCandidates(config));
-		if (update === null) throw new Error('Invalid Sprite update');
+		if (update === null) {
+			const apiUrl = (value as {apiUrl?: unknown} | null)?.apiUrl;
+			if (apiUrl !== undefined && !isApiUrl(apiUrl)) {
+				throw new Error('The server’s address must use https, or http on this Mac');
+			}
+			throw new Error('Invalid Sprite update');
+		}
 		const {token, ...fields} = update;
 		const sprite = mergeSprite(config.sprite, fields);
 		if (sprite === null) throw new Error('Choose a Claude config first');

@@ -62,7 +62,7 @@ export const NOT_SIGNED_IN_DESCRIPTOR = msg({
 	comment: 'Shown above the command that signs a Claude Code config in.',
 });
 export const PLUGIN_WILL_INSTALL_DESCRIPTOR = msg({
-	message: 'The Discord channel plugin will be installed in this config.',
+	message: 'The Discord channel plugin will be installed in this config and turned on for the SoloCrew folder only.',
 	comment: 'Tells the user that setting up the Sprite installs Claude Code’s Discord channel plugin.',
 });
 export const COMMUNITY_DESCRIPTOR = msg({
@@ -152,4 +152,26 @@ export const PROBLEM_PLUGIN_INCOMPATIBLE_DESCRIPTOR = msg({
 export const PROBLEM_TMUX_DESCRIPTOR = msg({
 	message: 'tmux couldn’t open the Sprite’s window.',
 	comment: 'Why the Sprite didn’t start.',
+});
+export const PROBLEM_WINDOW_TAKEN_DESCRIPTOR = msg({
+	message:
+		'A tmux window called sprite is already open in its session, and SoloCrew didn’t open it, so it’s left alone. Close or rename it, then start the Sprite.',
+	comment: 'Why the Sprite didn’t start: the user has their own tmux window with the Sprite’s name.',
+});
+export const SKIP_PERMISSIONS_LABEL_DESCRIPTOR = msg({
+	message: 'Don’t ask before each action',
+	comment: 'Checkbox in SoloCrew settings that starts the Sprite with --dangerously-skip-permissions.',
+});
+export const SKIP_PERMISSIONS_DESCRIPTION_DESCRIPTOR = msg({
+	message:
+		'Starts Claude Code with --dangerously-skip-permissions. Claude then does anything it decides to, such as running commands or changing files, without asking you first.',
+	comment: 'Explains the checkbox that turns off the Sprite’s permission prompts.',
+});
+export const RESTART_TO_APPLY_DESCRIPTOR = msg({
+	message: 'Restart the Sprite for this to take effect.',
+	comment: 'Shown after changing the Sprite’s permission choice.',
+});
+export const PERMISSION_REPLY_DESCRIPTOR = msg({
+	message: 'When Claude needs your permission, it asks in a direct message. Reply yes <code> or no <code>.',
+	comment: 'How to answer the Sprite’s permission requests; <code> stands for the five letters in the request.',
 });

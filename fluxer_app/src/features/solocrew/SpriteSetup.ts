@@ -32,6 +32,7 @@ export interface SpriteSetupRequest {
 	readonly ownerId: string;
 	readonly apiUrl: string;
 	readonly community: SpriteCommunity;
+	readonly skipPermissions: boolean;
 }
 
 export type SpritePost = <T>(path: string, body: Record<string, unknown>) => Promise<T>;
@@ -88,6 +89,7 @@ export async function setUpSprite(
 		name: request.name,
 		ownerId: request.ownerId,
 		apiUrl: request.apiUrl,
+		skipPermissions: request.skipPermissions,
 	});
 	if (sprite.applicationId === null || !sprite.hasToken) {
 		options.onStep?.('bot');

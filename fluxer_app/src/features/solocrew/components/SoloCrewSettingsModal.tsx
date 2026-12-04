@@ -15,11 +15,12 @@ import {
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import {http} from '@app/features/platform/transport/RestTransport';
-import {HttpError} from '@app/features/platform/types/EndpointError';
 import styles from '@app/features/solocrew/components/SoloCrewSettingsModal.module.css';
 import * as M from '@app/features/solocrew/SoloCrewMessages';
-import {type SpritePost, SpriteSaveError, setUpSprite, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
+import {type SpritePost, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
+import spriteSetup from '@app/features/solocrew/SpriteSetupState';
 import {Button} from '@app/features/ui/button/Button';
+import {Checkbox} from '@app/features/ui/checkbox/Checkbox';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {CopyButton} from '@app/features/ui/components/CopyButton';
 import {Input} from '@app/features/ui/components/form/FormInput';
@@ -32,7 +33,6 @@ import type {
 	SoloCrewProblem,
 	SoloCrewSprite,
 	SoloCrewSpriteState,
-	SoloCrewSpriteUpdate,
 	SoloCrewState,
 	SoloCrewStatus,
 	SoloCrewTool,
@@ -42,7 +42,7 @@ import {useLingui} from '@lingui/react/macro';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
 type SettingsTab = 'folder' | 'sprite';
 const NEW_COMMUNITY = 'new';
@@ -69,18 +69,11 @@ const PROBLEMS: Readonly<Record<SoloCrewProblem, MessageDescriptor>> = {
 	'plugin-install-failed': M.PROBLEM_PLUGIN_INSTALL_DESCRIPTOR,
 	'plugin-incompatible': M.PROBLEM_PLUGIN_INCOMPATIBLE_DESCRIPTOR,
 	'tmux-failed': M.PROBLEM_TMUX_DESCRIPTOR,
+	'window-taken': M.PROBLEM_WINDOW_TAKEN_DESCRIPTOR,
 };
 
 function isSetUp(sprite: SoloCrewSprite | null): sprite is SoloCrewSprite & {guildId: string; channelId: string} {
 	return sprite?.hasToken === true && sprite.guildId !== null && sprite.channelId !== null;
-}
-
-function describeError(error: unknown): string {
-	if (error instanceof HttpError) {
-		const message = (error.body as {message?: unknown} | null)?.message;
-		return typeof message === 'string' ? message : error.message;
-	}
-	return error instanceof Error ? error.message : String(error);
 }
 
 function Command({value}: {value: string}) {
@@ -88,6 +81,27 @@ function Command({value}: {value: string}) {
 		<div className={styles.command}>
 			<code className={styles.commandText}>{value}</code>
 			<CopyButton value={value} label={COPY_TEXT_DESCRIPTOR} />
+		</div>
+	);
+}
+
+/** The "don't ask before each action" choice, with what it really means. */
+function SkipPermissionsChoice({
+	checked,
+	disabled,
+	onChange,
+}: {
+	checked: boolean;
+	disabled?: boolean;
+	onChange: (checked: boolean) => void;
+}) {
+	const {i18n} = useLingui();
+	return (
+		<div className={styles.choice}>
+			<Checkbox checked={checked} disabled={disabled} onChange={onChange}>
+				{i18n._(M.SKIP_PERMISSIONS_LABEL_DESCRIPTOR)}
+			</Checkbox>
+			<p className={styles.description}>{i18n._(M.SKIP_PERMISSIONS_DESCRIPTION_DESCRIPTOR)}</p>
 		</div>
 	);
 }
@@ -115,10 +129,19 @@ const FolderPage = observer(({desktop, state, onState}: PageProps) => {
 });
 
 const SpriteStatusView = observer(
-	({desktop, sprite}: {desktop: SoloCrewDesktopAPI; sprite: SoloCrewSprite & {guildId: string; channelId: string}}) => {
+	({
+		desktop,
+		sprite,
+		onState,
+	}: {
+		desktop: SoloCrewDesktopAPI;
+		sprite: SoloCrewSprite & {guildId: string; channelId: string};
+		onState: (state: SoloCrewState) => void;
+	}) => {
 		const {i18n} = useLingui();
 		const [status, setStatus] = useState<SoloCrewStatus | null>(null);
 		const [busy, setBusy] = useState(false);
+		const [permissionChanged, setPermissionChanged] = useState(false);
 		useEffect(() => {
 			let active = true;
 			const refresh = () =>
@@ -140,6 +163,10 @@ const SpriteStatusView = observer(
 			} finally {
 				setBusy(false);
 			}
+		};
+		const changePermissions = async (skipPermissions: boolean) => {
+			onState(await desktop.saveSprite({skipPermissions}));
+			setPermissionChanged(true);
 		};
 		const openChannel = () => {
 			ModalCommands.pop();
@@ -183,36 +210,44 @@ const SpriteStatusView = observer(
 				)}
 				<p className={styles.description}>{i18n._(M.ATTACH_DESCRIPTOR)}</p>
 				<Command value={status.attachCommand} />
+				<SkipPermissionsChoice checked={sprite.skipPermissions} disabled={busy} onChange={changePermissions} />
+				{permissionChanged && <p className={styles.problem}>{i18n._(M.RESTART_TO_APPLY_DESCRIPTOR)}</p>}
+				{!sprite.skipPermissions && <p className={styles.description}>{i18n._(M.PERMISSION_REPLY_DESCRIPTOR)}</p>}
 			</section>
 		);
 	},
 );
+
+/** A check result belongs to the folder it checked. */
+interface FolderCheck {
+	readonly folder: string;
+	readonly result: SoloCrewCheck;
+}
 
 const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 	const {i18n} = useLingui();
 	const [claudeConfig, setClaudeConfig] = useState<string | null>(
 		state.sprite?.claudeConfig ?? state.claudeConfigs[0] ?? null,
 	);
-	const [check, setCheck] = useState<SoloCrewCheck | null>(null);
-	const [checking, setChecking] = useState(false);
+	const [check, setCheck] = useState<FolderCheck | null>(null);
+	const [checkingFolder, setCheckingFolder] = useState<string | null>(null);
 	const ownerId = Authentication.currentUserId;
 	const ownedCommunities = Guilds.getGuilds().filter((guild) => guild.ownerId === ownerId);
 	const [community, setCommunity] = useState<string>(state.sprite?.guildId ?? NEW_COMMUNITY);
 	const [communityName, setCommunityName] = useState('SoloCrew');
 	const [name, setName] = useState(state.sprite?.name ?? 'Sprite');
-	const [settingUp, setSettingUp] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const unsaved = useRef<SoloCrewSpriteUpdate | undefined>(undefined);
+	const [skipPermissions, setSkipPermissions] = useState(state.sprite?.skipPermissions ?? false);
+	const settingUp = spriteSetup.running;
 
 	const runCheck = useCallback(
 		async (folder: string) => {
-			setChecking(true);
+			setCheckingFolder(folder);
 			try {
-				setCheck(await desktop.check(folder));
+				setCheck({folder, result: await desktop.check(folder)});
 			} catch {
 				setCheck(null);
 			} finally {
-				setChecking(false);
+				setCheckingFolder((current) => (current === folder ? null : current));
 			}
 		},
 		[desktop],
@@ -228,46 +263,32 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 		if (added !== undefined) setClaudeConfig(added);
 	};
 
+	// Only a finished check of the folder chosen right now counts.
+	const checked = checkingFolder === null && check !== null && check.folder === claudeConfig ? check.result : null;
 	const ready =
 		claudeConfig !== null &&
 		ownerId !== null &&
-		check !== null &&
-		check.missing.length === 0 &&
-		check.loggedIn === true &&
+		checked !== null &&
+		checked.missing.length === 0 &&
+		checked.loggedIn === true &&
 		name.trim() !== '' &&
 		(community !== NEW_COMMUNITY || communityName.trim() !== '');
 
 	const create = async () => {
 		if (!ready || claudeConfig === null || ownerId === null) return;
-		setError(null);
-		setSettingUp(true);
-		try {
-			const post: SpritePost = async <T,>(path: string, body: Record<string, unknown>) =>
-				(await http.post<T>(path, {body})).body;
-			await setUpSprite(
-				post,
-				desktop,
-				{
-					claudeConfig,
-					name: name.trim(),
-					ownerId,
-					apiUrl: spriteApiUrl(RuntimeConfig.apiPublicEndpoint),
-					community:
-						community === NEW_COMMUNITY
-							? {kind: 'new', name: communityName.trim()}
-							: {kind: 'existing', guildId: community},
-				},
-				{unsaved: unsaved.current},
-			);
-			unsaved.current = undefined;
-			await desktop.start();
-			onState(await desktop.state());
-		} catch (failure) {
-			if (failure instanceof SpriteSaveError) unsaved.current = failure.update;
-			setError(describeError(failure));
-		} finally {
-			setSettingUp(false);
-		}
+		const post: SpritePost = async <T,>(path: string, body: Record<string, unknown>) =>
+			(await http.post<T>(path, {body})).body;
+		await spriteSetup.run(post, desktop, {
+			claudeConfig,
+			name: name.trim(),
+			ownerId,
+			apiUrl: spriteApiUrl(RuntimeConfig.apiPublicEndpoint),
+			community:
+				community === NEW_COMMUNITY
+					? {kind: 'new', name: communityName.trim()}
+					: {kind: 'existing', guildId: community},
+			skipPermissions,
+		});
 	};
 
 	return (
@@ -293,7 +314,7 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 					<Button
 						variant="secondary"
 						small
-						submitting={checking}
+						submitting={checkingFolder === claudeConfig}
 						disabled={settingUp}
 						onClick={() => runCheck(claudeConfig)}
 					>
@@ -301,22 +322,24 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 					</Button>
 				)}
 			</div>
-			{checking && check === null && <p className={styles.description}>{i18n._(M.CHECKING_DESCRIPTOR)}</p>}
-			{check !== null && check.missing.length > 0 && (
+			{checked === null && claudeConfig !== null && checkingFolder !== null && (
+				<p className={styles.description}>{i18n._(M.CHECKING_DESCRIPTOR)}</p>
+			)}
+			{checked !== null && checked.missing.length > 0 && (
 				<>
-					<p className={styles.problem}>{i18n._(M.MISSING_TOOLS_DESCRIPTOR, {tools: check.missing.join(', ')})}</p>
-					{check.missing.map((tool) => (
+					<p className={styles.problem}>{i18n._(M.MISSING_TOOLS_DESCRIPTOR, {tools: checked.missing.join(', ')})}</p>
+					{checked.missing.map((tool) => (
 						<Command key={tool} value={INSTALL_COMMANDS[tool]} />
 					))}
 				</>
 			)}
-			{check !== null && check.loggedIn === false && (
+			{checked !== null && checked.loggedIn === false && (
 				<>
 					<p className={styles.problem}>{i18n._(M.NOT_SIGNED_IN_DESCRIPTOR)}</p>
-					<Command value={check.loginCommand} />
+					<Command value={checked.loginCommand} />
 				</>
 			)}
-			{check?.pluginInstalled === false && check.loggedIn === true && (
+			{checked?.pluginInstalled === false && checked.loggedIn === true && (
 				<p className={styles.description}>{i18n._(M.PLUGIN_WILL_INSTALL_DESCRIPTOR)}</p>
 			)}
 
@@ -346,12 +369,15 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 				disabled={settingUp}
 				onChange={(event: React.ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
 			/>
+			<SkipPermissionsChoice checked={skipPermissions} disabled={settingUp} onChange={setSkipPermissions} />
 
 			{settingUp && <p className={styles.description}>{i18n._(M.SETTING_UP_DESCRIPTOR)}</p>}
-			{error !== null && <p className={styles.problem}>{i18n._(M.SETUP_FAILED_DESCRIPTOR, {error})}</p>}
+			{spriteSetup.error !== null && !settingUp && (
+				<p className={styles.problem}>{i18n._(M.SETUP_FAILED_DESCRIPTOR, {error: spriteSetup.error})}</p>
+			)}
 			<div className={styles.actions}>
-				<Button disabled={!ready} submitting={settingUp} onClick={create}>
-					{i18n._(error === null ? CREATE_DESCRIPTOR : TRY_AGAIN_DESCRIPTOR)}
+				<Button disabled={!ready || settingUp} submitting={settingUp} onClick={create}>
+					{i18n._(spriteSetup.error === null ? CREATE_DESCRIPTOR : TRY_AGAIN_DESCRIPTOR)}
 				</Button>
 			</div>
 		</section>
@@ -362,14 +388,16 @@ export const SoloCrewSettingsModal = observer(({desktop}: {desktop: SoloCrewDesk
 	const {i18n} = useLingui();
 	const [tab, setTab] = useState<SettingsTab>('folder');
 	const [state, setState] = useState<SoloCrewState | null>(null);
+	const settingUp = spriteSetup.running;
+	// Read again whenever a setup starts or ends, even one started from an earlier window.
 	useEffect(() => {
-		void desktop.state().then(setState);
-	}, [desktop]);
+		void desktop.state().then(setState, () => undefined);
+	}, [desktop, settingUp]);
 	let page: React.ReactNode = <Spinner />;
 	if (state !== null && tab === 'folder') {
 		page = <FolderPage desktop={desktop} state={state} onState={setState} />;
-	} else if (state !== null && isSetUp(state.sprite)) {
-		page = <SpriteStatusView desktop={desktop} sprite={state.sprite} />;
+	} else if (state !== null && isSetUp(state.sprite) && !settingUp) {
+		page = <SpriteStatusView desktop={desktop} sprite={state.sprite} onState={setState} />;
 	} else if (state !== null) {
 		page = <SpriteSetupView desktop={desktop} state={state} onState={setState} />;
 	}

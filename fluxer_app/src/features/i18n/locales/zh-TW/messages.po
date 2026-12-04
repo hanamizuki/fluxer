@@ -29,6 +29,11 @@ msgstr "…開啟緊湊模式。讚喔！"
 msgid "A new community"
 msgstr "新的社群"
 
+#. Why the Sprite didn’t start: the user has their own tmux window with the Sprite’s name.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "A tmux window called sprite is already open in its session, and SoloCrew didn’t open it, so it’s left alone. Close or rename it, then start the Sprite."
+msgstr "tmux 裡已經有一個叫 sprite 的視窗，但不是 SoloCrew 開的，所以不會動它。請關掉或改名後再啟動小精靈。"
+
 #. Button that opens a folder picker to add a Claude Code config folder.
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Add a config folder…"
@@ -54,6 +59,11 @@ msgstr "Claude 設定檔"
 msgid "Couldn’t install the Discord channel plugin."
 msgstr "無法安裝 Discord 頻道外掛。"
 
+#. Checkbox in SoloCrew settings that starts the Sprite with --dangerously-skip-permissions.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Don’t ask before each action"
+msgstr "不逐項詢問權限"
+
 #. Lists the command line tools the Sprite needs that this Mac lacks. {tools} is a list such as "tmux, bun".
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Missing on this Mac: {tools}. Install them in Terminal, then check again."
@@ -73,6 +83,11 @@ msgstr "開啟它的頻道"
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Restart"
 msgstr "重新啟動"
+
+#. Shown after changing the Sprite’s permission choice.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Restart the Sprite for this to take effect."
+msgstr "重新啟動小精靈後才會生效。"
 
 #. Status of the Sprite: running and connected.
 #: src/features/solocrew/SoloCrewMessages.ts
@@ -109,6 +124,11 @@ msgstr "小精靈"
 msgid "Sprite name"
 msgstr "小精靈名稱"
 
+#. Explains the checkbox that turns off the Sprite’s permission prompts.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Starts Claude Code with --dangerously-skip-permissions. Claude then does anything it decides to, such as running commands or changing files, without asking you first."
+msgstr "以 --dangerously-skip-permissions 啟動 Claude Code。之後 Claude 做任何它決定要做的事，例如執行指令或修改檔案，都不會先問你。"
+
 #. Status of the Sprite: not running.
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Stopped"
@@ -116,8 +136,8 @@ msgstr "已停止"
 
 #. Tells the user that setting up the Sprite installs Claude Code’s Discord channel plugin.
 #: src/features/solocrew/SoloCrewMessages.ts
-msgid "The Discord channel plugin will be installed in this config."
-msgstr "會替這個設定檔安裝 Discord 頻道外掛。"
+msgid "The Discord channel plugin will be installed in this config and turned on for the SoloCrew folder only."
+msgstr "會替這個設定檔安裝 Discord 頻道外掛，只在 SoloCrew 資料夾啟用。"
 
 #. Introduction on the Sprite tab of SoloCrew settings before the Sprite is set up.
 #: src/features/solocrew/SoloCrewMessages.ts
@@ -158,6 +178,11 @@ msgstr "要看它的視窗，請在終端機執行："
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Waiting for you"
 msgstr "等你處理"
+
+#. How to answer the Sprite’s permission requests; <code> stands for the five letters in the request.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "When Claude needs your permission, it asks in a direct message. Reply yes <code> or no <code>."
+msgstr "Claude 需要你同意時，會私訊問你。回覆 yes <代碼> 或 no <代碼>。"
 
 #. Explains the SoloCrew folder on the Folder tab of SoloCrew settings.
 #: src/features/solocrew/SoloCrewMessages.ts
