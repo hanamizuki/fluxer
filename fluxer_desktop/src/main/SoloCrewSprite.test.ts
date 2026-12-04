@@ -112,6 +112,11 @@ describe('classifySprite', () => {
 		expect(classifySprite(false, 100, table('100 1 -zsh\n200 100 claude --channels x'))).toBe('waiting');
 	});
 
+	it('is waiting while the login shell is still on its way to claude', () => {
+		const starting = `100 1 /bin/zsh -l -i -c ${WINDOW_SCRIPT}`;
+		expect(classifySprite(false, 100, table(starting))).toBe('waiting');
+	});
+
 	it('has failed when claude is gone or the pane is dead', () => {
 		expect(classifySprite(false, 100, table('100 1 -zsh\n300 100 vim server.ts'))).toBe('failed');
 		expect(classifySprite(true, 100, table('100 1 -zsh'))).toBe('failed');

@@ -243,8 +243,9 @@ export function parseProcessTable(stdout: string): Array<ProcessEntry> {
 
 /**
  * Running: claude is the window shell's child and the plugin's server.ts runs under it.
- * Waiting: claude runs without the plugin, at a prompt such as trusting the folder or logging in.
- * Failed: claude has exited and the shell is back, or the shell has exited too.
+ * Waiting: the shell is still starting claude, or claude runs without the plugin, at a prompt
+ * such as trusting the folder or logging in.
+ * Failed: claude has exited and the plain login shell took over, or the shell has exited too.
  */
 export function classifySprite(
 	paneDead: boolean,
@@ -253,7 +254,10 @@ export function classifySprite(
 ): SoloCrewSpriteState {
 	if (paneDead) return 'failed';
 	const claude = processes.find((entry) => entry.ppid === panePid && /(^|\/)claude(\s|$)/.test(entry.args));
-	if (claude === undefined) return 'failed';
+	if (claude === undefined) {
+		const shell = processes.find((entry) => entry.pid === panePid);
+		return shell?.args.includes(`--channels plugin:${DISCORD_PLUGIN}`) ? 'waiting' : 'failed';
+	}
 	const children = new Map<number, Array<ProcessEntry>>();
 	for (const entry of processes) children.set(entry.ppid, [...(children.get(entry.ppid) ?? []), entry]);
 	const pending = [...(children.get(claude.pid) ?? [])];
