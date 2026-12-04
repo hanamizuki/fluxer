@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// fork: IPC for SoloCrew's settings, on macOS only. Only the app's own top-level document may
+// call it, never a message's embed, an iframe or a page a link opened, and every value the
+// renderer sends is checked here. The bot token goes into the plugin's .env and never comes back.
+
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {requirePrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
+import {
+	isAbsolutePathValue,
+	mergeSprite,
+	readSoloCrewConfig,
+	readSpriteToken,
+	readSpriteUpdate,
+	type SoloCrewConfig,
+	type SoloCrewPaths,
+	soloCrewPaths,
+	writeSoloCrewConfig,
+	writeSpriteEnv,
+} from '@electron/main/SoloCrewHome';
+import {
+	attachCommand,
+	checkSprite,
+	spriteStatus,
+	startSprite,
+	stopSprite,
+	tmuxTarget,
+} from '@electron/main/SoloCrewSprite';
+import {SOLOCREW_CHANNELS, type SoloCrewState, type SoloCrewStatus} from '@fluxer/desktop_ipc/src/SoloCrewContract';
+import {BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, type OpenDialogOptions} from 'electron';
+
+async function isDirectory(candidate: string): Promise<boolean> {
+	return fs.stat(candidate).then(
+		(stats) => stats.isDirectory(),
+		() => false,
+	);
+}
+
+/** ~/.claude when it exists, then the configs the user added. The disk is never searched. */
+async function claudeConfigCandidates(config: SoloCrewConfig): Promise<Array<string>> {
+	const defaultConfig = path.join(os.homedir(), '.claude');
+	const found = (await isDirectory(defaultConfig)) ? [defaultConfig] : [];
+	return [...new Set([...found, ...config.claudeConfigs])];
+}
+
+async function currentState(paths: SoloCrewPaths): Promise<SoloCrewState> {
+	const config = await readSoloCrewConfig(paths);
+	const hasToken = (await readSpriteToken(paths.spriteStateDir)) !== null;
+	return {
+		workspace: config.workspace,
+		claudeConfigs: await claudeConfigCandidates(config),
+		sprite: config.sprite === null ? null : {...config.sprite, hasToken},
+	};
+}
+
+async function chooseFolder(event: IpcMainInvokeEvent, options: OpenDialogOptions): Promise<string | null> {
+	const window = BrowserWindow.fromWebContents(event.sender);
+	const result = window === null ? await dialog.showOpenDialog(options) : await dialog.showOpenDialog(window, options);
+	const chosen = result.canceled ? undefined : result.filePaths[0];
+	return isAbsolutePathValue(chosen) ? chosen : null;
+}
+
+async function start(paths: SoloCrewPaths): Promise<SoloCrewStatus> {
+	const config = await readSoloCrewConfig(paths);
+	const sprite = config.sprite;
+	const token = await readSpriteToken(paths.spriteStateDir);
+	const target = tmuxTarget();
+	if (sprite?.apiUrl == null || sprite.ownerId === null || sprite.channelId === null || token === null) {
+		return {state: 'failed', problem: 'not-set-up', lastLines: null, attachCommand: attachCommand(target)};
+	}
+	return startSprite(target, {
+		claudeConfig: sprite.claudeConfig,
+		workspace: config.workspace,
+		stateDir: paths.spriteStateDir,
+		token,
+		apiUrl: sprite.apiUrl,
+		ownerId: sprite.ownerId,
+		channelId: sprite.channelId,
+	});
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/** One operation at a time, so two clicks can't open two windows or interleave config writes. */
+function serialized<T>(task: () => Promise<T>): Promise<T> {
+	const next = queue.then(task, task);
+	queue = next.catch(() => undefined);
+	return next;
+}
+
+function handle(channel: string, task: (event: IpcMainInvokeEvent, value: unknown) => Promise<unknown>): void {
+	ipcMain.handle(channel, (event, value: unknown) => {
+		requirePrivilegedRendererDocumentSender(event, channel);
+		return serialized(() => task(event, value));
+	});
+}
+
+let registered = false;
+
+export function registerSoloCrewHandlers(): void {
+	if (registered || process.platform !== 'darwin') return;
+	registered = true;
+	handle(SOLOCREW_CHANNELS.state, () => currentState(soloCrewPaths()));
+	handle(SOLOCREW_CHANNELS.chooseWorkspace, async (event) => {
+		const paths = soloCrewPaths();
+		const config = await readSoloCrewConfig(paths);
+		const workspace = await chooseFolder(event, {
+			defaultPath: config.workspace,
+			properties: ['openDirectory', 'createDirectory'],
+		});
+		if (workspace !== null) await writeSoloCrewConfig(paths, {...config, workspace});
+		return currentState(paths);
+	});
+	handle(SOLOCREW_CHANNELS.addClaudeConfig, async (event) => {
+		const paths = soloCrewPaths();
+		const config = await readSoloCrewConfig(paths);
+		const folder = await chooseFolder(event, {
+			defaultPath: os.homedir(),
+			properties: ['openDirectory', 'showHiddenFiles'],
+		});
+		if (folder !== null && !config.claudeConfigs.includes(folder)) {
+			await writeSoloCrewConfig(paths, {...config, claudeConfigs: [...config.claudeConfigs, folder]});
+		}
+		return currentState(paths);
+	});
+	handle(SOLOCREW_CHANNELS.check, async (_event, value) => {
+		const config = await readSoloCrewConfig(soloCrewPaths());
+		const claudeConfigs = await claudeConfigCandidates(config);
+		if (typeof value !== 'string' || !claudeConfigs.includes(value)) throw new Error('Unknown Claude config');
+		return checkSprite(value);
+	});
+	handle(SOLOCREW_CHANNELS.saveSprite, async (_event, value) => {
+		const paths = soloCrewPaths();
+		const config = await readSoloCrewConfig(paths);
+		const update = readSpriteUpdate(value, await claudeConfigCandidates(config));
+		if (update === null) throw new Error('Invalid Sprite update');
+		const {token, ...fields} = update;
+		const sprite = mergeSprite(config.sprite, fields);
+		if (sprite === null) throw new Error('Choose a Claude config first');
+		await writeSoloCrewConfig(paths, {...config, sprite});
+		if (token !== undefined) await writeSpriteEnv(paths.spriteStateDir, token, sprite.apiUrl);
+		return currentState(paths);
+	});
+	handle(SOLOCREW_CHANNELS.status, () => spriteStatus(tmuxTarget()));
+	handle(SOLOCREW_CHANNELS.start, () => start(soloCrewPaths()));
+	handle(SOLOCREW_CHANNELS.stop, () => stopSprite(tmuxTarget()));
+	handle(SOLOCREW_CHANNELS.restart, async () => {
+		await stopSprite(tmuxTarget());
+		return start(soloCrewPaths());
+	});
+}

@@ -65,6 +65,7 @@ import type {DesktopLocalAppUploadProgress} from '@fluxer/desktop_ipc/src/LocalA
 import type {DesktopRuntimeConfigAPI} from '@fluxer/desktop_ipc/src/LocalAppRuntimeContract';
 import type {DesktopModuleAPI, DesktopUpdateAPI} from '@fluxer/desktop_ipc/src/ModuleContract';
 import type {OtherPlatformTemplateAPI} from '@fluxer/desktop_ipc/src/OtherPlatformTemplateContract';
+import type {SoloCrewDesktopAPI} from '@fluxer/desktop_ipc/src/SoloCrewContract';
 import type {DesktopStorageAPI} from '@fluxer/desktop_ipc/src/StorageContract';
 import type {VoiceEngineV2BridgeHardwareEncoderApi} from '@fluxer/voice_engine_v2/bridge';
 import type {AuthenticationResponseJSON, RegistrationResponseJSON} from '@simplewebauthn/browser';
@@ -418,6 +419,8 @@ export interface ElectronAPI {
 	desktopKnownInstances?: DesktopKnownInstanceStorageAPI;
 	desktopHandoff?: DesktopHandoffAPI;
 	otherPlatformTemplate?: OtherPlatformTemplateAPI;
+	// fork: macOS only
+	soloCrew?: SoloCrewDesktopAPI;
 	voiceEngine?: VoiceEngineV2BridgeHardwareEncoderApi;
 	desktopRuntimeConfig?: DesktopRuntimeConfigAPI;
 	desktopLegacyHarvest?: DesktopLegacyHarvestAPI;

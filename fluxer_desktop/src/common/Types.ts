@@ -65,6 +65,7 @@ import type {NativeGatewayTransportAPI} from '@fluxer/desktop_ipc/src/GatewayTra
 import type {DesktopKnownInstanceStorageAPI} from '@fluxer/desktop_ipc/src/KnownInstanceContract';
 import type {DesktopModuleAPI, DesktopUpdateAPI} from '@fluxer/desktop_ipc/src/ModuleContract';
 import type {OtherPlatformTemplateAPI} from '@fluxer/desktop_ipc/src/OtherPlatformTemplateContract';
+import type {SoloCrewDesktopAPI} from '@fluxer/desktop_ipc/src/SoloCrewContract';
 import type {DesktopStorageAPI} from '@fluxer/desktop_ipc/src/StorageContract';
 import type {VoiceEngineV2BridgeHardwareEncoderApi} from '@fluxer/voice_engine_v2/bridge';
 import type {
@@ -441,6 +442,8 @@ export interface ElectronAPI {
 	nativeGatewayTransport: NativeGatewayTransportAPI;
 	accountEngine: AccountEngineRendererAPI;
 	otherPlatformTemplate: OtherPlatformTemplateAPI;
+	// fork: macOS only
+	soloCrew?: SoloCrewDesktopAPI;
 	bootState?: DesktopBootStateAPI;
 }
 

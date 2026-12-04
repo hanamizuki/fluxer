@@ -101,6 +101,7 @@ import {
 import {type NativeModulePreflightResult, runNativeModulePreflight} from '@electron/main/NativeModulePreflight';
 import {isPrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {settleShutdownCleanups} from '@electron/main/ShutdownCleanup';
+import {registerSoloCrewHandlers} from '@electron/main/SoloCrewIpc';
 import {cleanupLinuxChromiumSpellcheckDictionaries} from '@electron/main/Spellcheck';
 import {registerUpdater} from '@electron/main/Updater';
 import {
@@ -756,6 +757,11 @@ export async function startMainApp(
 			runStartupPhase('native-hardware-encoder-handlers', registerNativeHardwareEncoderHandlers);
 		} catch (error: unknown) {
 			log.error('[Init] Failed to register native hardware encoder handlers:', error);
+		}
+		try {
+			runStartupPhase('solocrew-ipc', registerSoloCrewHandlers);
+		} catch (error: unknown) {
+			log.error('[SoloCrew] Failed to register SoloCrew IPC handlers:', error);
 		}
 		try {
 			runStartupPhase('legacy-harvest-ipc', registerLegacyHarvestHandlers);
