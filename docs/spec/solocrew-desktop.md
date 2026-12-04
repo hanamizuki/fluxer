@@ -51,8 +51,12 @@ through Claude's official Discord channel plugin.
   user's login shell (an app opened from Finder gets a minimal PATH), the config must be
   signed in, and the plugin is installed or not. Missing tools are listed with a command
   to copy and a way to check again; a config that isn't signed in shows the command that
-  signs it in. Create stays disabled until both pass.
+  signs it in. Create stays disabled until a finished check of the config chosen right now
+  passes both.
 - Community: a new one, named by the user, or one the user owns.
+- "Don't ask before each action", off by default: the Sprite then starts with
+  `--dangerously-skip-permissions`, and Claude does anything it decides to without asking.
+  It can be changed later on the Sprite page; a restart applies it.
 - Create makes a bot application named after the Sprite, makes the community if it is new,
   adds the bot to it with permission to view, send, read history, react, attach files and
   embed links, makes a text channel `sprite`, and starts the Sprite. Each result is saved
@@ -60,6 +64,9 @@ through Claude's official Discord channel plugin.
   stopped: no second bot, community or channel. A bot that is already in the community
   counts as added, and until the channel exists the user may switch to another community
   they own.
+- The setup doesn't belong to the window: only one runs at a time, it keeps running when
+  the user switches tabs or closes settings, and a result the Mac app couldn't save stays
+  for the next try. Settings opened again show the setup still running, or its outcome.
 - The bot token reaches the macOS app once and is written only to `.env`. It isn't logged
   and the window never gets it back.
 
@@ -67,32 +74,52 @@ through Claude's official Discord channel plugin.
 
 - tmux session `solocrew`, window `sprite`, on tmux's default socket.
   `SOLOCREW_TMUX_SOCKET` and `SOLOCREW_TMUX_SESSION` choose others, for tests.
-- The window runs the user's login shell in the SoloCrew folder. It runs
+- The app marks the windows it opens with a tmux user option. A window with the Sprite's
+  name but without the mark isn't the Sprite: it is never closed, status reports the name
+  as taken, and Start refuses until the user closes or renames it.
+- The window runs the user's login shell in the SoloCrew folder, so the user's PATH
+  applies. The shell then hands over to a fixed `/bin/sh` script that removes
+  `DISCORD_BOT_TOKEN`, `DISCORD_ACCESS_MODE` and `CLAUDE_CONFIG_DIR`, whatever the tmux
+  server or the user's startup files set, and runs
   `claude --channels plugin:discord@claude-plugins-official` with `DISCORD_STATE_DIR` set to
   the state folder and `CLAUDE_CONFIG_DIR` set to the chosen config, except for
   `~/.claude`, where it stays unset because Claude Code keeps that config's sign-in under
-  the unset name. An alias or shell function named `claude` is bypassed, and no permission
-  flags are added: the config's own permission settings apply. When claude exits, the
-  login shell takes over and the window stays.
-- Before starting, the app checks the tools and the sign-in again, installs the plugin into
-  the config when it's missing and enables it when it's disabled, patches the copy Claude
-  Code runs (under the config's `plugins/cache/`), writes `.env` and `access.json`, and
-  creates the SoloCrew folder.
-- The patch teaches the plugin `DISCORD_API_URL` (`https://<host>/api/v<n>`, read only from
-  the state folder's `.env`), and points its HTTP client and gateway there. The address
-  uses `v10`: the server answers Discord's version 10 and sends what discord.js needs
-  ([Discord client compatibility](discord-compat.md)), so nothing else in the plugin
-  changes. A file that already has the patch's marker, `/*fluxer-endpoint*/`, is left
-  alone. When the plugin has changed and any place the patch expects is missing, nothing is
-  written and the Sprite fails to start with the plugin version reported as unsupported.
-  The patch is applied on every start, so a plugin update gets it on the next start.
+  the unset name. The values reach the script in variables of its own set by tmux, never
+  inside it, and it works whatever the login shell is (sh, bash, zsh or fish). Aliases and
+  shell functions named `claude` don't apply, and permission flags are added only when the
+  user chose not to be asked; otherwise the config's own permission settings apply. When
+  claude exits, the login shell takes over and the window stays. A `#` in the folder's
+  name is passed to tmux as `##`, since tmux reads formats there.
+- Before starting, the app checks the tools and the sign-in again, creates the SoloCrew
+  folder, installs the plugin into the config and turns it on for the SoloCrew folder only
+  (Claude Code's local scope, kept in the folder's `.claude/settings.local.json`), so the
+  config's other sessions don't start it, patches the copy Claude Code runs (under the
+  config's `plugins/cache/`), and writes `.env` and `access.json`.
+- The patch has two parts, each with its own marker, and is applied on every start, so a
+  plugin update gets it on the next start:
+  - The address (`/*fluxer-endpoint*/`): the plugin reads `DISCORD_API_URL` only from the
+    state folder's `.env`, `https://<host>/api/v<n>` or, for a server on this Mac,
+    `http://localhost` or `http://127.0.0.1` with an optional port, and points its HTTP
+    client and gateway there. The address uses `v10`: the server answers Discord's version
+    10 and sends what discord.js needs ([Discord client compatibility](discord-compat.md)),
+    so nothing else changes. A file that already has the marker is left alone. When the
+    plugin has changed and any place this part expects is missing, nothing is written and
+    the Sprite fails to start with the plugin version reported as unsupported.
+  - Permission requests (`/*fluxer-permission-text*/`): when Claude needs the owner's
+    permission, the plugin sends a direct message whose buttons the server drops. Talking
+    to SoloCrew, that message instead names the tool, describes it, shows its input (cut to
+    fit), and says to reply `yes <code>` or `no <code>`, which the plugin already reads.
+    With Discord it is unchanged. It also applies to a file that has only the address
+    part; when its place in the plugin has moved, it is skipped and the rest still applies.
 - Status:
-  - Running: claude runs in the window and the plugin's server runs under it.
+  - Running: claude runs in the window and, under it, the Discord plugin's own server
+    (started from the plugin's folder, `.../claude-plugins-official/discord/<version>`).
   - Waiting for you: the shell is still starting claude, or claude runs without the plugin,
     at a prompt such as trusting the folder or signing in.
-  - Stopped: there is no window.
+  - Stopped: there is no window of the Sprite's.
   - Failed to start: a check before starting failed, tmux couldn't open the window, or
-    claude has exited.
+    claude has exited. The reason a start failed stays until a start succeeds or the user
+    stops the Sprite.
 
   When the Sprite isn't running, the window's last lines are shown. The command that opens
   the window, `tmux attach -t solocrew:sprite` (with `-L` for another socket), is shown
@@ -104,14 +131,13 @@ through Claude's official Discord channel plugin.
 - Only the app's own top-level document may call the settings API. A message's embed, an
   iframe or a page opened from a link can't.
 - The macOS app validates every value the window sends: IDs are digits, the API address is
-  `https` and ends in `/api/v<n>`, the token has only token characters, folders are
-  absolute paths without control characters, and the Claude config is one it offered.
+  `https`, or `http` to this Mac, and ends in `/api/v<n>`, the token has only token
+  characters, folders are absolute paths without control characters, the permission choice
+  is a boolean, and the Claude config is one it offered.
 - Commands are fixed programs with argument lists. Values never go into a shell string, and
   the login shell is asked only for its PATH.
 
 ### Not yet
 
 The Sprite doesn't start at login and can't be removed from these settings. The app
-doesn't create a Claude config or install tmux, bun or Claude Code. Installing the plugin
-turns it on for every session of that config: those sessions start its server too, and
-without a token in the plugin's default state folder it exits with an error there.
+doesn't create a Claude config or install tmux, bun or Claude Code.
