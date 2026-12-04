@@ -12,6 +12,7 @@ import {
 	loginCommand,
 	parseProbedPath,
 	parseProcessTable,
+	runsWithoutAsking,
 	spriteWindowArgs,
 	tmuxTarget,
 	WINDOW_SCRIPT,
@@ -175,7 +176,7 @@ describe('the window script, in every login shell', () => {
 				}),
 			).toBe(
 				[
-					'args=--channels plugin:discord@claude-plugins-official',
+					'args=--allowedTools mcp__plugin_discord_discord --channels plugin:discord@claude-plugins-official',
 					`CLAUDE_CONFIG_DIR=${awkward}`,
 					'DISCORD_BOT_TOKEN unset',
 					'DISCORD_ACCESS_MODE unset',
@@ -191,7 +192,7 @@ describe('the window script, in every login shell', () => {
 				}),
 			).toBe(
 				[
-					'args=--dangerously-skip-permissions --channels plugin:discord@claude-plugins-official',
+					'args=--dangerously-skip-permissions --allowedTools mcp__plugin_discord_discord --channels plugin:discord@claude-plugins-official',
 					'CLAUDE_CONFIG_DIR unset',
 					'DISCORD_BOT_TOKEN unset',
 					'DISCORD_ACCESS_MODE unset',
@@ -287,5 +288,25 @@ describe('classifySprite', () => {
 	it('does not count the plugin of a claude somewhere else', () => {
 		const processes = table(`100 1 -zsh\n200 100 claude\n900 1 claude\n901 900 ${RUNNER}\n902 901 bun server.ts`);
 		expect(classifySprite(false, 100, processes)).toBe('waiting');
+	});
+});
+
+describe('runsWithoutAsking', () => {
+	const table = (rows: string) => parseProcessTable(rows);
+
+	it('reads the permission mode off the window’s own claude', () => {
+		const asking = table(
+			'100 1 -zsh\n200 100 claude --allowedTools mcp__plugin_discord_discord --channels plugin:discord@claude-plugins-official',
+		);
+		expect(runsWithoutAsking(100, asking)).toBe(false);
+		const skipping = table(
+			'100 1 -zsh\n200 100 claude --dangerously-skip-permissions --allowedTools mcp__plugin_discord_discord --channels x',
+		);
+		expect(runsWithoutAsking(100, skipping)).toBe(true);
+	});
+
+	it('knows nothing while no claude runs in the window', () => {
+		expect(runsWithoutAsking(100, table(`100 1 /bin/zsh -l -i -c ${WINDOW_SCRIPT}`))).toBeNull();
+		expect(runsWithoutAsking(100, table('100 1 -zsh\n900 1 claude --dangerously-skip-permissions'))).toBeNull();
 	});
 });

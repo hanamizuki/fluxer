@@ -29,7 +29,11 @@ const TOOLS: ReadonlyArray<SoloCrewTool> = ['tmux', 'bun', 'claude'];
 const PROBE_MARK = '__solocrew_path__';
 // Valid in sh, bash, zsh and fish.
 const PROBE_SCRIPT = `printf '\\n${PROBE_MARK}%s\\n' "$PATH"`;
-const CLAUDE = `claude --channels plugin:${DISCORD_PLUGIN}`;
+// Every tool of the plugin's MCP server (reply, threads, reactions…): answering in its channel never
+// waits for approval, whatever the config's permission mode. Anything else asks as the config says.
+const CHANNEL_TOOLS = 'mcp__plugin_discord_discord';
+const CLAUDE = `claude --allowedTools ${CHANNEL_TOOLS} --channels plugin:${DISCORD_PLUGIN}`;
+const CLAUDE_WITHOUT_ASKING = `claude --dangerously-skip-permissions --allowedTools ${CHANNEL_TOOLS} --channels plugin:${DISCORD_PLUGIN}`;
 // Runs in /bin/sh once the user's login shell has set PATH, so neither the tmux server's environment
 // nor the user's startup files decide the Sprite's token, config or state folder. The values come
 // in SOLOCREW_* variables set by tmux, never in the script; an empty config means the default
@@ -39,7 +43,7 @@ const LAUNCH_SCRIPT = [
 	'unset DISCORD_BOT_TOKEN DISCORD_ACCESS_MODE CLAUDE_CONFIG_DIR',
 	'[ -n "$SOLOCREW_CLAUDE_CONFIG_DIR" ] && export CLAUDE_CONFIG_DIR="$SOLOCREW_CLAUDE_CONFIG_DIR"',
 	'export DISCORD_STATE_DIR="$SOLOCREW_DISCORD_STATE_DIR"',
-	`[ "$SOLOCREW_SKIP_PERMISSIONS" = 1 ] && exec claude --dangerously-skip-permissions --channels plugin:${DISCORD_PLUGIN}`,
+	`[ "$SOLOCREW_SKIP_PERMISSIONS" = 1 ] && exec ${CLAUDE_WITHOUT_ASKING}`,
 	`exec ${CLAUDE}`,
 ].join('; ');
 // One quoted word in sh, bash, zsh and fish alike: LAUNCH_SCRIPT has no single quote or backslash.
@@ -341,6 +345,16 @@ function descendants(root: number, children: ReadonlyMap<number, ReadonlyArray<P
 	return found;
 }
 
+function claudeProcess(panePid: number, processes: ReadonlyArray<ProcessEntry>): ProcessEntry | undefined {
+	return processes.find((entry) => entry.ppid === panePid && /(^|\/)claude(\s|$)/.test(entry.args));
+}
+
+/** Whether the window's claude was started without asking; null when no claude runs there. */
+export function runsWithoutAsking(panePid: number, processes: ReadonlyArray<ProcessEntry>): boolean | null {
+	const claude = claudeProcess(panePid, processes);
+	return claude === undefined ? null : /\s--dangerously-skip-permissions(\s|$)/.test(claude.args);
+}
+
 /**
  * Running: claude is the window shell's child and the Discord plugin's server runs under it.
  * Waiting: the shell is still starting claude, or claude runs without the plugin, at a prompt
@@ -353,7 +367,7 @@ export function classifySprite(
 	processes: ReadonlyArray<ProcessEntry>,
 ): SoloCrewSpriteState {
 	if (paneDead) return 'failed';
-	const claude = processes.find((entry) => entry.ppid === panePid && /(^|\/)claude(\s|$)/.test(entry.args));
+	const claude = claudeProcess(panePid, processes);
 	if (claude === undefined) {
 		const shell = processes.find((entry) => entry.pid === panePid);
 		return shell?.args.includes(`--channels plugin:${DISCORD_PLUGIN}`) ? 'waiting' : 'failed';
@@ -372,19 +386,22 @@ function status(
 	state: SoloCrewSpriteState,
 	problem: SoloCrewProblem | null = null,
 	lines: string | null = null,
+	runningWithoutAsking: boolean | null = null,
 ): SoloCrewStatus {
-	return {state, lastLines: lines, attachCommand: attachCommand(target), problem};
+	return {state, lastLines: lines, attachCommand: attachCommand(target), problem, reason: null, runningWithoutAsking};
 }
 
 async function readStatus(toolchain: Toolchain, target: TmuxTarget, window?: SpriteWindow): Promise<SoloCrewStatus> {
 	const found = window ?? (await spriteWindow(toolchain, target));
 	if (found.kind === 'foreign') return status(target, 'stopped', 'window-taken');
 	if (found.kind === 'none') return status(target, 'stopped');
-	const processes = await run('/bin/ps', ['-A', '-o', 'pid=,ppid=,args='], process.env, 10_000);
-	const state = classifySprite(found.paneDead, found.panePid, parseProcessTable(processes.stdout));
-	if (state === 'running') return status(target, state);
+	const ps = await run('/bin/ps', ['-A', '-o', 'pid=,ppid=,args='], process.env, 10_000);
+	const processes = parseProcessTable(ps.stdout);
+	const state = classifySprite(found.paneDead, found.panePid, processes);
+	const withoutAsking = found.paneDead ? null : runsWithoutAsking(found.panePid, processes);
+	if (state === 'running') return status(target, state, null, null, withoutAsking);
 	const capture = await tmux(toolchain, target, 'capture-pane', '-p', '-J', '-t', found.id, '-S', '-60');
-	return status(target, state, null, lastLines(capture.stdout));
+	return status(target, state, null, lastLines(capture.stdout), withoutAsking);
 }
 
 export async function spriteStatus(target: TmuxTarget): Promise<SoloCrewStatus> {

@@ -172,6 +172,26 @@ export const RESTART_TO_APPLY_DESCRIPTOR = msg({
 	comment: 'Shown after changing the Sprite’s permission choice.',
 });
 export const PERMISSION_REPLY_DESCRIPTOR = msg({
-	message: 'When Claude needs your permission, it asks in a direct message. Reply yes <code> or no <code>.',
+	message:
+		'It answers in its channel without asking. Anything else its Claude config asks about comes to you as a direct message: reply yes <code> or no <code>.',
 	comment: 'How to answer the Sprite’s permission requests; <code> stands for the five letters in the request.',
+});
+export const PROBLEM_START_ERROR_DESCRIPTOR = msg({
+	message: 'The Sprite couldn’t start: {reason}',
+	comment: 'Why the Sprite didn’t start: something failed before its window opened. {reason} is the error, in English.',
+});
+export const STILL_WITHOUT_ASKING_DESCRIPTOR = msg({
+	message: 'It still runs without asking until you restart it.',
+	comment: 'Shown while the running Sprite was started without permission prompts but the saved choice is to ask.',
+});
+export const SET_UP_ELSEWHERE_DESCRIPTOR = msg({
+	message:
+		'This Mac’s Sprite is being set up by {owner} on {server}. Sign in as that account on that server to finish it.',
+	comment:
+		'Shown instead of the setup form when another account started the Sprite’s setup. {owner} is an account name, {server} a host name.',
+});
+export const OWNED_ELSEWHERE_DESCRIPTOR = msg({
+	message: 'This Sprite belongs to {owner} on {server} and only listens to that account.',
+	comment:
+		'Shown on the Sprite page when the signed-in account isn’t its owner. {owner} is an account name, {server} a host name.',
 });

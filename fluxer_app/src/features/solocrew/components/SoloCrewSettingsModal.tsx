@@ -17,7 +17,7 @@ import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import {http} from '@app/features/platform/transport/RestTransport';
 import styles from '@app/features/solocrew/components/SoloCrewSettingsModal.module.css';
 import * as M from '@app/features/solocrew/SoloCrewMessages';
-import {type SpritePost, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
+import {belongsElsewhere, type SpritePost, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
 import spriteSetup from '@app/features/solocrew/SpriteSetupState';
 import {Button} from '@app/features/ui/button/Button';
 import {Checkbox} from '@app/features/ui/checkbox/Checkbox';
@@ -27,6 +27,7 @@ import {Input} from '@app/features/ui/components/form/FormInput';
 import {Spinner} from '@app/features/ui/components/Spinner';
 import {RadioGroup} from '@app/features/ui/radio_group/RadioGroup';
 import {SegmentedTabs} from '@app/features/ui/segmented_tabs/SegmentedTabs';
+import Users from '@app/features/user/state/Users';
 import type {
 	SoloCrewCheck,
 	SoloCrewDesktopAPI,
@@ -70,10 +71,25 @@ const PROBLEMS: Readonly<Record<SoloCrewProblem, MessageDescriptor>> = {
 	'plugin-incompatible': M.PROBLEM_PLUGIN_INCOMPATIBLE_DESCRIPTOR,
 	'tmux-failed': M.PROBLEM_TMUX_DESCRIPTOR,
 	'window-taken': M.PROBLEM_WINDOW_TAKEN_DESCRIPTOR,
+	'start-error': M.PROBLEM_START_ERROR_DESCRIPTOR,
 };
 
 function isSetUp(sprite: SoloCrewSprite | null): sprite is SoloCrewSprite & {guildId: string; channelId: string} {
 	return sprite?.hasToken === true && sprite.guildId !== null && sprite.channelId !== null;
+}
+
+/** The account and server a Sprite was set up for, as the user knows them. */
+function ownerAndServer(sprite: SoloCrewSprite): {owner: string; server: string} {
+	let server = sprite.apiUrl ?? '?';
+	try {
+		server = new URL(server).host;
+	} catch {}
+	return {owner: sprite.ownerName ?? sprite.ownerId ?? '?', server};
+}
+
+/** The server this window is signed in to, in the form the Sprite records it. */
+function currentApiUrl(): string {
+	return spriteApiUrl(RuntimeConfig.apiPublicEndpoint);
 }
 
 function Command({value}: {value: string}) {
@@ -141,7 +157,7 @@ const SpriteStatusView = observer(
 		const {i18n} = useLingui();
 		const [status, setStatus] = useState<SoloCrewStatus | null>(null);
 		const [busy, setBusy] = useState(false);
-		const [permissionChanged, setPermissionChanged] = useState(false);
+		const elsewhere = belongsElsewhere(sprite, Authentication.currentUserId, currentApiUrl());
 		useEffect(() => {
 			let active = true;
 			const refresh = () =>
@@ -160,15 +176,12 @@ const SpriteStatusView = observer(
 			setBusy(true);
 			try {
 				setStatus(await action());
-				// Every start reads the saved choice, so the reminder is done.
-				setPermissionChanged(false);
 			} finally {
 				setBusy(false);
 			}
 		};
 		const changePermissions = async (skipPermissions: boolean) => {
 			onState(await desktop.saveSprite({skipPermissions}));
-			setPermissionChanged(true);
 		};
 		const openChannel = () => {
 			ModalCommands.pop();
@@ -176,6 +189,8 @@ const SpriteStatusView = observer(
 		};
 		if (status === null) return <Spinner />;
 		const live = status.state === 'running' || status.state === 'waiting';
+		// The running claude keeps the mode it started with until a restart.
+		const outdated = status.runningWithoutAsking !== null && status.runningWithoutAsking !== sprite.skipPermissions;
 		return (
 			<section className={styles.section}>
 				<div className={styles.row}>
@@ -184,7 +199,12 @@ const SpriteStatusView = observer(
 						{sprite.name} · {i18n._(STATE_LABELS[status.state])}
 					</h3>
 				</div>
-				{status.problem !== null && <p className={styles.problem}>{i18n._(PROBLEMS[status.problem])}</p>}
+				{elsewhere && (
+					<p className={styles.description}>{i18n._(M.OWNED_ELSEWHERE_DESCRIPTOR, ownerAndServer(sprite))}</p>
+				)}
+				{status.problem !== null && (
+					<p className={styles.problem}>{i18n._(PROBLEMS[status.problem], {reason: status.reason ?? ''})}</p>
+				)}
 				<div className={styles.actions}>
 					{live ? (
 						<>
@@ -200,9 +220,11 @@ const SpriteStatusView = observer(
 							{i18n._(M.START_DESCRIPTOR)}
 						</Button>
 					)}
-					<Button variant="secondary" small onClick={openChannel}>
-						{i18n._(M.OPEN_CHANNEL_DESCRIPTOR)}
-					</Button>
+					{!elsewhere && (
+						<Button variant="secondary" small onClick={openChannel}>
+							{i18n._(M.OPEN_CHANNEL_DESCRIPTOR)}
+						</Button>
+					)}
 				</div>
 				{status.lastLines !== null && status.lastLines !== '' && (
 					<>
@@ -213,7 +235,11 @@ const SpriteStatusView = observer(
 				<p className={styles.description}>{i18n._(M.ATTACH_DESCRIPTOR)}</p>
 				<Command value={status.attachCommand} />
 				<SkipPermissionsChoice checked={sprite.skipPermissions} disabled={busy} onChange={changePermissions} />
-				{permissionChanged && <p className={styles.problem}>{i18n._(M.RESTART_TO_APPLY_DESCRIPTOR)}</p>}
+				{outdated && (
+					<p className={styles.problem}>
+						{i18n._(status.runningWithoutAsking ? M.STILL_WITHOUT_ASKING_DESCRIPTOR : M.RESTART_TO_APPLY_DESCRIPTOR)}
+					</p>
+				)}
 				{!sprite.skipPermissions && <p className={styles.description}>{i18n._(M.PERMISSION_REPLY_DESCRIPTOR)}</p>}
 			</section>
 		);
@@ -235,7 +261,9 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 	const [checkingFolder, setCheckingFolder] = useState<string | null>(null);
 	const ownerId = Authentication.currentUserId;
 	const ownedCommunities = Guilds.getGuilds().filter((guild) => guild.ownerId === ownerId);
-	const [community, setCommunity] = useState<string>(state.sprite?.guildId ?? NEW_COMMUNITY);
+	const [community, setCommunity] = useState<string>(
+		state.sprite?.guildCreated ? NEW_COMMUNITY : (state.sprite?.guildId ?? NEW_COMMUNITY),
+	);
 	const [communityName, setCommunityName] = useState('SoloCrew');
 	const [name, setName] = useState(state.sprite?.name ?? 'Sprite');
 	const [skipPermissions, setSkipPermissions] = useState(state.sprite?.skipPermissions ?? false);
@@ -284,7 +312,8 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 			claudeConfig,
 			name: name.trim(),
 			ownerId,
-			apiUrl: spriteApiUrl(RuntimeConfig.apiPublicEndpoint),
+			ownerName: Users.getCurrentUser()?.tag ?? ownerId,
+			apiUrl: currentApiUrl(),
 			community:
 				community === NEW_COMMUNITY
 					? {kind: 'new', name: communityName.trim()}
@@ -292,6 +321,15 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 			skipPermissions,
 		});
 	};
+
+	// Only the account that made the bot, on its server, may finish the setup.
+	if (state.sprite !== null && belongsElsewhere(state.sprite, ownerId, currentApiUrl())) {
+		return (
+			<section className={styles.section}>
+				<p className={styles.problem}>{i18n._(M.SET_UP_ELSEWHERE_DESCRIPTOR, ownerAndServer(state.sprite))}</p>
+			</section>
+		);
+	}
 
 	return (
 		<section className={styles.section}>

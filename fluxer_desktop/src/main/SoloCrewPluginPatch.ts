@@ -4,8 +4,8 @@
 // independent edits, each with its own marker:
 //
 // - endpoint: the plugin always talks to Discord; this teaches it DISCORD_API_URL from its state
-//   folder's .env (https://<host>/api/v<n>, or http on this Mac). The server speaks Discord's v10
-//   gateway and fills in the Ready and attachment fields discord.js needs
+//   folder's .env (the server's API address plus /v<n>, https or http on this Mac). The server
+//   speaks Discord's v10 gateway and fills in the Ready and attachment fields discord.js needs
 //   (docs/spec/discord-compat.md), so only the address is patched. The marker is the one an older
 //   private patch uses, so either side treats the other's file as already patched.
 // - permission text: the plugin asks its owner for tool permissions with buttons, which the server
@@ -33,9 +33,9 @@ let fluxerApiUrl: string | undefined ${FLUXER_ENDPOINT_MARKER}`,
 	],
 	[
 		'const TOKEN = process.env.DISCORD_BOT_TOKEN',
-		String.raw`const fluxerEndpoint = fluxerApiUrl?.match(/^((?:https:\/\/[^/\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::[0-9]+)?)\/api)\/v([0-9]+)\/?$/)
+		String.raw`const fluxerEndpoint = fluxerApiUrl?.match(/^((?:https:\/\/[^/\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::[0-9]+)?)(?:\/[^/\s]+)*)\/v([0-9]+)\/?$/)
 if (fluxerApiUrl !== undefined && !fluxerEndpoint) {
-  process.stderr.write('discord channel: invalid DISCORD_API_URL in state .env (expected https://host/api/v<number>, or http://localhost/api/v<number>)\n')
+  process.stderr.write('discord channel: invalid DISCORD_API_URL in state .env (expected the server API address plus /v<number>, https or http://localhost)\n')
   process.exit(1)
 }
 

@@ -63,12 +63,20 @@ describe('patchDiscordPluginSource', () => {
 		const emitted = /fluxerApiUrl\?\.match\(\/(.+)\/\)\n/.exec(patched(VANILLA))?.[1];
 		const pattern = new RegExp(emitted ?? '(missing)');
 		expect('https://chat.example.com/api/v10'.match(pattern)?.slice(1)).toEqual(['https://chat.example.com/api', '10']);
+		expect('https://api.example.com/v10'.match(pattern)?.slice(1)).toEqual(['https://api.example.com', '10']);
+		expect('https://example.com/fluxer/api/v9'.match(pattern)?.slice(1)).toEqual([
+			'https://example.com/fluxer/api',
+			'9',
+		]);
 		expect('http://localhost:18480/api/v10'.match(pattern)?.slice(1)).toEqual(['http://localhost:18480/api', '10']);
+		expect('http://localhost:18480/v10'.match(pattern)?.slice(1)).toEqual(['http://localhost:18480', '10']);
 		expect('http://127.0.0.1/api/v10'.match(pattern)?.slice(1)).toEqual(['http://127.0.0.1/api', '10']);
 		for (const refused of [
 			'http://chat.example.com/api/v10',
 			'http://localhost.example.com/api/v10',
+			'http://chat.example.com/v10',
 			'https://chat.example.com/api',
+			'https://api.example.com',
 		]) {
 			expect(pattern.test(refused)).toBe(false);
 		}

@@ -25,8 +25,10 @@ export interface SoloCrewConfig {
 const MAX_PATH_LENGTH = 1024;
 const MAX_NAME_LENGTH = 80;
 const SNOWFLAKE = /^[0-9]{1,20}$/;
-// https anywhere; http only to this Mac, for a server running beside the app.
-const API_URL = /^(?:https:\/\/[^/\s?#@\\]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?)\/api\/v[0-9]+$/;
+// The server's public API address plus /v<n>. That address may carry a path (/api) or be a host of
+// its own. https anywhere; http only to this Mac, for a server running beside the app.
+const API_URL =
+	/^(?:https:\/\/[^/\s?#@\\]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?)(?:\/[A-Za-z0-9._~%-]+)*\/v[0-9]+$/;
 const BOT_TOKEN = /^[A-Za-z0-9._-]{20,256}$/;
 
 function hasControlCharacter(value: string): boolean {
@@ -76,8 +78,10 @@ const UPDATE_CHECKS: Readonly<Record<keyof SoloCrewSpriteUpdate, (value: unknown
 	botId: isSnowflake,
 	token: isBotToken,
 	guildId: isSnowflake,
+	guildCreated: (value) => typeof value === 'boolean',
 	channelId: isSnowflake,
 	ownerId: isSnowflake,
+	ownerName: isSpriteName,
 	apiUrl: isApiUrl,
 };
 
@@ -122,8 +126,10 @@ function readSpriteRecord(value: unknown): SoloCrewSpriteRecord | null {
 		applicationId: optional(record.applicationId, isSnowflake),
 		botId: optional(record.botId, isSnowflake),
 		guildId: optional(record.guildId, isSnowflake),
+		guildCreated: record.guildCreated === true,
 		channelId: optional(record.channelId, isSnowflake),
 		ownerId: optional(record.ownerId, isSnowflake),
+		ownerName: optional(record.ownerName, isSpriteName),
 		apiUrl: optional(record.apiUrl, isApiUrl),
 		skipPermissions: record.skipPermissions === true,
 	};
@@ -167,8 +173,10 @@ export function mergeSprite(
 		applicationId: null,
 		botId: null,
 		guildId: null,
+		guildCreated: false,
 		channelId: null,
 		ownerId: null,
+		ownerName: null,
 		apiUrl: null,
 		skipPermissions: false,
 	};
@@ -178,11 +186,26 @@ export function mergeSprite(
 		applicationId: update.applicationId ?? base.applicationId,
 		botId: update.botId ?? base.botId,
 		guildId: update.guildId ?? base.guildId,
+		guildCreated: update.guildCreated ?? base.guildCreated,
 		channelId: update.channelId ?? base.channelId,
 		ownerId: update.ownerId ?? base.ownerId,
+		ownerName: update.ownerName ?? base.ownerName,
 		apiUrl: update.apiUrl ?? base.apiUrl,
 		skipPermissions: update.skipPermissions ?? base.skipPermissions,
 	};
+}
+
+/**
+ * Whether the update would hand a recorded bot to another account or server. The bot, its token
+ * and its community belong to the account that made them on that server; another account
+ * resuming the setup, or the same one on another server, must not take them over.
+ */
+export function changesSpriteOwner(current: SoloCrewSpriteRecord | null, update: SoloCrewSpriteUpdate): boolean {
+	if (current === null || (current.applicationId === null && current.botId === null)) return false;
+	return (
+		(update.ownerId !== undefined && update.ownerId !== current.ownerId) ||
+		(update.apiUrl !== undefined && update.apiUrl !== current.apiUrl)
+	);
 }
 
 const ENV_FILE = '.env';

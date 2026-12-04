@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import {HttpError} from '@app/features/platform/types/EndpointError';
 import {
+	belongsElsewhere,
 	type SpritePost,
 	SpriteSaveError,
 	type SpriteSetupRequest,
@@ -17,6 +18,7 @@ const request: SpriteSetupRequest = {
 	claudeConfig: '/Users/someone/.claude',
 	name: 'Sprite',
 	ownerId: '100',
+	ownerName: 'someone',
 	apiUrl: 'https://chat.example.com/api/v10',
 	community: {kind: 'new', name: 'SoloCrew'},
 	skipPermissions: false,
@@ -39,6 +41,8 @@ function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
 				lastLines: null,
 				attachCommand: 'tmux attach -t solocrew:sprite',
 				problem: null,
+				reason: null,
+				runningWithoutAsking: false,
 			};
 		},
 		get sprite() {
@@ -54,8 +58,10 @@ function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
 				applicationId: null,
 				botId: null,
 				guildId: null,
+				guildCreated: false,
 				channelId: null,
 				ownerId: null,
+				ownerName: null,
 				apiUrl: null,
 				skipPermissions: false,
 				hasToken: false,
@@ -67,16 +73,19 @@ function fakeDesktop(failOn?: (update: SoloCrewSpriteUpdate) => boolean) {
 }
 
 /** Answers like the API, recording each request: shapes as in fluxer_api's BotTestUtils. */
-function fakeServer(options: {botAlreadyInGuild?: boolean; failChannelOnce?: boolean} = {}) {
+function fakeServer(options: {botAlreadyInGuild?: boolean; failChannelOnce?: boolean; failConsent?: boolean} = {}) {
 	const requests: Array<{path: string; body: Record<string, unknown>}> = [];
 	let failChannel = options.failChannelOnce ?? false;
+	let guilds = 300;
 	const post: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
 		requests.push({path, body});
 		if (path === '/oauth2/applications') {
 			return {id: '200', bot: {id: '200', token: 'MjAw.bot-token.for-tests-only'}} as T;
 		}
-		if (path === '/guilds') return {id: '300'} as T;
+		if (path === '/guilds') return {id: String(guilds++)} as T;
 		if (path === '/oauth2/authorize/consent') {
+			if (options.failConsent)
+				throw new HttpError({method: 'POST', path, status: 403, body: {code: 'MISSING_PERMISSIONS'}});
 			if (options.botAlreadyInGuild) {
 				throw new HttpError({method: 'POST', path, status: 400, body: {code: 'BOT_ALREADY_IN_GUILD'}});
 			}
@@ -119,7 +128,11 @@ describe('setUpSprite', () => {
 			applicationId: '200',
 			botId: '200',
 			token: 'MjAw.bot-token.for-tests-only',
+			ownerId: '100',
+			apiUrl: 'https://chat.example.com/api/v10',
 		});
+		assert.partialDeepStrictEqual(desktop.saved[0], {ownerId: '100', ownerName: 'someone'});
+		assert.partialDeepStrictEqual(desktop.saved[2], {guildId: '300', guildCreated: true});
 	});
 
 	it('uses an existing community without creating one', async () => {
@@ -153,6 +166,36 @@ describe('setUpSprite', () => {
 		assert.strictEqual(desktop.sprite?.guildId, '301');
 	});
 
+	it('makes a new community when the user switches to one after an existing one failed', async () => {
+		const desktop = fakeDesktop();
+		const existing = {...request, community: {kind: 'existing', guildId: '350'}} as const;
+		await assert.rejects(setUpSprite(fakeServer({failConsent: true}).post, desktop, existing), HttpError);
+		assert.partialDeepStrictEqual(desktop.sprite, {guildId: '350', guildCreated: false, channelId: null});
+		const retry = fakeServer();
+		await setUpSprite(retry.post, desktop, request);
+		assert.deepStrictEqual(
+			retry.requests.map((entry) => entry.path),
+			['/guilds', '/oauth2/authorize/consent', '/guilds/300/channels'],
+		);
+		assert.partialDeepStrictEqual(desktop.sprite, {guildId: '300', guildCreated: true, channelId: '400'});
+	});
+
+	it('reuses the community it made when the user keeps a new one', async () => {
+		const desktop = fakeDesktop();
+		await assert.rejects(setUpSprite(fakeServer({failChannelOnce: true}).post, desktop, request));
+		const retry = fakeServer({botAlreadyInGuild: true});
+		await setUpSprite(retry.post, desktop, request);
+		assert.ok(!retry.requests.some((entry) => entry.path === '/guilds'));
+		assert.strictEqual(desktop.sprite?.guildId, '300');
+	});
+
+	it('keeps nothing when the first save fails, since no server result is at stake', async () => {
+		const desktop = fakeDesktop((update) => update.claudeConfig !== undefined);
+		const failure = await setUpSprite(fakeServer().post, desktop, request).catch((error: unknown) => error);
+		assert.ok(failure instanceof SpriteSaveError);
+		assert.strictEqual(failure.update, undefined);
+	});
+
 	it('hands back what the Mac app could not save, and saves it first on the retry', async () => {
 		let failing = true;
 		const desktop = fakeDesktop((update) => failing && update.token !== undefined);
@@ -160,6 +203,8 @@ describe('setUpSprite', () => {
 		const failure = await setUpSprite(server.post, desktop, request).catch((error: unknown) => error);
 		assert.ok(failure instanceof SpriteSaveError);
 		assert.strictEqual(failure.message, 'Could not save the Sprite on this Mac: disk full.');
+		// Kept with the account and server it was made for, so the Mac app can refuse another's retry.
+		assert.partialDeepStrictEqual(failure.update, {applicationId: '200', ownerId: '100'});
 		failing = false;
 		const retry = fakeServer();
 		await setUpSprite(retry.post, desktop, request, {unsaved: (failure as SpriteSaveError).update});
@@ -180,6 +225,32 @@ describe('spriteApiUrl', () => {
 	it('adds the Discord API version the plugin speaks', () => {
 		assert.strictEqual(spriteApiUrl('https://chat.example.com/api'), 'https://chat.example.com/api/v10');
 		assert.strictEqual(spriteApiUrl('https://chat.example.com/api/'), 'https://chat.example.com/api/v10');
+		assert.strictEqual(spriteApiUrl('https://api.example.com'), 'https://api.example.com/v10');
+	});
+});
+
+describe('belongsElsewhere', () => {
+	const sprite = {
+		name: 'Sprite',
+		claudeConfig: '/Users/someone/.claude',
+		applicationId: '200',
+		botId: '200',
+		guildId: null,
+		guildCreated: false,
+		channelId: null,
+		ownerId: '100',
+		ownerName: 'someone',
+		apiUrl: 'https://chat.example.com/api/v10',
+		skipPermissions: false,
+		hasToken: true,
+	};
+
+	it('tells another account or server apart once the bot exists', () => {
+		assert.strictEqual(belongsElsewhere(sprite, '100', 'https://chat.example.com/api/v10'), false);
+		assert.strictEqual(belongsElsewhere(sprite, '101', 'https://chat.example.com/api/v10'), true);
+		assert.strictEqual(belongsElsewhere(sprite, '100', 'https://other.example.com/api/v10'), true);
+		assert.strictEqual(belongsElsewhere({...sprite, applicationId: null, botId: null}, '101', 'x'), false);
+		assert.strictEqual(belongsElsewhere(null, '101', 'x'), false);
 	});
 });
 

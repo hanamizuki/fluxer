@@ -64,6 +64,16 @@ msgstr "Couldn’t install the Discord channel plugin."
 msgid "Don’t ask before each action"
 msgstr "Don’t ask before each action"
 
+#. How to answer the Sprite’s permission requests; <code> stands for the five letters in the request.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "It answers in its channel without asking. Anything else its Claude config asks about comes to you as a direct message: reply yes <code> or no <code>."
+msgstr "It answers in its channel without asking. Anything else its Claude config asks about comes to you as a direct message: reply yes <code> or no <code>."
+
+#. Shown while the running Sprite was started without permission prompts but the saved choice is to ask.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "It still runs without asking until you restart it."
+msgstr "It still runs without asking until you restart it."
+
 #. Lists the command line tools the Sprite needs that this Mac lacks. {tools} is a list such as "tmux, bun".
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Missing on this Mac: {tools}. Install them in Terminal, then check again."
@@ -139,6 +149,11 @@ msgstr "Stopped"
 msgid "The Discord channel plugin will be installed in this config and turned on for the SoloCrew folder only."
 msgstr "The Discord channel plugin will be installed in this config and turned on for the SoloCrew folder only."
 
+#. Why the Sprite didn’t start: something failed before its window opened. {reason} is the error, in English.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The Sprite couldn’t start: {reason}"
+msgstr "The Sprite couldn’t start: {reason}"
+
 #. Introduction on the Sprite tab of SoloCrew settings before the Sprite is set up.
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "The Sprite is Claude Code running on this Mac. It joins a community as a bot, with a channel of its own, and does what you ask there."
@@ -159,6 +174,16 @@ msgstr "The Sprite’s Claude config isn’t signed in."
 msgid "The last lines in its window:"
 msgstr "The last lines in its window:"
 
+#. Shown instead of the setup form when another account started the Sprite’s setup. {owner} is an account name, {server} a host name.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "This Mac’s Sprite is being set up by {owner} on {server}. Sign in as that account on that server to finish it."
+msgstr "This Mac’s Sprite is being set up by {owner} on {server}. Sign in as that account on that server to finish it."
+
+#. Shown on the Sprite page when the signed-in account isn’t its owner. {owner} is an account name, {server} a host name.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "This Sprite belongs to {owner} on {server} and only listens to that account."
+msgstr "This Sprite belongs to {owner} on {server} and only listens to that account."
+
 #. Shown above the command that signs a Claude Code config in.
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "This config isn’t signed in to Claude. Sign in from Terminal, then check again:"
@@ -178,11 +203,6 @@ msgstr "To see its window, run this in Terminal:"
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Waiting for you"
 msgstr "Waiting for you"
-
-#. How to answer the Sprite’s permission requests; <code> stands for the five letters in the request.
-#: src/features/solocrew/SoloCrewMessages.ts
-msgid "When Claude needs your permission, it asks in a direct message. Reply yes <code> or no <code>."
-msgstr "When Claude needs your permission, it asks in a direct message. Reply yes <code> or no <code>."
 
 #. Explains the SoloCrew folder on the Folder tab of SoloCrew settings.
 #: src/features/solocrew/SoloCrewMessages.ts

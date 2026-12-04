@@ -3,7 +3,9 @@
 import {mkdtempSync, rmSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {SOLOCREW_CHANNELS} from '@fluxer/desktop_ipc/src/SoloCrewContract';
+import {mergeSprite, soloCrewPaths, writeSoloCrewConfig, writeSpriteEnv} from '@electron/main/SoloCrewHome';
+import {spriteStatus, startSprite, stopSprite} from '@electron/main/SoloCrewSprite';
+import {SOLOCREW_CHANNELS, type SoloCrewStatus} from '@fluxer/desktop_ipc/src/SoloCrewContract';
 import {afterAll, describe, expect, it, vi} from 'vitest';
 
 // Never the real ~/.solocrew.
@@ -58,5 +60,61 @@ describe('registerSoloCrewHandlers', () => {
 		await expect(check?.({trusted: true}, '/etc')).rejects.toThrow('Unknown Claude config');
 		const save = handlers.get(SOLOCREW_CHANNELS.saveSprite);
 		await expect(save?.({trusted: true}, {claudeConfig: '/etc'})).rejects.toThrow('Invalid Sprite update');
+	});
+
+	const CONFIG = path.join(home, 'claude-config');
+	const API_URL = 'https://chat.example.com/api/v10';
+
+	async function recordSprite(): Promise<void> {
+		const paths = soloCrewPaths();
+		const sprite = mergeSprite(null, {
+			claudeConfig: CONFIG,
+			applicationId: '1',
+			botId: '2',
+			guildId: '3',
+			channelId: '4',
+			ownerId: '5',
+			apiUrl: API_URL,
+		});
+		await writeSoloCrewConfig(paths, {workspace: path.join(home, 'SoloCrew'), claudeConfigs: [CONFIG], sprite});
+		await writeSpriteEnv(paths.spriteStateDir, 'MTIzNDU2Nzg5MDEyMzQ1Njc4.GabcDE.fake_token-for-tests_only', API_URL);
+	}
+
+	it('keeps a recorded bot with its account and server', async () => {
+		await recordSprite();
+		const save = handlers.get(SOLOCREW_CHANNELS.saveSprite);
+		await expect(save?.({trusted: true}, {ownerId: '6'})).rejects.toThrow(/another account or on another server/);
+		await expect(save?.({trusted: true}, {apiUrl: 'https://other.example.com/api/v10'})).rejects.toThrow(
+			/another account or on another server/,
+		);
+		await expect(save?.({trusted: true}, {ownerId: '5', apiUrl: API_URL, ownerName: 'someone'})).resolves.toMatchObject(
+			{
+				sprite: {ownerId: '5', ownerName: 'someone', apiUrl: API_URL},
+			},
+		);
+	});
+
+	it('keeps an error thrown while starting until a start succeeds or the user stops', async () => {
+		await recordSprite();
+		const stopped: SoloCrewStatus = {
+			state: 'stopped',
+			problem: null,
+			reason: null,
+			lastLines: null,
+			attachCommand: 'tmux attach -t solocrew:sprite',
+			runningWithoutAsking: null,
+		};
+		vi.mocked(spriteStatus).mockResolvedValue(stopped);
+		vi.mocked(startSprite).mockRejectedValueOnce(new Error("ENOENT: no such file or directory, open '/x/server.ts'"));
+		const failure = {
+			state: 'failed',
+			problem: 'start-error',
+			reason: "ENOENT: no such file or directory, open '/x/server.ts'",
+		};
+		await expect(handlers.get(SOLOCREW_CHANNELS.start)?.({trusted: true})).resolves.toMatchObject(failure);
+		await expect(handlers.get(SOLOCREW_CHANNELS.status)?.({trusted: true})).resolves.toMatchObject(failure);
+		vi.mocked(stopSprite).mockResolvedValue(stopped);
+		await handlers.get(SOLOCREW_CHANNELS.stop)?.({trusted: true});
+		await expect(handlers.get(SOLOCREW_CHANNELS.status)?.({trusted: true})).resolves.toEqual(stopped);
 	});
 });

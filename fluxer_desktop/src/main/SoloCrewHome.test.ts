@@ -4,6 +4,7 @@ import {mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {
+	changesSpriteOwner,
 	mergeSprite,
 	readSoloCrewConfig,
 	readSpriteToken,
@@ -69,11 +70,35 @@ describe('config.json', () => {
 			applicationId: '1',
 			botId: '2',
 			guildId: '3',
+			guildCreated: false,
 			channelId: '4',
+			ownerName: null,
 			skipPermissions: false,
 		});
 		expect(mergeSprite(second, {skipPermissions: true})).toMatchObject({channelId: '4', skipPermissions: true});
+		expect(mergeSprite(first, {guildId: '3', guildCreated: true})).toMatchObject({guildCreated: true});
 		expect(mergeSprite(null, {botId: '2'})).toBeNull();
+	});
+});
+
+describe('changesSpriteOwner', () => {
+	const owned = mergeSprite(null, {
+		claudeConfig: CONFIG,
+		ownerId: '5',
+		apiUrl: 'https://chat.example.com/api/v10',
+	});
+
+	it('lets anyone set the owner and server until a bot is recorded', () => {
+		expect(changesSpriteOwner(null, {ownerId: '6'})).toBe(false);
+		expect(changesSpriteOwner(owned, {ownerId: '6', apiUrl: 'https://other.example.com/api/v10'})).toBe(false);
+	});
+
+	it('keeps a recorded bot with the account and server that made it', () => {
+		const withBot = mergeSprite(owned, {applicationId: '1', botId: '2'});
+		expect(changesSpriteOwner(withBot, {ownerId: '6'})).toBe(true);
+		expect(changesSpriteOwner(withBot, {apiUrl: 'https://other.example.com/api/v10'})).toBe(true);
+		expect(changesSpriteOwner(withBot, {ownerId: '5', apiUrl: 'https://chat.example.com/api/v10'})).toBe(false);
+		expect(changesSpriteOwner(withBot, {guildId: '3', skipPermissions: true})).toBe(false);
 	});
 });
 
@@ -114,10 +139,30 @@ describe('readSpriteUpdate', () => {
 			guildId: '3',
 			channelId: '4',
 			ownerId: '5',
+			ownerName: 'someone#0001',
 			apiUrl: 'https://chat.example.com/api/v10',
+			guildCreated: true,
 			skipPermissions: true,
 		};
 		expect(readSpriteUpdate(update, offered)).toEqual(update);
+	});
+
+	it('takes the server’s API address with or without a path, plus the version', () => {
+		for (const apiUrl of [
+			'https://api.example.com/v10',
+			'https://example.com/fluxer/api/v10',
+			'https://chat.example.com:8443/api/v9',
+		]) {
+			expect(readSpriteUpdate({apiUrl}, offered)).toEqual({apiUrl});
+		}
+		for (const apiUrl of [
+			'https://api.example.com',
+			'https://api.example.com/v10?x=1',
+			'https://api.example.com/a b/v10',
+			'https://user@api.example.com/v10',
+		]) {
+			expect(readSpriteUpdate({apiUrl}, offered)).toBeNull();
+		}
 	});
 
 	it('takes plain http only for a server on this Mac', () => {
@@ -125,6 +170,7 @@ describe('readSpriteUpdate', () => {
 			'http://localhost/api/v10',
 			'http://localhost:18480/api/v10',
 			'http://127.0.0.1:8080/api/v1',
+			'http://localhost:18480/v10',
 		]) {
 			expect(readSpriteUpdate({apiUrl}, offered)).toEqual({apiUrl});
 		}
@@ -149,6 +195,8 @@ describe('readSpriteUpdate', () => {
 		['an address with a path after the version', {apiUrl: 'https://chat.example.com/api/v10/x'}],
 		['a name with a control character', {name: 'Sprite\u0007'}],
 		['a permission choice that is not a boolean', {skipPermissions: 'true'}],
+		['a created-community flag that is not a boolean', {guildCreated: 1}],
+		['an owner name with a control character', {ownerName: 'someone\u0000'}],
 		['a list', [CONFIG]],
 		['a string', CONFIG],
 	])('rejects %s', (_label, value) => {

@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {requirePrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {
+	changesSpriteOwner,
 	isAbsolutePathValue,
 	isApiUrl,
 	mergeSprite,
@@ -29,7 +30,12 @@ import {
 	stopSprite,
 	tmuxTarget,
 } from '@electron/main/SoloCrewSprite';
-import {SOLOCREW_CHANNELS, type SoloCrewState, type SoloCrewStatus} from '@fluxer/desktop_ipc/src/SoloCrewContract';
+import {
+	SOLOCREW_CHANNELS,
+	type SoloCrewProblem,
+	type SoloCrewState,
+	type SoloCrewStatus,
+} from '@fluxer/desktop_ipc/src/SoloCrewContract';
 import {BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, type OpenDialogOptions} from 'electron';
 
 async function isDirectory(candidate: string): Promise<boolean> {
@@ -67,25 +73,43 @@ async function chooseFolder(event: IpcMainInvokeEvent, options: OpenDialogOption
 // window, status alone would only say it's stopped.
 let lastStartFailure: SoloCrewStatus | null = null;
 
+const MAX_REASON_LENGTH = 300;
+
+function failed(problem: SoloCrewProblem, reason: string | null = null): SoloCrewStatus {
+	return {
+		state: 'failed',
+		problem,
+		reason,
+		lastLines: null,
+		attachCommand: attachCommand(tmuxTarget()),
+		runningWithoutAsking: null,
+	};
+}
+
 async function start(paths: SoloCrewPaths): Promise<SoloCrewStatus> {
-	const config = await readSoloCrewConfig(paths);
-	const sprite = config.sprite;
-	const token = await readSpriteToken(paths.spriteStateDir);
-	const target = tmuxTarget();
 	let result: SoloCrewStatus;
-	if (sprite?.apiUrl == null || sprite.ownerId === null || sprite.channelId === null || token === null) {
-		result = {state: 'failed', problem: 'not-set-up', lastLines: null, attachCommand: attachCommand(target)};
-	} else {
-		result = await startSprite(target, {
-			claudeConfig: sprite.claudeConfig,
-			workspace: config.workspace,
-			stateDir: paths.spriteStateDir,
-			token,
-			apiUrl: sprite.apiUrl,
-			ownerId: sprite.ownerId,
-			channelId: sprite.channelId,
-			skipPermissions: sprite.skipPermissions,
-		});
+	try {
+		const config = await readSoloCrewConfig(paths);
+		const sprite = config.sprite;
+		const token = await readSpriteToken(paths.spriteStateDir);
+		if (sprite?.apiUrl == null || sprite.ownerId === null || sprite.channelId === null || token === null) {
+			result = failed('not-set-up');
+		} else {
+			result = await startSprite(tmuxTarget(), {
+				claudeConfig: sprite.claudeConfig,
+				workspace: config.workspace,
+				stateDir: paths.spriteStateDir,
+				token,
+				apiUrl: sprite.apiUrl,
+				ownerId: sprite.ownerId,
+				channelId: sprite.channelId,
+				skipPermissions: sprite.skipPermissions,
+			});
+		}
+	} catch (error) {
+		// Before tmux, for example the plugin's server.ts gone or the state folder not writable.
+		const reason = error instanceof Error ? error.message : String(error);
+		result = failed('start-error', reason.slice(0, MAX_REASON_LENGTH));
 	}
 	lastStartFailure = result.state === 'failed' && result.problem !== null ? result : null;
 	return result;
@@ -163,6 +187,9 @@ export function registerSoloCrewHandlers(): void {
 				throw new Error('The server’s address must use https, or http on this Mac');
 			}
 			throw new Error('Invalid Sprite update');
+		}
+		if (changesSpriteOwner(config.sprite, update)) {
+			throw new Error('This Sprite was set up by another account or on another server');
 		}
 		const {token, ...fields} = update;
 		const sprite = mergeSprite(config.sprite, fields);

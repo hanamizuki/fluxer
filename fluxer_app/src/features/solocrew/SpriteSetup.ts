@@ -3,6 +3,8 @@
 // fork: the half of the Sprite's setup that needs the user's sign-in. It creates the bot, adds it
 // to a community and gives it a channel, handing each result to the Mac app before the next call,
 // so a setup that stops part way resumes where it stopped instead of making a second bot or channel.
+// Once the bot exists the Sprite belongs to the account and server that made it: the Mac app
+// refuses to hand it to another, and a result it couldn't save is kept with its owner.
 
 import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {HttpError} from '@app/features/platform/types/EndpointError';
@@ -30,6 +32,8 @@ export interface SpriteSetupRequest {
 	readonly claudeConfig: string;
 	readonly name: string;
 	readonly ownerId: string;
+	/** The owner's tag, shown when another account opens the settings. */
+	readonly ownerName: string;
 	readonly apiUrl: string;
 	readonly community: SpriteCommunity;
 	readonly skipPermissions: boolean;
@@ -38,11 +42,14 @@ export interface SpriteSetupRequest {
 export type SpritePost = <T>(path: string, body: Record<string, unknown>) => Promise<T>;
 export type SpriteSetupStep = 'bot' | 'community' | 'channel';
 
-/** A server call succeeded but the Mac app couldn't record it. Retrying sends `update` again first. */
+/**
+ * The Mac app couldn't record something. When it was a server call's result, `update` holds it, with
+ * the owner and server it belongs to, and retrying sends it again first.
+ */
 export class SpriteSaveError extends Error {
-	readonly update: SoloCrewSpriteUpdate;
+	readonly update: SoloCrewSpriteUpdate | undefined;
 
-	constructor(update: SoloCrewSpriteUpdate, cause: unknown) {
+	constructor(update: SoloCrewSpriteUpdate | undefined, cause: unknown) {
 		// Electron prefixes the main process's error with the channel it came through.
 		const reason = (cause instanceof Error ? cause.message : String(cause)).replace(
 			/^Error invoking remote method '[^']+': (Error: )?/,
@@ -57,6 +64,12 @@ export class SpriteSaveError extends Error {
 /** The API address the plugin connects to, from the instance's public API endpoint. */
 export function spriteApiUrl(apiPublicEndpoint: string): string {
 	return `${apiPublicEndpoint.replace(/\/+$/, '')}/v10`;
+}
+
+/** Whether a Sprite with a bot was made by another account, or on another server. */
+export function belongsElsewhere(sprite: SoloCrewSprite | null, ownerId: string | null, apiUrl: string): boolean {
+	if (sprite === null || (sprite.applicationId === null && sprite.botId === null)) return false;
+	return sprite.ownerId !== ownerId || sprite.apiUrl !== apiUrl;
 }
 
 function requireSprite(sprite: SoloCrewSprite | null): SoloCrewSprite {
@@ -76,21 +89,29 @@ export async function setUpSprite(
 	request: SpriteSetupRequest,
 	options: {readonly unsaved?: SoloCrewSpriteUpdate; readonly onStep?: (step: SpriteSetupStep) => void} = {},
 ): Promise<SoloCrewSprite> {
-	const save = async (update: SoloCrewSpriteUpdate): Promise<SoloCrewSprite> => {
+	// `keep`: the update holds a server result, to send again if the Mac app can't record it now.
+	const record = async (update: SoloCrewSpriteUpdate, keep: boolean): Promise<SoloCrewSprite> => {
 		try {
 			return requireSprite((await desktop.saveSprite(update)).sprite);
 		} catch (error) {
-			throw new SpriteSaveError(update, error);
+			throw new SpriteSaveError(keep ? update : undefined, error);
 		}
 	};
-	if (options.unsaved !== undefined) await save(options.unsaved);
-	let sprite = await save({
-		claudeConfig: request.claudeConfig,
-		name: request.name,
-		ownerId: request.ownerId,
-		apiUrl: request.apiUrl,
-		skipPermissions: request.skipPermissions,
-	});
+	// A server result goes with its owner, so the Mac app never records it under another account.
+	const save = (update: SoloCrewSpriteUpdate) =>
+		record({...update, ownerId: request.ownerId, apiUrl: request.apiUrl}, true);
+	if (options.unsaved !== undefined) await record(options.unsaved, true);
+	let sprite = await record(
+		{
+			claudeConfig: request.claudeConfig,
+			name: request.name,
+			ownerId: request.ownerId,
+			ownerName: request.ownerName,
+			apiUrl: request.apiUrl,
+			skipPermissions: request.skipPermissions,
+		},
+		false,
+	);
 	if (sprite.applicationId === null || !sprite.hasToken) {
 		options.onStep?.('bot');
 		const application = await post<{id: string; bot?: {id: string; token?: string}}>(Endpoints.OAUTH_APPLICATIONS, {
@@ -101,18 +122,16 @@ export async function setUpSprite(
 		sprite = await save({applicationId: application.id, botId: application.bot.id, token: application.bot.token});
 	}
 	const {community} = request;
-	const chosenGuildId = community.kind === 'existing' ? community.guildId : null;
-	// Until the channel exists the user may pick another existing community; a new one is made once.
-	if (
-		sprite.guildId === null ||
-		(sprite.channelId === null && chosenGuildId !== null && chosenGuildId !== sprite.guildId)
-	) {
+	// Until the channel exists the user may pick another community. A new one is made once: a retry
+	// reuses the one this setup made, but not a community the user picked before.
+	const switching = community.kind === 'existing' ? community.guildId !== sprite.guildId : !sprite.guildCreated;
+	if (sprite.guildId === null || (sprite.channelId === null && switching)) {
 		options.onStep?.('community');
 		const guildId =
 			community.kind === 'existing'
 				? community.guildId
 				: (await post<{id: string}>(Endpoints.GUILDS, {name: community.name})).id;
-		sprite = await save({guildId});
+		sprite = await save({guildId, guildCreated: community.kind === 'new'});
 	}
 	if (sprite.channelId === null) {
 		const {applicationId, guildId} = sprite;
