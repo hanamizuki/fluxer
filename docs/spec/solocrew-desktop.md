@@ -57,14 +57,23 @@ through Claude's official Discord channel plugin.
 - "Don't ask before each action", off by default: the Sprite then starts with
   `--dangerously-skip-permissions`, and Claude does anything it decides to without asking,
   except what the config's own rules say to ask about. It can be changed later on the
-  Sprite page; a restart applies it.
+  Sprite page; a restart applies it, and until then the page says the running Sprite still
+  uses the other mode (read from the running claude's command line).
 - Create makes a bot application named after the Sprite, makes the community if it is new,
   adds the bot to it with permission to view, send, read history, react, attach files and
   embed links, makes a text channel `sprite`, and starts the Sprite. Each result is saved
   on this Mac before the next request, so trying again after a failure continues where it
-  stopped: no second bot, community or channel. A bot that is already in the community
-  counts as added, and until the channel exists the user may switch to another community
-  they own.
+  stopped: no second bot, community or channel. The exception is a request the server
+  carried out whose answer never arrived: with nothing to save, a retry makes that bot,
+  community or channel again. Avoiding that needs the server's help and isn't done yet. A
+  bot that is already in the community counts as added. Until the channel exists the user
+  may switch to another community: picking another one they own moves the Sprite there,
+  and picking a new one makes it, unless this setup already made one, which is reused.
+- The Sprite belongs to the account that made its bot, on that server. From then on the Mac
+  app refuses any change of its owner or server, and a result it couldn't save is kept
+  with the account and server it was made for. Signed in as another account or to another
+  server, settings show whose Sprite it is and where, instead of the setup; a finished
+  Sprite's page says so too, and the link to its channel is left out.
 - The setup doesn't belong to the window: only one runs at a time, it keeps running when
   the user switches tabs or closes settings, and a result the Mac app couldn't save stays
   for the next try. Settings opened again show the setup still running, or its outcome.
@@ -82,13 +91,17 @@ through Claude's official Discord channel plugin.
   applies. The shell then hands over to a fixed `/bin/sh` script that removes
   `DISCORD_BOT_TOKEN`, `DISCORD_ACCESS_MODE` and `CLAUDE_CONFIG_DIR`, whatever the tmux
   server or the user's startup files set, and runs
-  `claude --channels plugin:discord@claude-plugins-official` with `DISCORD_STATE_DIR` set to
-  the state folder and `CLAUDE_CONFIG_DIR` set to the chosen config, except for
+  `claude --allowedTools mcp__plugin_discord_discord --channels plugin:discord@claude-plugins-official`
+  with `DISCORD_STATE_DIR` set to the state folder and `CLAUDE_CONFIG_DIR` set to the chosen
+  config, except for
   `~/.claude`, where it stays unset because Claude Code keeps that config's sign-in under
   the unset name. The values reach the script in variables of its own set by tmux, never
   inside it, and it works whatever the login shell is (sh, bash, zsh or fish). Aliases and
-  shell functions named `claude` don't apply, and permission flags are added only when the
-  user chose not to be asked; otherwise the config's own permission settings apply. When
+  shell functions named `claude` don't apply. `--allowedTools` lets every tool of the
+  plugin's MCP server run without asking, so answering in its channel never waits for
+  approval; anything else asks as the config's own permission settings say, unless the user
+  chose not to be asked, which adds `--dangerously-skip-permissions`. The two command lines
+  are fixed strings. When
   claude exits, the login shell takes over and the window stays. A `#` in the folder's
   name is passed to tmux as `##`, since tmux reads formats there.
 - Before starting, the app checks the tools and the sign-in again, creates the SoloCrew
@@ -99,9 +112,10 @@ through Claude's official Discord channel plugin.
 - The patch has two parts, each with its own marker, and is applied on every start, so a
   plugin update gets it on the next start:
   - The address (`/*fluxer-endpoint*/`): the plugin reads `DISCORD_API_URL` only from the
-    state folder's `.env`, `https://<host>/api/v<n>` or, for a server on this Mac,
-    `http://localhost` or `http://127.0.0.1` with an optional port, and points its HTTP
-    client and gateway there. The address uses `v10`: the server answers Discord's version
+    state folder's `.env`: the server's public API address plus `/v<n>`, where that address
+    may have a path (`https://<host>/api`) or be a host of its own (`https://api.<host>`),
+    and is `https` or, for a server on this Mac, `http://localhost` or `http://127.0.0.1`
+    with an optional port. The plugin points its HTTP client and gateway there. The address uses `v10`: the server answers Discord's version
     10 and sends what discord.js needs ([Discord client compatibility](discord-compat.md)),
     so nothing else changes. A file that already has the marker is left alone. When the
     plugin has changed and any place this part expects is missing, nothing is written and
@@ -118,9 +132,10 @@ through Claude's official Discord channel plugin.
   - Waiting for you: the shell is still starting claude, or claude runs without the plugin,
     at a prompt such as trusting the folder or signing in.
   - Stopped: there is no window of the Sprite's.
-  - Failed to start: a check before starting failed, tmux couldn't open the window, or
-    claude has exited. The reason a start failed stays until a start succeeds or the user
-    stops the Sprite.
+  - Failed to start: a check before starting failed, starting threw before tmux (for
+    example the plugin's `server.ts` is missing or the state folder can't be written; the
+    error is shown), tmux couldn't open the window, or claude has exited. The reason a start
+    failed stays until a start succeeds or the user stops the Sprite.
 
   When the Sprite isn't running, the window's last lines are shown. The command that opens
   the window, `tmux attach -t solocrew:sprite` (with `-L` for another socket), is shown
@@ -132,15 +147,14 @@ through Claude's official Discord channel plugin.
 - Only the app's own top-level document may call the settings API. A message's embed, an
   iframe or a page opened from a link can't.
 - The macOS app validates every value the window sends: IDs are digits, the API address is
-  `https`, or `http` to this Mac, and ends in `/api/v<n>`, the token has only token
-  characters, folders are absolute paths without control characters, the permission choice
-  is a boolean, and the Claude config is one it offered.
+  `https`, or `http` to this Mac, and ends in `/v<n>`, the token has only token characters,
+  folders are absolute paths without control characters, names have none either, the
+  permission and created-community choices are booleans, and the Claude config is one it
+  offered. Once a bot is recorded, the owner and the API address can't change.
 - Commands are fixed programs with argument lists. Values never go into a shell string, and
   the login shell is asked only for its PATH.
 
 ### Not yet
 
 The Sprite doesn't start at login and can't be removed from these settings. The app
-doesn't create a Claude config or install tmux, bun or Claude Code. With a config in Claude
-Code's default permission mode, the plugin's own tools ask too, so each reply in the channel
-waits for a `yes <code>`; the app doesn't approve them in advance.
+doesn't create a Claude config or install tmux, bun or Claude Code.
