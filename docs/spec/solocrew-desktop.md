@@ -66,14 +66,18 @@ through Claude's official Discord channel plugin.
   stopped: no second bot, community or channel. The exception is a request the server
   carried out whose answer never arrived: with nothing to save, a retry makes that bot,
   community or channel again. Avoiding that needs the server's help and isn't done yet. A
-  bot that is already in the community counts as added. Until the channel exists the user
+  bot that is already in the community counts as added. When the token is gone but the
+  record isn't (only `config.json` restored, say), setup makes a new bot and adds it to the
+  recorded community. Until the channel exists the user
   may switch to another community: picking another one they own moves the Sprite there,
   and picking a new one makes it, unless this setup already made one, which is reused.
 - The Sprite belongs to the account that made its bot, on that server. From then on the Mac
   app refuses any change of its owner or server, and a result it couldn't save is kept
   with the account and server it was made for. Signed in as another account or to another
   server, settings show whose Sprite it is and where, instead of the setup; a finished
-  Sprite's page says so too, and the link to its channel is left out.
+  Sprite's page says so too, and the link to its channel is left out. A setup holds on to
+  the account it started with: if the user switches accounts or servers part way, it sends
+  nothing more and says why; what it already got stays recorded for the first account.
 - The setup doesn't belong to the window: only one runs at a time, it keeps running when
   the user switches tabs or closes settings, and a result the Mac app couldn't save stays
   for the next try. Settings opened again show the setup still running, or its outcome.
@@ -135,12 +139,16 @@ through Claude's official Discord channel plugin.
   - Failed to start: a check before starting failed, starting threw before tmux (for
     example the plugin's `server.ts` is missing or the state folder can't be written; the
     error is shown), tmux couldn't open the window, or claude has exited. The reason a start
-    failed stays until a start succeeds or the user stops the Sprite.
+    failed stays until a start succeeds or the user stops the Sprite, also while an earlier
+    window that failed is still there.
 
   When the Sprite isn't running, the window's last lines are shown. The command that opens
-  the window, `tmux attach -t solocrew:sprite` (with `-L` for another socket), is shown
-  with a copy button, next to Start, Stop, Restart and a link to the Sprite's channel. Stop
-  closes the window.
+  the window, `tmux attach -t solocrew:<window id>` (`:sprite` before there is one; with
+  `-L` for another socket), is shown with a copy button, next to Start, Stop, Restart and a
+  link to the Sprite's channel; the ID keeps it working after the user renames the window.
+  While the Sprite asks before acting, the page adds that a permission request can also be
+  answered in that window, for when its direct message doesn't arrive. Stop closes the
+  window. The page asks for status every five seconds, never while a request is pending.
 
 ### Security
 

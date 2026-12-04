@@ -38,6 +38,10 @@ describe('tmux target', () => {
 		expect(attachCommand(test)).toBe('tmux -L test-socket attach -t solocrew-test:sprite');
 	});
 
+	it('attaches to the marked window by its ID, which still works after a rename', () => {
+		expect(attachCommand(tmuxTarget({}), '@12')).toBe('tmux attach -t solocrew:@12');
+	});
+
 	it('ignores names tmux would read as something else', () => {
 		expect(tmuxTarget({SOLOCREW_TMUX_SOCKET: '../x', SOLOCREW_TMUX_SESSION: 'a:b'})).toEqual({
 			socket: null,

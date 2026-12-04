@@ -14,11 +14,13 @@ import {
 	TRY_AGAIN_DESCRIPTOR,
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
+import {AccountScopedWork, type AccountScopedWorkTicket} from '@app/features/platform/state/AccountScopedWork';
 import {http} from '@app/features/platform/transport/RestTransport';
 import styles from '@app/features/solocrew/components/SoloCrewSettingsModal.module.css';
 import * as M from '@app/features/solocrew/SoloCrewMessages';
-import {belongsElsewhere, type SpritePost, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
+import {belongsElsewhere, postWhile, type SpritePost, spriteApiUrl} from '@app/features/solocrew/SpriteSetup';
 import spriteSetup from '@app/features/solocrew/SpriteSetupState';
+import {type PermissionNote, permissionNotes, pollSequentially} from '@app/features/solocrew/SpriteStatus';
 import {Button} from '@app/features/ui/button/Button';
 import {Checkbox} from '@app/features/ui/checkbox/Checkbox';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
@@ -61,6 +63,13 @@ const STATE_LABELS: Readonly<Record<SoloCrewSpriteState, MessageDescriptor>> = {
 	stopped: M.SPRITE_STOPPED_DESCRIPTOR,
 	waiting: M.SPRITE_WAITING_DESCRIPTOR,
 	failed: M.SPRITE_FAILED_DESCRIPTOR,
+};
+
+const PERMISSION_NOTES: Readonly<Record<PermissionNote, {text: MessageDescriptor; warning: boolean}>> = {
+	'still-without-asking': {text: M.STILL_WITHOUT_ASKING_DESCRIPTOR, warning: true},
+	'restart-to-apply': {text: M.RESTART_TO_APPLY_DESCRIPTOR, warning: true},
+	'asks-by-dm': {text: M.PERMISSION_REPLY_DESCRIPTOR, warning: false},
+	'answer-in-window': {text: M.ANSWER_IN_WINDOW_DESCRIPTOR, warning: false},
 };
 
 const PROBLEMS: Readonly<Record<SoloCrewProblem, MessageDescriptor>> = {
@@ -158,20 +167,7 @@ const SpriteStatusView = observer(
 		const [status, setStatus] = useState<SoloCrewStatus | null>(null);
 		const [busy, setBusy] = useState(false);
 		const elsewhere = belongsElsewhere(sprite, Authentication.currentUserId, currentApiUrl());
-		useEffect(() => {
-			let active = true;
-			const refresh = () =>
-				desktop.status().then(
-					(next) => active && setStatus(next),
-					() => undefined,
-				);
-			void refresh();
-			const timer = window.setInterval(refresh, STATUS_POLL_MS);
-			return () => {
-				active = false;
-				window.clearInterval(timer);
-			};
-		}, [desktop]);
+		useEffect(() => pollSequentially(desktop.status, setStatus, STATUS_POLL_MS), [desktop]);
 		const run = async (action: () => Promise<SoloCrewStatus>) => {
 			setBusy(true);
 			try {
@@ -189,8 +185,6 @@ const SpriteStatusView = observer(
 		};
 		if (status === null) return <Spinner />;
 		const live = status.state === 'running' || status.state === 'waiting';
-		// The running claude keeps the mode it started with until a restart.
-		const outdated = status.runningWithoutAsking !== null && status.runningWithoutAsking !== sprite.skipPermissions;
 		return (
 			<section className={styles.section}>
 				<div className={styles.row}>
@@ -235,12 +229,11 @@ const SpriteStatusView = observer(
 				<p className={styles.description}>{i18n._(M.ATTACH_DESCRIPTOR)}</p>
 				<Command value={status.attachCommand} />
 				<SkipPermissionsChoice checked={sprite.skipPermissions} disabled={busy} onChange={changePermissions} />
-				{outdated && (
-					<p className={styles.problem}>
-						{i18n._(status.runningWithoutAsking ? M.STILL_WITHOUT_ASKING_DESCRIPTOR : M.RESTART_TO_APPLY_DESCRIPTOR)}
+				{permissionNotes(sprite.skipPermissions, status.runningWithoutAsking).map((note) => (
+					<p key={note} className={PERMISSION_NOTES[note].warning ? styles.problem : styles.description}>
+						{i18n._(PERMISSION_NOTES[note].text)}
 					</p>
-				)}
-				{!sprite.skipPermissions && <p className={styles.description}>{i18n._(M.PERMISSION_REPLY_DESCRIPTOR)}</p>}
+				))}
 			</section>
 		);
 	},
@@ -306,20 +299,34 @@ const SpriteSetupView = observer(({desktop, state, onState}: PageProps) => {
 
 	const create = async () => {
 		if (!ready || claudeConfig === null || ownerId === null) return;
+		const apiUrl = currentApiUrl();
+		let ticket: AccountScopedWorkTicket;
+		try {
+			ticket = AccountScopedWork.begin();
+		} catch {
+			return; // An account switch is under way.
+		}
+		// Let go as soon as a switch starts, so the setup never holds one up; its next request stops.
+		ticket.signal.addEventListener('abort', ticket.dispose, {once: true});
+		const signedIn = () => !ticket.isStale && Authentication.currentUserId === ownerId && currentApiUrl() === apiUrl;
 		const post: SpritePost = async <T,>(path: string, body: Record<string, unknown>) =>
 			(await http.post<T>(path, {body})).body;
-		await spriteSetup.run(post, desktop, {
-			claudeConfig,
-			name: name.trim(),
-			ownerId,
-			ownerName: Users.getCurrentUser()?.tag ?? ownerId,
-			apiUrl: currentApiUrl(),
-			community:
-				community === NEW_COMMUNITY
-					? {kind: 'new', name: communityName.trim()}
-					: {kind: 'existing', guildId: community},
-			skipPermissions,
-		});
+		try {
+			await spriteSetup.run(postWhile(post, signedIn), desktop, {
+				claudeConfig,
+				name: name.trim(),
+				ownerId,
+				ownerName: Users.getCurrentUser()?.tag ?? ownerId,
+				apiUrl,
+				community:
+					community === NEW_COMMUNITY
+						? {kind: 'new', name: communityName.trim()}
+						: {kind: 'existing', guildId: community},
+				skipPermissions,
+			});
+		} finally {
+			ticket.dispose();
+		}
 	};
 
 	// Only the account that made the bot, on its server, may finish the setup.

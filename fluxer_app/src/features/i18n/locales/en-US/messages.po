@@ -84,6 +84,11 @@ msgstr "Missing on this Mac: {tools}. Install them in Terminal, then check again
 msgid "No Claude config yet. Add the folder of one you use."
 msgstr "No Claude config yet. Add the folder of one you use."
 
+#. Under the note about permission requests by direct message; points to the tmux attach command shown above.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "No direct message? Answer in the Sprite’s window instead: the command above opens it."
+msgstr "No direct message? Answer in the Sprite’s window instead: the command above opens it."
+
 #. Button that goes to the Sprite’s channel.
 #: src/features/solocrew/SoloCrewMessages.ts
 msgid "Open its channel"

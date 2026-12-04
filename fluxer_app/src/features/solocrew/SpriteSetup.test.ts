@@ -5,6 +5,7 @@ import {describe, it} from 'node:test';
 import {HttpError} from '@app/features/platform/types/EndpointError';
 import {
 	belongsElsewhere,
+	postWhile,
 	type SpritePost,
 	SpriteSaveError,
 	type SpriteSetupRequest,
@@ -209,6 +210,52 @@ describe('setUpSprite', () => {
 		const retry = fakeServer();
 		await setUpSprite(retry.post, desktop, request, {unsaved: (failure as SpriteSaveError).update});
 		assert.ok(!retry.requests.some((entry) => entry.path === '/oauth2/applications'));
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
+	});
+
+	it('stops before the next request once the account changes, keeping what it got for the first owner', async () => {
+		const desktop = fakeDesktop();
+		const server = fakeServer();
+		let signedIn = true;
+		const post: SpritePost = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+			const answer = await server.post<T>(path, body);
+			signedIn = false; // The user switched accounts while this answer was on its way.
+			return answer;
+		};
+		await assert.rejects(
+			setUpSprite(
+				postWhile(post, () => signedIn),
+				desktop,
+				request,
+			),
+			/account or server changed/,
+		);
+		assert.deepStrictEqual(
+			server.requests.map((entry) => entry.path),
+			['/oauth2/applications'],
+		);
+		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', ownerId: '100', hasToken: true});
+	});
+
+	it('adds a bot made to replace a lost token to the community already recorded', async () => {
+		const desktop = fakeDesktop();
+		await desktop.saveSprite({
+			claudeConfig: request.claudeConfig,
+			applicationId: '199',
+			botId: '199',
+			guildId: '300',
+			channelId: '400',
+			ownerId: '100',
+			apiUrl: request.apiUrl,
+		});
+		const server = fakeServer();
+		await setUpSprite(server.post, desktop, request);
+		assert.deepStrictEqual(server.requests.slice(1), [
+			{
+				path: '/oauth2/authorize/consent',
+				body: {client_id: '200', scope: 'bot', guild_id: '300', permissions: '117824'},
+			},
+		]);
 		assert.partialDeepStrictEqual(desktop.sprite, {applicationId: '200', hasToken: true, channelId: '400'});
 	});
 

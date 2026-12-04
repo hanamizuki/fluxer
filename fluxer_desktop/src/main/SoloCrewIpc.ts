@@ -117,9 +117,11 @@ async function start(paths: SoloCrewPaths): Promise<SoloCrewStatus> {
 
 async function status(): Promise<SoloCrewStatus> {
 	const current = await spriteStatus(tmuxTarget());
-	return current.state === 'stopped' && current.problem === null && lastStartFailure !== null
-		? lastStartFailure
-		: current;
+	const down = current.state === 'stopped' || current.state === 'failed';
+	// Also over an earlier window that failed: the latest start's reason is the one to act on.
+	if (lastStartFailure === null || !down || current.problem !== null) return current;
+	const {problem, reason, lastLines} = lastStartFailure;
+	return {...current, state: 'failed', problem, reason, lastLines: current.lastLines ?? lastLines};
 }
 
 async function stop(): Promise<SoloCrewStatus> {

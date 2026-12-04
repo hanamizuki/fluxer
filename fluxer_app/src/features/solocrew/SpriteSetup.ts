@@ -66,6 +66,18 @@ export function spriteApiUrl(apiPublicEndpoint: string): string {
 	return `${apiPublicEndpoint.replace(/\/+$/, '')}/v10`;
 }
 
+/**
+ * A post that refuses to send once `current` says the account or server the setup began with is no
+ * longer signed in. Results already received are still saved, under the setup's own owner.
+ */
+export function postWhile(post: SpritePost, current: () => boolean): SpritePost {
+	return async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+		if (!current())
+			throw new Error('The signed-in account or server changed during the setup; switch back to finish it.');
+		return post<T>(path, body);
+	};
+}
+
 /** Whether a Sprite with a bot was made by another account, or on another server. */
 export function belongsElsewhere(sprite: SoloCrewSprite | null, ownerId: string | null, apiUrl: string): boolean {
 	if (sprite === null || (sprite.applicationId === null && sprite.botId === null)) return false;
@@ -112,7 +124,9 @@ export async function setUpSprite(
 		},
 		false,
 	);
+	let madeBot = false;
 	if (sprite.applicationId === null || !sprite.hasToken) {
+		madeBot = true;
 		options.onStep?.('bot');
 		const application = await post<{id: string; bot?: {id: string; token?: string}}>(Endpoints.OAUTH_APPLICATIONS, {
 			name: request.name,
@@ -133,10 +147,7 @@ export async function setUpSprite(
 				: (await post<{id: string}>(Endpoints.GUILDS, {name: community.name})).id;
 		sprite = await save({guildId, guildCreated: community.kind === 'new'});
 	}
-	if (sprite.channelId === null) {
-		const {applicationId, guildId} = sprite;
-		if (applicationId === null || guildId === null) throw new Error('The Sprite has no bot or community yet');
-		options.onStep?.('channel');
+	const addBot = async (applicationId: string, guildId: string): Promise<void> => {
 		try {
 			await post(Endpoints.OAUTH_CONSENT, {
 				client_id: applicationId,
@@ -148,11 +159,21 @@ export async function setUpSprite(
 			// A retry after the bot joined but before its channel existed.
 			if (!isBotAlreadyInGuild(error)) throw error;
 		}
+	};
+	if (sprite.channelId === null) {
+		const {applicationId, guildId} = sprite;
+		if (applicationId === null || guildId === null) throw new Error('The Sprite has no bot or community yet');
+		options.onStep?.('channel');
+		await addBot(applicationId, guildId);
 		const channel = await post<{id: string}>(Endpoints.GUILD_CHANNELS(guildId), {
 			name: SPRITE_CHANNEL_NAME,
 			type: ChannelTypes.GUILD_TEXT,
 		});
 		sprite = await save({channelId: channel.id});
+	} else if (madeBot && sprite.applicationId !== null && sprite.guildId !== null) {
+		// A new bot for a recorded channel, made because the token was lost, has to join the community too.
+		options.onStep?.('channel');
+		await addBot(sprite.applicationId, sprite.guildId);
 	}
 	return sprite;
 }

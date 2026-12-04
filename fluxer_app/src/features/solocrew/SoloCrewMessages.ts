@@ -195,3 +195,7 @@ export const OWNED_ELSEWHERE_DESCRIPTOR = msg({
 	comment:
 		'Shown on the Sprite page when the signed-in account isn’t its owner. {owner} is an account name, {server} a host name.',
 });
+export const ANSWER_IN_WINDOW_DESCRIPTOR = msg({
+	message: 'No direct message? Answer in the Sprite’s window instead: the command above opens it.',
+	comment: 'Under the note about permission requests by direct message; points to the tmux attach command shown above.',
+});

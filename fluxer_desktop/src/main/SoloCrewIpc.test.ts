@@ -117,4 +117,24 @@ describe('registerSoloCrewHandlers', () => {
 		await handlers.get(SOLOCREW_CHANNELS.stop)?.({trusted: true});
 		await expect(handlers.get(SOLOCREW_CHANNELS.status)?.({trusted: true})).resolves.toEqual(stopped);
 	});
+
+	it('shows the latest start failure over an earlier window that failed', async () => {
+		await recordSprite();
+		const oldWindow: SoloCrewStatus = {
+			state: 'failed',
+			problem: null,
+			reason: null,
+			lastLines: 'claude exited',
+			attachCommand: 'tmux attach -t solocrew:@3',
+			runningWithoutAsking: null,
+		};
+		vi.mocked(spriteStatus).mockResolvedValue(oldWindow);
+		vi.mocked(startSprite).mockResolvedValueOnce({...oldWindow, problem: 'not-logged-in', lastLines: null});
+		await handlers.get(SOLOCREW_CHANNELS.start)?.({trusted: true});
+		await expect(handlers.get(SOLOCREW_CHANNELS.status)?.({trusted: true})).resolves.toEqual({
+			...oldWindow,
+			problem: 'not-logged-in',
+		});
+		await handlers.get(SOLOCREW_CHANNELS.stop)?.({trusted: true});
+	});
 });

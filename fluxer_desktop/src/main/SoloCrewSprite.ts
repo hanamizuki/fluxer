@@ -70,9 +70,10 @@ export function tmuxTarget(env: NodeJS.ProcessEnv = process.env): TmuxTarget {
 	};
 }
 
-export function attachCommand(target: TmuxTarget): string {
+/** Targets the app's window by its ID when there is one, so a renamed window still opens. */
+export function attachCommand(target: TmuxTarget, windowId: string | null = null): string {
 	const socket = target.socket === null ? '' : ` -L ${target.socket}`;
-	return `tmux${socket} attach -t ${target.session}:${SPRITE_WINDOW}`;
+	return `tmux${socket} attach -t ${target.session}:${windowId ?? SPRITE_WINDOW}`;
 }
 
 function tmuxArgs(target: TmuxTarget, ...args: Array<string>): Array<string> {
@@ -399,9 +400,10 @@ async function readStatus(toolchain: Toolchain, target: TmuxTarget, window?: Spr
 	const processes = parseProcessTable(ps.stdout);
 	const state = classifySprite(found.paneDead, found.panePid, processes);
 	const withoutAsking = found.paneDead ? null : runsWithoutAsking(found.panePid, processes);
-	if (state === 'running') return status(target, state, null, null, withoutAsking);
+	const attach = {attachCommand: attachCommand(target, found.id)};
+	if (state === 'running') return {...status(target, state, null, null, withoutAsking), ...attach};
 	const capture = await tmux(toolchain, target, 'capture-pane', '-p', '-J', '-t', found.id, '-S', '-60');
-	return status(target, state, null, lastLines(capture.stdout), withoutAsking);
+	return {...status(target, state, null, lastLines(capture.stdout), withoutAsking), ...attach};
 }
 
 export async function spriteStatus(target: TmuxTarget): Promise<SoloCrewStatus> {
