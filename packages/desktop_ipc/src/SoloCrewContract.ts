@@ -28,6 +28,8 @@ export interface SoloCrewSpriteRecord {
 	readonly channelId: string | null;
 	readonly ownerId: string | null;
 	readonly apiUrl: string | null;
+	/** Starts claude with --dangerously-skip-permissions: it never asks before acting. */
+	readonly skipPermissions: boolean;
 }
 
 export interface SoloCrewSprite extends SoloCrewSpriteRecord {
@@ -51,6 +53,7 @@ export interface SoloCrewSpriteUpdate {
 	readonly channelId?: string;
 	readonly ownerId?: string;
 	readonly apiUrl?: string;
+	readonly skipPermissions?: boolean;
 }
 
 export interface SoloCrewCheck {
@@ -70,7 +73,9 @@ export type SoloCrewProblem =
 	| 'not-logged-in'
 	| 'plugin-install-failed'
 	| 'plugin-incompatible'
-	| 'tmux-failed';
+	| 'tmux-failed'
+	/** A window with the Sprite's name that the app didn't open; it is left alone. */
+	| 'window-taken';
 
 export interface SoloCrewStatus {
 	readonly state: SoloCrewSpriteState;

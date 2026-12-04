@@ -62,23 +62,44 @@ async function chooseFolder(event: IpcMainInvokeEvent, options: OpenDialogOption
 	return isAbsolutePathValue(chosen) ? chosen : null;
 }
 
+// Why the last start failed, kept until a start succeeds or the user stops the Sprite: without a
+// window, status alone would only say it's stopped.
+let lastStartFailure: SoloCrewStatus | null = null;
+
 async function start(paths: SoloCrewPaths): Promise<SoloCrewStatus> {
 	const config = await readSoloCrewConfig(paths);
 	const sprite = config.sprite;
 	const token = await readSpriteToken(paths.spriteStateDir);
 	const target = tmuxTarget();
+	let result: SoloCrewStatus;
 	if (sprite?.apiUrl == null || sprite.ownerId === null || sprite.channelId === null || token === null) {
-		return {state: 'failed', problem: 'not-set-up', lastLines: null, attachCommand: attachCommand(target)};
+		result = {state: 'failed', problem: 'not-set-up', lastLines: null, attachCommand: attachCommand(target)};
+	} else {
+		result = await startSprite(target, {
+			claudeConfig: sprite.claudeConfig,
+			workspace: config.workspace,
+			stateDir: paths.spriteStateDir,
+			token,
+			apiUrl: sprite.apiUrl,
+			ownerId: sprite.ownerId,
+			channelId: sprite.channelId,
+			skipPermissions: sprite.skipPermissions,
+		});
 	}
-	return startSprite(target, {
-		claudeConfig: sprite.claudeConfig,
-		workspace: config.workspace,
-		stateDir: paths.spriteStateDir,
-		token,
-		apiUrl: sprite.apiUrl,
-		ownerId: sprite.ownerId,
-		channelId: sprite.channelId,
-	});
+	lastStartFailure = result.state === 'failed' && result.problem !== null ? result : null;
+	return result;
+}
+
+async function status(): Promise<SoloCrewStatus> {
+	const current = await spriteStatus(tmuxTarget());
+	return current.state === 'stopped' && current.problem === null && lastStartFailure !== null
+		? lastStartFailure
+		: current;
+}
+
+async function stop(): Promise<SoloCrewStatus> {
+	lastStartFailure = null;
+	return stopSprite(tmuxTarget());
 }
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -144,11 +165,11 @@ export function registerSoloCrewHandlers(): void {
 		await writeSoloCrewConfig(paths, {...config, sprite});
 		return currentState(paths);
 	});
-	handle(SOLOCREW_CHANNELS.status, () => spriteStatus(tmuxTarget()));
+	handle(SOLOCREW_CHANNELS.status, status);
 	handle(SOLOCREW_CHANNELS.start, () => start(soloCrewPaths()));
-	handle(SOLOCREW_CHANNELS.stop, () => stopSprite(tmuxTarget()));
+	handle(SOLOCREW_CHANNELS.stop, stop);
 	handle(SOLOCREW_CHANNELS.restart, async () => {
-		await stopSprite(tmuxTarget());
+		await stop();
 		return start(soloCrewPaths());
 	});
 }

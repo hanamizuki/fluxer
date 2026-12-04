@@ -65,7 +65,14 @@ describe('config.json', () => {
 	it('keeps recorded ids when a retried setup sends more', () => {
 		const first = mergeSprite(null, {claudeConfig: CONFIG, applicationId: '1', botId: '2'});
 		const second = mergeSprite(first, {guildId: '3', channelId: '4'});
-		expect(second).toMatchObject({applicationId: '1', botId: '2', guildId: '3', channelId: '4'});
+		expect(second).toMatchObject({
+			applicationId: '1',
+			botId: '2',
+			guildId: '3',
+			channelId: '4',
+			skipPermissions: false,
+		});
+		expect(mergeSprite(second, {skipPermissions: true})).toMatchObject({channelId: '4', skipPermissions: true});
 		expect(mergeSprite(null, {botId: '2'})).toBeNull();
 	});
 });
@@ -108,8 +115,27 @@ describe('readSpriteUpdate', () => {
 			channelId: '4',
 			ownerId: '5',
 			apiUrl: 'https://chat.example.com/api/v10',
+			skipPermissions: true,
 		};
 		expect(readSpriteUpdate(update, offered)).toEqual(update);
+	});
+
+	it('takes plain http only for a server on this Mac', () => {
+		for (const apiUrl of [
+			'http://localhost/api/v10',
+			'http://localhost:18480/api/v10',
+			'http://127.0.0.1:8080/api/v1',
+		]) {
+			expect(readSpriteUpdate({apiUrl}, offered)).toEqual({apiUrl});
+		}
+		for (const apiUrl of [
+			'http://chat.example.com/api/v10',
+			'http://localhost.example.com/api/v10',
+			'http://localhost:99999999/api/v10',
+			'http://[::1]/api/v10',
+		]) {
+			expect(readSpriteUpdate({apiUrl}, offered)).toBeNull();
+		}
 	});
 
 	it.each([
@@ -122,6 +148,7 @@ describe('readSpriteUpdate', () => {
 		['plain http', {apiUrl: 'http://chat.example.com/api/v10'}],
 		['an address with a path after the version', {apiUrl: 'https://chat.example.com/api/v10/x'}],
 		['a name with a control character', {name: 'Sprite\u0007'}],
+		['a permission choice that is not a boolean', {skipPermissions: 'true'}],
 		['a list', [CONFIG]],
 		['a string', CONFIG],
 	])('rejects %s', (_label, value) => {

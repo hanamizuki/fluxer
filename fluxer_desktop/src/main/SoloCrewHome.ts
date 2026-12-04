@@ -25,7 +25,8 @@ export interface SoloCrewConfig {
 const MAX_PATH_LENGTH = 1024;
 const MAX_NAME_LENGTH = 80;
 const SNOWFLAKE = /^[0-9]{1,20}$/;
-const API_URL = /^https:\/\/[^/\s?#@\\]+\/api\/v[0-9]+$/;
+// https anywhere; http only to this Mac, for a server running beside the app.
+const API_URL = /^(?:https:\/\/[^/\s?#@\\]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?)\/api\/v[0-9]+$/;
 const BOT_TOKEN = /^[A-Za-z0-9._-]{20,256}$/;
 
 function hasControlCharacter(value: string): boolean {
@@ -68,6 +69,7 @@ export function isSpriteName(value: unknown): value is string {
 }
 
 const UPDATE_CHECKS: Readonly<Record<keyof SoloCrewSpriteUpdate, (value: unknown) => boolean>> = {
+	skipPermissions: (value) => typeof value === 'boolean',
 	name: isSpriteName,
 	claudeConfig: isAbsolutePathValue,
 	applicationId: isSnowflake,
@@ -82,13 +84,14 @@ const UPDATE_CHECKS: Readonly<Record<keyof SoloCrewSpriteUpdate, (value: unknown
 /** The update, or null when any key is unknown or any value is malformed, or the config isn't offered. */
 export function readSpriteUpdate(value: unknown, claudeConfigs: ReadonlyArray<string>): SoloCrewSpriteUpdate | null {
 	if (value == null || typeof value !== 'object' || Array.isArray(value)) return null;
-	const update: Record<string, string> = {};
+	const update: Record<string, string | boolean> = {};
 	for (const [key, field] of Object.entries(value)) {
 		if (!Object.hasOwn(UPDATE_CHECKS, key) || !UPDATE_CHECKS[key as keyof SoloCrewSpriteUpdate](field)) return null;
-		update[key] = field as string;
+		update[key] = field as string | boolean;
 	}
-	if (update.claudeConfig !== undefined && !claudeConfigs.includes(update.claudeConfig)) return null;
-	return update;
+	const {claudeConfig} = update;
+	if (typeof claudeConfig === 'string' && !claudeConfigs.includes(claudeConfig)) return null;
+	return update as SoloCrewSpriteUpdate;
 }
 
 export function soloCrewPaths(env: NodeJS.ProcessEnv = process.env, homedir: string = os.homedir()): SoloCrewPaths {
@@ -122,6 +125,7 @@ function readSpriteRecord(value: unknown): SoloCrewSpriteRecord | null {
 		channelId: optional(record.channelId, isSnowflake),
 		ownerId: optional(record.ownerId, isSnowflake),
 		apiUrl: optional(record.apiUrl, isApiUrl),
+		skipPermissions: record.skipPermissions === true,
 	};
 }
 
@@ -166,6 +170,7 @@ export function mergeSprite(
 		channelId: null,
 		ownerId: null,
 		apiUrl: null,
+		skipPermissions: false,
 	};
 	return {
 		name: update.name ?? base.name,
@@ -176,6 +181,7 @@ export function mergeSprite(
 		channelId: update.channelId ?? base.channelId,
 		ownerId: update.ownerId ?? base.ownerId,
 		apiUrl: update.apiUrl ?? base.apiUrl,
+		skipPermissions: update.skipPermissions ?? base.skipPermissions,
 	};
 }
 

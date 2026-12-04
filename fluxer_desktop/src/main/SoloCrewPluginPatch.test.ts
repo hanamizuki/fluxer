@@ -2,11 +2,18 @@
 
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
-import {FLUXER_ENDPOINT_MARKER, patchDiscordPluginSource} from '@electron/main/SoloCrewPluginPatch';
+import {
+	FLUXER_ENDPOINT_MARKER,
+	PERMISSION_TEXT_MARKER,
+	patchDiscordPluginSource,
+} from '@electron/main/SoloCrewPluginPatch';
 import {transformSync} from 'esbuild';
 import {describe, expect, it} from 'vitest';
 
 const VANILLA = readFileSync(path.join(__dirname, '__fixtures__', 'discord-plugin-server.ts.txt'), 'utf8');
+const ENV_LOOP = '    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2]';
+// biome-ignore lint/suspicious/noTemplateCurlyInString: plugin source, not a template
+const PERMISSION_LINE = '    const text = `🔐 Permission: ${tool_name}`';
 
 function patched(source: string): string {
 	const result = patchDiscordPluginSource(source);
@@ -14,10 +21,36 @@ function patched(source: string): string {
 	return result.source;
 }
 
+/** Our full patch with the permission text taken out again: what the older private script leaves. */
+function endpointOnly(): string {
+	return patched(VANILLA).replace(
+		/ {4}const text = fluxerEndpoint [^\n]*\n[^\n]*\n[^\n]*`🔐 Permission: \$\{tool_name\}`/,
+		PERMISSION_LINE,
+	);
+}
+
+/** Evaluates the permission message the patched plugin builds. */
+function permissionMessage(source: string, endpoint: unknown, input: string): string {
+	const expression = /const text = (fluxerEndpoint[\s\S]*?`🔐 Permission: \$\{tool_name\}`)\n/.exec(source)?.[1];
+	if (expression === undefined) throw new Error('no permission text in the source');
+	const build = new Function(
+		'fluxerEndpoint',
+		'tool_name',
+		'description',
+		'input_preview',
+		'request_id',
+		`return ${expression}`,
+	);
+	return build(endpoint, 'Bash', 'Run a shell command', input, 'abcde') as string;
+}
+
 describe('patchDiscordPluginSource', () => {
-	it('teaches the plugin DISCORD_API_URL and still compiles', () => {
+	it('teaches the plugin DISCORD_API_URL and a text permission prompt, and still compiles', () => {
+		const result = patchDiscordPluginSource(VANILLA);
+		expect(result).toMatchObject({status: 'patched', permissionText: 'added'});
 		const source = patched(VANILLA);
 		expect(source).toContain(FLUXER_ENDPOINT_MARKER);
+		expect(source).toContain(PERMISSION_TEXT_MARKER);
 		expect(source).toContain("if (m?.[1] === 'DISCORD_API_URL') {");
 		expect(source).toMatch(
 			/partials: \[Partials\.Channel\],\n {2}\.\.\.\(fluxerEndpoint \? \{\n {4}rest: \{ api: fluxerEndpoint\[1\], version: fluxerEndpoint\[2\] \},/,
@@ -26,28 +59,63 @@ describe('patchDiscordPluginSource', () => {
 		expect(() => transformSync(source, {loader: 'ts'})).not.toThrow();
 	});
 
-	it('reads the API base and version out of the address', () => {
+	it('reads the API base and version out of the address, https anywhere or http on this Mac', () => {
 		const emitted = /fluxerApiUrl\?\.match\(\/(.+)\/\)\n/.exec(patched(VANILLA))?.[1];
 		const pattern = new RegExp(emitted ?? '(missing)');
 		expect('https://chat.example.com/api/v10'.match(pattern)?.slice(1)).toEqual(['https://chat.example.com/api', '10']);
-		expect(pattern.test('http://chat.example.com/api/v10')).toBe(false);
-		expect(pattern.test('https://chat.example.com/api')).toBe(false);
+		expect('http://localhost:18480/api/v10'.match(pattern)?.slice(1)).toEqual(['http://localhost:18480/api', '10']);
+		expect('http://127.0.0.1/api/v10'.match(pattern)?.slice(1)).toEqual(['http://127.0.0.1/api', '10']);
+		for (const refused of [
+			'http://chat.example.com/api/v10',
+			'http://localhost.example.com/api/v10',
+			'https://chat.example.com/api',
+		]) {
+			expect(pattern.test(refused)).toBe(false);
+		}
 	});
 
-	it('leaves an already patched file alone, ours or the older script’s', () => {
-		expect(patchDiscordPluginSource(patched(VANILLA))).toEqual({status: 'already-patched'});
-		const olderPatch = VANILLA.replace(
+	it('asks for permission in text that says how to answer, only when talking to SoloCrew', () => {
+		const source = patched(VANILLA);
+		const text = permissionMessage(
+			source,
+			['https://chat.example.com/api', 'https://chat.example.com/api', '10'],
+			'ls ~',
+		);
+		expect(text).toBe(
+			'🔐 Permission: Bash\nRun a shell command\n```\nls ~\n```\nReply `yes abcde` to allow or `no abcde` to deny.',
+		);
+		expect(permissionMessage(source, undefined, 'ls ~')).toBe('🔐 Permission: Bash');
+		const long = permissionMessage(source, ['x', 'x', '10'], 'a'.repeat(5000));
+		expect(long.length).toBeLessThan(2000);
+	});
+
+	it('leaves a fully patched file alone', () => {
+		expect(patchDiscordPluginSource(patched(VANILLA))).toEqual({status: 'already-patched', permissionText: 'present'});
+	});
+
+	it('adds only the permission text to a file the older script patched', () => {
+		const older = endpointOnly();
+		expect(older).toContain(FLUXER_ENDPOINT_MARKER);
+		expect(older).not.toContain(PERMISSION_TEXT_MARKER);
+		const result = patchDiscordPluginSource(older);
+		expect(result).toMatchObject({status: 'patched', permissionText: 'added'});
+		expect(patched(older)).toBe(patched(VANILLA));
+	});
+
+	it('skips the permission text when its place in the plugin has moved, and still points it at the server', () => {
+		const moved = VANILLA.replace(PERMISSION_LINE, '    const text = permissionTitle(tool_name)');
+		const result = patchDiscordPluginSource(moved);
+		expect(result).toMatchObject({status: 'patched', permissionText: 'unsupported'});
+		expect(patched(moved)).toContain(FLUXER_ENDPOINT_MARKER);
+		const markerOnly = VANILLA.replace(
 			"const ENV_FILE = join(STATE_DIR, '.env')",
-			`const ENV_FILE = join(STATE_DIR, '.env')\nlet fluxerApiUrl: string | undefined ${FLUXER_ENDPOINT_MARKER}`,
+			`const ENV_FILE = join(STATE_DIR, '.env') ${FLUXER_ENDPOINT_MARKER}`,
 		);
-		expect(patchDiscordPluginSource(olderPatch)).toEqual({status: 'already-patched'});
+		expect(patchDiscordPluginSource(markerOnly)).toEqual({status: 'already-patched', permissionText: 'unsupported'});
 	});
 
-	it('changes nothing when an anchor is gone', () => {
-		const withoutEnvLoop = VANILLA.replace(
-			'    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2]',
-			'    if (m) process.env[m[1]] ??= m[2]',
-		);
+	it('changes nothing when an endpoint anchor is gone', () => {
+		const withoutEnvLoop = VANILLA.replace(ENV_LOOP, '    if (m) process.env[m[1]] ??= m[2]');
 		expect(patchDiscordPluginSource(withoutEnvLoop)).toEqual({status: 'incompatible'});
 		const withoutClient = VANILLA.replace('const client = new Client({', 'const client = createClient({');
 		expect(patchDiscordPluginSource(withoutClient)).toEqual({status: 'incompatible'});

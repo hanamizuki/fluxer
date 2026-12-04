@@ -27,11 +27,27 @@ export const DISCORD_PLUGIN = 'discord@claude-plugins-official';
 export const SPRITE_WINDOW = 'sprite';
 const TOOLS: ReadonlyArray<SoloCrewTool> = ['tmux', 'bun', 'claude'];
 const PROBE_MARK = '__solocrew_path__';
-// Valid in sh, bash, zsh and fish. `command` skips an alias or function named claude, so the
-// user's own flags don't sneak in; when claude exits the login shell takes over and the window stays.
+// Valid in sh, bash, zsh and fish.
 const PROBE_SCRIPT = `printf '\\n${PROBE_MARK}%s\\n' "$PATH"`;
-export const WINDOW_SCRIPT = `command claude --channels plugin:${DISCORD_PLUGIN}; exec "$SHELL" -l`;
+const CLAUDE = `claude --channels plugin:${DISCORD_PLUGIN}`;
+// Runs in /bin/sh once the user's login shell has set PATH, so neither the tmux server's environment
+// nor the user's startup files decide the Sprite's token, config or state folder. The values come
+// in SOLOCREW_* variables set by tmux, never in the script; an empty config means the default
+// one, which Claude Code finds with CLAUDE_CONFIG_DIR unset. sh has no aliases or functions to
+// slip flags in, and exec makes claude the login shell's own child.
+const LAUNCH_SCRIPT = [
+	'unset DISCORD_BOT_TOKEN DISCORD_ACCESS_MODE CLAUDE_CONFIG_DIR',
+	'[ -n "$SOLOCREW_CLAUDE_CONFIG_DIR" ] && export CLAUDE_CONFIG_DIR="$SOLOCREW_CLAUDE_CONFIG_DIR"',
+	'export DISCORD_STATE_DIR="$SOLOCREW_DISCORD_STATE_DIR"',
+	`[ "$SOLOCREW_SKIP_PERMISSIONS" = 1 ] && exec claude --dangerously-skip-permissions --channels plugin:${DISCORD_PLUGIN}`,
+	`exec ${CLAUDE}`,
+].join('; ');
+// One quoted word in sh, bash, zsh and fish alike: LAUNCH_SCRIPT has no single quote or backslash.
+// When claude exits the login shell takes over, so the window stays.
+export const WINDOW_SCRIPT = `/bin/sh -c '${LAUNCH_SCRIPT}'; exec "$SHELL" -l`;
 const LAST_LINES = 12;
+// Set on the windows the app opens; a window without it is never treated as the Sprite or closed.
+const OWNER_OPTION = '@solocrew_sprite';
 
 export interface TmuxTarget {
 	readonly socket: string | null;
@@ -59,10 +75,6 @@ function tmuxArgs(target: TmuxTarget, ...args: Array<string>): Array<string> {
 	return target.socket === null ? args : ['-L', target.socket, ...args];
 }
 
-function windowTarget(target: TmuxTarget): string {
-	return `=${target.session}:=${SPRITE_WINDOW}`;
-}
-
 export function isDefaultClaudeConfig(claudeConfig: string, homedir: string = os.homedir()): boolean {
 	return path.resolve(claudeConfig) === path.join(homedir, '.claude');
 }
@@ -80,18 +92,30 @@ export interface SpriteLaunch {
 	readonly claudeConfig: string;
 	readonly stateDir: string;
 	readonly workspace: string;
+	readonly skipPermissions: boolean;
 }
 
-/** tmux arguments that open the Sprite's window, in a new session or beside the session's other windows. */
+/**
+ * tmux arguments that open the Sprite's window, in a new session or beside the session's other
+ * windows, printing the new window's ID.
+ */
 export function spriteWindowArgs(target: TmuxTarget, launch: SpriteLaunch, sessionExists: boolean): Array<string> {
-	const environment = {...claudeEnvironment(launch.claudeConfig), DISCORD_STATE_DIR: launch.stateDir};
 	const placement = sessionExists
 		? ['new-window', '-d', '-t', `=${target.session}:`, '-n', SPRITE_WINDOW]
 		: ['new-session', '-d', '-s', target.session, '-n', SPRITE_WINDOW];
+	const environment = {
+		SOLOCREW_CLAUDE_CONFIG_DIR: claudeEnvironment(launch.claudeConfig).CLAUDE_CONFIG_DIR ?? '',
+		SOLOCREW_DISCORD_STATE_DIR: launch.stateDir,
+		SOLOCREW_SKIP_PERMISSIONS: launch.skipPermissions ? '1' : '0',
+	};
 	return [
 		...placement,
+		'-P',
+		'-F',
+		'#{window_id}',
+		// tmux expands formats in -c, so a # in the folder's name has to be doubled.
 		'-c',
-		launch.workspace,
+		launch.workspace.replaceAll('#', '##'),
 		...Object.entries(environment).flatMap(([key, value]) => ['-e', `${key}=${value}`]),
 		'--',
 		launch.shell,
@@ -108,12 +132,18 @@ interface RunResult {
 	readonly stderr: string;
 }
 
-function run(file: string, args: ReadonlyArray<string>, env: NodeJS.ProcessEnv, timeoutMs: number): Promise<RunResult> {
+function run(
+	file: string,
+	args: ReadonlyArray<string>,
+	env: NodeJS.ProcessEnv,
+	timeoutMs: number,
+	cwd?: string,
+): Promise<RunResult> {
 	return new Promise((resolve) => {
 		const child = execFile(
 			file,
 			args,
-			{env, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024},
+			{env, cwd, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024},
 			(error, stdout, stderr) => {
 				let code: number | null = 0;
 				if (error != null) code = typeof error.code === 'number' ? error.code : null;
@@ -204,15 +234,24 @@ interface InstalledPlugin {
 	readonly enabled: boolean;
 }
 
-async function installedDiscordPlugin(claude: string, env: NodeJS.ProcessEnv): Promise<InstalledPlugin | null> {
-	const result = await run(claude, ['plugin', 'list', '--json'], env, 30_000);
+/** The Discord plugin as `claude plugin list` sees it from `cwd`; an entry enabled there wins. */
+async function installedDiscordPlugin(
+	claude: string,
+	env: NodeJS.ProcessEnv,
+	cwd?: string,
+): Promise<InstalledPlugin | null> {
+	const result = await run(claude, ['plugin', 'list', '--json'], env, 30_000, cwd);
 	try {
 		const plugins = JSON.parse(result.stdout) as Array<{id?: unknown; installPath?: unknown; enabled?: unknown}>;
-		const plugin = plugins.find((candidate) => candidate.id === DISCORD_PLUGIN);
-		if (plugin === undefined || typeof plugin.installPath !== 'string' || !path.isAbsolute(plugin.installPath)) {
-			return null;
-		}
-		return {installPath: plugin.installPath, enabled: plugin.enabled !== false};
+		const entries = plugins.filter(
+			(candidate) =>
+				candidate.id === DISCORD_PLUGIN &&
+				typeof candidate.installPath === 'string' &&
+				path.isAbsolute(candidate.installPath),
+		);
+		const plugin = entries.find((candidate) => candidate.enabled !== false) ?? entries[0];
+		if (plugin === undefined) return null;
+		return {installPath: plugin.installPath as string, enabled: plugin.enabled !== false};
 	} catch {
 		return null;
 	}
@@ -246,6 +285,31 @@ async function tmux(toolchain: Toolchain, target: TmuxTarget, ...args: Array<str
 	return run(binary, tmuxArgs(target, ...args), {...process.env, PATH: toolchain.path}, 10_000);
 }
 
+export type SpriteWindow =
+	| {readonly kind: 'none'}
+	| {readonly kind: 'foreign'}
+	| {readonly kind: 'ours'; readonly id: string; readonly paneDead: boolean; readonly panePid: number};
+
+/** Reads `list-panes -s` with PANE_FORMAT: the app's window wins, then any other one with the Sprite's name. */
+export function findSpriteWindow(listing: string): SpriteWindow {
+	let foreign = false;
+	for (const line of listing.split('\n')) {
+		const [id, name, owner, dead, pid] = line.split('\t');
+		if (owner === '1' && id && /^\d+$/.test(pid ?? '')) {
+			return {kind: 'ours', id, paneDead: dead === '1', panePid: Number(pid)};
+		}
+		if (name === SPRITE_WINDOW) foreign = true;
+	}
+	return foreign ? {kind: 'foreign'} : {kind: 'none'};
+}
+
+const PANE_FORMAT = `#{window_id}\t#{window_name}\t#{${OWNER_OPTION}}\t#{pane_dead}\t#{pane_pid}`;
+
+async function spriteWindow(toolchain: Toolchain, target: TmuxTarget): Promise<SpriteWindow> {
+	const panes = await tmux(toolchain, target, 'list-panes', '-s', '-t', `=${target.session}`, '-F', PANE_FORMAT);
+	return panes.code === 0 ? findSpriteWindow(panes.stdout) : {kind: 'none'};
+}
+
 interface ProcessEntry {
 	readonly pid: number;
 	readonly ppid: number;
@@ -261,8 +325,24 @@ export function parseProcessTable(stdout: string): Array<ProcessEntry> {
 	return entries;
 }
 
+// Claude Code starts the plugin as `bun run --cwd <plugin folder> ... start`, whose script runs
+// `bun server.ts`; only the first carries the folder, .../claude-plugins-official/discord/<version>.
+const DISCORD_PLUGIN_RUNNER = /\s--cwd\s.*\/claude-plugins-official\/discord\/[^/\s]+\s.*\bstart$/;
+const PLUGIN_SERVER = /(^|[\s/])server\.ts(\s|$)/;
+
+function descendants(root: number, children: ReadonlyMap<number, ReadonlyArray<ProcessEntry>>): Array<ProcessEntry> {
+	const found: Array<ProcessEntry> = [];
+	const pending = [...(children.get(root) ?? [])];
+	while (pending.length > 0) {
+		const entry = pending.pop() as ProcessEntry;
+		found.push(entry);
+		pending.push(...(children.get(entry.pid) ?? []));
+	}
+	return found;
+}
+
 /**
- * Running: claude is the window shell's child and the plugin's server.ts runs under it.
+ * Running: claude is the window shell's child and the Discord plugin's server runs under it.
  * Waiting: the shell is still starting claude, or claude runs without the plugin, at a prompt
  * such as trusting the folder or logging in.
  * Failed: claude has exited and the plain login shell took over, or the shell has exited too.
@@ -280,13 +360,11 @@ export function classifySprite(
 	}
 	const children = new Map<number, Array<ProcessEntry>>();
 	for (const entry of processes) children.set(entry.ppid, [...(children.get(entry.ppid) ?? []), entry]);
-	const pending = [...(children.get(claude.pid) ?? [])];
-	while (pending.length > 0) {
-		const entry = pending.pop() as ProcessEntry;
-		if (/\bserver\.ts\b/.test(entry.args)) return 'running';
-		pending.push(...(children.get(entry.pid) ?? []));
-	}
-	return 'waiting';
+	const runners = descendants(claude.pid, children).filter((entry) => DISCORD_PLUGIN_RUNNER.test(entry.args));
+	const serving = runners.some((runner) =>
+		[runner, ...descendants(runner.pid, children)].some((entry) => PLUGIN_SERVER.test(entry.args)),
+	);
+	return serving ? 'running' : 'waiting';
 }
 
 function status(
@@ -298,22 +376,14 @@ function status(
 	return {state, lastLines: lines, attachCommand: attachCommand(target), problem};
 }
 
-async function readStatus(toolchain: Toolchain, target: TmuxTarget): Promise<SoloCrewStatus> {
-	const pane = await tmux(
-		toolchain,
-		target,
-		'list-panes',
-		'-t',
-		windowTarget(target),
-		'-F',
-		'#{pane_dead} #{pane_pid}',
-	);
-	const match = /^(\d) (\d+)/.exec(pane.stdout);
-	if (pane.code !== 0 || match === null) return status(target, 'stopped');
+async function readStatus(toolchain: Toolchain, target: TmuxTarget, window?: SpriteWindow): Promise<SoloCrewStatus> {
+	const found = window ?? (await spriteWindow(toolchain, target));
+	if (found.kind === 'foreign') return status(target, 'stopped', 'window-taken');
+	if (found.kind === 'none') return status(target, 'stopped');
 	const processes = await run('/bin/ps', ['-A', '-o', 'pid=,ppid=,args='], process.env, 10_000);
-	const state = classifySprite(match[1] === '1', Number(match[2]), parseProcessTable(processes.stdout));
+	const state = classifySprite(found.paneDead, found.panePid, parseProcessTable(processes.stdout));
 	if (state === 'running') return status(target, state);
-	const capture = await tmux(toolchain, target, 'capture-pane', '-p', '-J', '-t', windowTarget(target), '-S', '-60');
+	const capture = await tmux(toolchain, target, 'capture-pane', '-p', '-J', '-t', found.id, '-S', '-60');
 	return status(target, state, null, lastLines(capture.stdout));
 }
 
@@ -321,32 +391,40 @@ export async function spriteStatus(target: TmuxTarget): Promise<SoloCrewStatus> 
 	return readStatus(await recentToolchain(), target);
 }
 
+/** Closes the app's own window only; a foreign one with the same name stays. */
 export async function stopSprite(target: TmuxTarget): Promise<SoloCrewStatus> {
 	const toolchain = await resolveToolchain();
-	await tmux(toolchain, target, 'kill-window', '-t', windowTarget(target));
+	const window = await spriteWindow(toolchain, target);
+	if (window.kind === 'ours') await tmux(toolchain, target, 'kill-window', '-t', window.id);
 	return readStatus(toolchain, target);
 }
 
-async function ensurePatchedPlugin(claude: string, env: NodeJS.ProcessEnv): Promise<SoloCrewProblem | null> {
-	let plugin = await installedDiscordPlugin(claude, env);
-	if (plugin === null) {
-		const install = await run(claude, ['plugin', 'install', DISCORD_PLUGIN], env, 180_000);
-		if (install.code !== 0) logger.warn('Installing the Discord plugin failed', {code: install.code});
-		plugin = await installedDiscordPlugin(claude, env);
-		if (plugin === null) return 'plugin-install-failed';
-	}
-	if (!plugin.enabled) {
-		await run(claude, ['plugin', 'enable', DISCORD_PLUGIN], env, 30_000);
+async function ensurePatchedPlugin(
+	claude: string,
+	env: NodeJS.ProcessEnv,
+	workspace: string,
+): Promise<SoloCrewProblem | null> {
+	// Turned on for the SoloCrew folder only (local scope), so the config's other sessions don't start it.
+	let plugin = await installedDiscordPlugin(claude, env, workspace);
+	if (plugin === null || !plugin.enabled) {
+		const action = plugin === null ? 'install' : 'enable';
+		const result = await run(claude, ['plugin', action, DISCORD_PLUGIN, '--scope', 'local'], env, 180_000, workspace);
+		if (result.code !== 0) logger.warn('Turning on the Discord plugin failed', {action, code: result.code});
+		plugin = await installedDiscordPlugin(claude, env, workspace);
+		if (plugin === null || !plugin.enabled) return 'plugin-install-failed';
 	}
 	// Claude Code runs the copy it installed under plugins/cache/, so that is the one to patch.
 	const file = path.join(plugin.installPath, 'server.ts');
 	const source = await fs.readFile(file, 'utf8');
 	const patch = patchDiscordPluginSource(source);
 	if (patch.status === 'incompatible') return 'plugin-incompatible';
+	if (patch.permissionText === 'unsupported') {
+		logger.warn('This Discord plugin version keeps permission requests in buttons the server drops');
+	}
 	if (patch.status === 'patched') {
 		const mode = (await fs.stat(file)).mode & 0o777;
 		await writeFileAtomically(file, patch.source, mode);
-		logger.info('Patched the Discord plugin to read DISCORD_API_URL');
+		logger.info('Patched the Discord plugin for SoloCrew', {permissionText: patch.permissionText});
 	}
 	return null;
 }
@@ -359,6 +437,7 @@ export interface SpriteStart {
 	readonly apiUrl: string;
 	readonly ownerId: string;
 	readonly channelId: string;
+	readonly skipPermissions: boolean;
 }
 
 export async function startSprite(target: TmuxTarget, start: SpriteStart): Promise<SoloCrewStatus> {
@@ -367,31 +446,34 @@ export async function startSprite(target: TmuxTarget, start: SpriteStart): Promi
 	if (claude === null || TOOLS.some((tool) => toolchain.tools[tool] === null)) {
 		return status(target, 'failed', 'missing-tools');
 	}
-	const current = await readStatus(toolchain, target);
+	const window = await spriteWindow(toolchain, target);
+	if (window.kind === 'foreign') return status(target, 'failed', 'window-taken');
+	const current = await readStatus(toolchain, target, window);
 	if (current.state === 'running' || current.state === 'waiting') return current;
 	const env = toolEnvironment(toolchain, start.claudeConfig);
 	if (!(await claudeLoggedIn(claude, env))) return status(target, 'failed', 'not-logged-in');
-	const problem = await ensurePatchedPlugin(claude, env);
+	await fs.mkdir(start.workspace, {recursive: true});
+	const problem = await ensurePatchedPlugin(claude, env, start.workspace);
 	if (problem !== null) return status(target, 'failed', problem);
 	await writeSpriteEnv(start.stateDir, start.token, start.apiUrl);
 	await writeSpriteAccess(start.stateDir, start.ownerId, start.channelId);
-	await fs.mkdir(start.workspace, {recursive: true});
-	if (current.state === 'failed') {
-		await tmux(toolchain, target, 'kill-window', '-t', windowTarget(target));
-	}
+	if (window.kind === 'ours') await tmux(toolchain, target, 'kill-window', '-t', window.id);
 	const session = await tmux(toolchain, target, 'has-session', '-t', `=${target.session}`);
 	const launch: SpriteLaunch = {
 		shell: toolchain.shell,
 		claudeConfig: start.claudeConfig,
 		stateDir: start.stateDir,
 		workspace: start.workspace,
+		skipPermissions: start.skipPermissions,
 	};
 	const opened = await tmux(toolchain, target, ...spriteWindowArgs(target, launch, session.code === 0));
-	if (opened.code !== 0) {
+	const id = opened.stdout.trim();
+	if (opened.code !== 0 || !/^@\d+$/.test(id)) {
 		logger.warn('Opening the Sprite window failed', {code: opened.code});
 		return status(target, 'failed', 'tmux-failed', lastLines(opened.stderr));
 	}
+	await tmux(toolchain, target, 'set-option', '-w', '-t', id, OWNER_OPTION, '1');
 	// If even the login shell exits, keep the pane so its last lines can still be read.
-	await tmux(toolchain, target, 'set-option', '-w', '-t', windowTarget(target), 'remain-on-exit', 'on');
+	await tmux(toolchain, target, 'set-option', '-w', '-t', id, 'remain-on-exit', 'on');
 	return readStatus(toolchain, target);
 }
