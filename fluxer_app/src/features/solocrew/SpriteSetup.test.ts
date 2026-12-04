@@ -143,6 +143,7 @@ describe('setUpSprite', () => {
 		const server = fakeServer();
 		const failure = await setUpSprite(server.post, desktop, request).catch((error: unknown) => error);
 		assert.ok(failure instanceof SpriteSaveError);
+		assert.strictEqual(failure.message, 'Could not save the Sprite on this Mac: disk full.');
 		failing = false;
 		const retry = fakeServer();
 		await setUpSprite(retry.post, desktop, request, {unsaved: (failure as SpriteSaveError).update});

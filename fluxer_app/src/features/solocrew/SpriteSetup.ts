@@ -42,7 +42,12 @@ export class SpriteSaveError extends Error {
 	readonly update: SoloCrewSpriteUpdate;
 
 	constructor(update: SoloCrewSpriteUpdate, cause: unknown) {
-		super('Could not save the Sprite on this Mac', {cause});
+		// Electron prefixes the main process's error with the channel it came through.
+		const reason = (cause instanceof Error ? cause.message : String(cause)).replace(
+			/^Error invoking remote method '[^']+': (Error: )?/,
+			'',
+		);
+		super(`Could not save the Sprite on this Mac: ${reason}.`, {cause});
 		this.name = 'SpriteSaveError';
 		this.update = update;
 	}
