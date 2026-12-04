@@ -160,6 +160,8 @@ const SpriteStatusView = observer(
 			setBusy(true);
 			try {
 				setStatus(await action());
+				// Every start reads the saved choice, so the reminder is done.
+				setPermissionChanged(false);
 			} finally {
 				setBusy(false);
 			}

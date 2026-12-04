@@ -55,8 +55,9 @@ through Claude's official Discord channel plugin.
   passes both.
 - Community: a new one, named by the user, or one the user owns.
 - "Don't ask before each action", off by default: the Sprite then starts with
-  `--dangerously-skip-permissions`, and Claude does anything it decides to without asking.
-  It can be changed later on the Sprite page; a restart applies it.
+  `--dangerously-skip-permissions`, and Claude does anything it decides to without asking,
+  except what the config's own rules say to ask about. It can be changed later on the
+  Sprite page; a restart applies it.
 - Create makes a bot application named after the Sprite, makes the community if it is new,
   adds the bot to it with permission to view, send, read history, react, attach files and
   embed links, makes a text channel `sprite`, and starts the Sprite. Each result is saved
@@ -140,4 +141,6 @@ through Claude's official Discord channel plugin.
 ### Not yet
 
 The Sprite doesn't start at login and can't be removed from these settings. The app
-doesn't create a Claude config or install tmux, bun or Claude Code.
+doesn't create a Claude config or install tmux, bun or Claude Code. With a config in Claude
+Code's default permission mode, the plugin's own tools ask too, so each reply in the channel
+waits for a `yes <code>`; the app doesn't approve them in advance.
