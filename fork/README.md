@@ -64,6 +64,12 @@ upstream merges stay clean. Today they are:
   channel member list's groups (hoisted roles, Online, Offline). They come
   from the parent channel's member list; a private thread keeps only its
   thread moderators there. Only the parent list's first 100 rows are read.
+- SoloCrew settings on the Mac ([specification](../docs/spec/solocrew-desktop.md#solocrew-settings)):
+  a button in the community rail for the SoloCrew folder and the default Sprite, Claude Code
+  in tmux connected through Claude's Discord channel plugin. The code is new files
+  (`fluxer_desktop/src/main/SoloCrew*.ts`, `fluxer_desktop/src/preload/SoloCrewPreload.ts`,
+  `packages/desktop_ipc/src/SoloCrewContract.ts`, `fluxer_app/src/features/solocrew/`);
+  upstream files only wire it in.
 - `.gitmodules`, `.dockerignore`: the app's submodules, and keeping the app out of the server image.
 - In `flutter_client/`:
   - iOS identity (`fork: sign the iOS app with our own Apple team`): bundle IDs
