@@ -139,8 +139,9 @@ export function registerSoloCrewHandlers(): void {
 		const {token, ...fields} = update;
 		const sprite = mergeSprite(config.sprite, fields);
 		if (sprite === null) throw new Error('Choose a Claude config first');
-		await writeSoloCrewConfig(paths, {...config, sprite});
+		// The token first: a recorded bot without its token would make a retried setup create another.
 		if (token !== undefined) await writeSpriteEnv(paths.spriteStateDir, token, sprite.apiUrl);
+		await writeSoloCrewConfig(paths, {...config, sprite});
 		return currentState(paths);
 	});
 	handle(SOLOCREW_CHANNELS.status, () => spriteStatus(tmuxTarget()));

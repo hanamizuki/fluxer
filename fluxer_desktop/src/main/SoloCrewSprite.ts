@@ -205,14 +205,21 @@ async function installedDiscordPlugin(claude: string, env: NodeJS.ProcessEnv): P
 	}
 }
 
+/** For the user to copy into Terminal, never run by the app. */
+export function loginCommand(claudeConfig: string, homedir: string = os.homedir()): string {
+	if (isDefaultClaudeConfig(claudeConfig, homedir)) return 'claude auth login';
+	return `CLAUDE_CONFIG_DIR='${claudeConfig.replaceAll("'", "'\\''")}' claude auth login`;
+}
+
 export async function checkSprite(claudeConfig: string): Promise<SoloCrewCheck> {
 	const toolchain = await resolveToolchain();
 	const missing = TOOLS.filter((tool) => toolchain.tools[tool] === null);
 	const claude = toolchain.tools.claude;
-	if (claude === null) return {missing, loggedIn: null, pluginInstalled: null};
+	const login = loginCommand(claudeConfig);
+	if (claude === null) return {missing, loggedIn: null, pluginInstalled: null, loginCommand: login};
 	const env = toolEnvironment(toolchain, claudeConfig);
 	const [loggedIn, plugin] = await Promise.all([claudeLoggedIn(claude, env), installedDiscordPlugin(claude, env)]);
-	return {missing, loggedIn, pluginInstalled: plugin !== null};
+	return {missing, loggedIn, pluginInstalled: plugin !== null, loginCommand: login};
 }
 
 function lastLines(text: string): string {

@@ -24,6 +24,146 @@ msgstr "--{name} isn't a Fluxer variable and isn't set anywhere in your CSS."
 msgid "... turn dense mode on. Nice!"
 msgstr "... turn dense mode on. Nice!"
 
+#. Option to create a new community for the Sprite.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "A new community"
+msgstr "A new community"
+
+#. Button that opens a folder picker to add a Claude Code config folder.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Add a config folder…"
+msgstr "Add a config folder…"
+
+#. Button that opens a folder picker to change the SoloCrew folder.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Change…"
+msgstr "Change…"
+
+#. Shown while SoloCrew checks that this Mac has what the Sprite needs.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Checking this Mac…"
+msgstr "Checking this Mac…"
+
+#. Heading above the list of Claude Code config folders the Sprite can use.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Claude config"
+msgstr "Claude config"
+
+#. Why the Sprite didn’t start.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Couldn’t install the Discord channel plugin."
+msgstr "Couldn’t install the Discord channel plugin."
+
+#. Lists the command line tools the Sprite needs that this Mac lacks. {tools} is a list such as "tmux, bun".
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Missing on this Mac: {tools}. Install them in Terminal, then check again."
+msgstr "Missing on this Mac: {tools}. Install them in Terminal, then check again."
+
+#. Shown when this Mac has no Claude Code config folder to offer.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "No Claude config yet. Add the folder of one you use."
+msgstr "No Claude config yet. Add the folder of one you use."
+
+#. Button that goes to the Sprite’s channel.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Open its channel"
+msgstr "Open its channel"
+
+#. Button that restarts the Sprite.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Restart"
+msgstr "Restart"
+
+#. Status of the Sprite: running and connected.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Running"
+msgstr "Running"
+
+#. Shown while the Sprite’s bot, community and channel are created and it starts.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Setting up the Sprite…"
+msgstr "Setting up the Sprite…"
+
+#. Shown when setting up the Sprite fails. {error} is the reason.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Setup stopped: {error} Trying again continues where it stopped."
+msgstr "Setup stopped: {error} Trying again continues where it stopped."
+
+#. Heading on the Folder tab of SoloCrew settings.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "SoloCrew folder"
+msgstr "SoloCrew folder"
+
+#. Label of the community rail button that opens SoloCrew’s settings on the Mac, and that window’s title.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "SoloCrew settings"
+msgstr "SoloCrew settings"
+
+#. Tab in SoloCrew settings for the Sprite, the Claude Code agent that runs on this Mac.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Sprite"
+msgstr "Sprite"
+
+#. Label of the field for the Sprite’s bot name.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Sprite name"
+msgstr "Sprite name"
+
+#. Status of the Sprite: not running.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Stopped"
+msgstr "Stopped"
+
+#. Tells the user that setting up the Sprite installs Claude Code’s Discord channel plugin.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The Discord channel plugin will be installed in this config."
+msgstr "The Discord channel plugin will be installed in this config."
+
+#. Introduction on the Sprite tab of SoloCrew settings before the Sprite is set up.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The Sprite is Claude Code running on this Mac. It joins a community as a bot, with a channel of its own, and does what you ask there."
+msgstr "The Sprite is Claude Code running on this Mac. It joins a community as a bot, with a channel of its own, and does what you ask there."
+
+#. Why the Sprite didn’t start.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The Sprite isn’t fully set up."
+msgstr "The Sprite isn’t fully set up."
+
+#. Why the Sprite didn’t start.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The Sprite’s Claude config isn’t signed in."
+msgstr "The Sprite’s Claude config isn’t signed in."
+
+#. Shown above the last lines of the Sprite’s terminal window when it isn’t running well.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "The last lines in its window:"
+msgstr "The last lines in its window:"
+
+#. Shown above the command that signs a Claude Code config in.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "This config isn’t signed in to Claude. Sign in from Terminal, then check again:"
+msgstr "This config isn’t signed in to Claude. Sign in from Terminal, then check again:"
+
+#. Why the Sprite didn’t start: the plugin changed and SoloCrew can’t point it at this server.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "This version of the Discord channel plugin isn’t supported yet, so it was left unchanged."
+msgstr "This version of the Discord channel plugin isn’t supported yet, so it was left unchanged."
+
+#. Shown above the tmux command that opens the Sprite’s window.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "To see its window, run this in Terminal:"
+msgstr "To see its window, run this in Terminal:"
+
+#. Status of the Sprite: Claude Code is starting or waits for an answer in its window.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Waiting for you"
+msgstr "Waiting for you"
+
+#. Explains the SoloCrew folder on the Folder tab of SoloCrew settings.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "Your agents work in this folder on this Mac. The Sprite starts here."
+msgstr "Your agents work in this folder on this Mac. The Sprite starts here."
+
 #. Error at the bottom of the setup wizard branding step when an uploaded image could not be loaded from the server. label is the name of the image field, such as Sign-in background.
 #: src/features/app/components/setup/SetupBrandingStep.tsx
 msgid "\"{label}\" was saved but could not be loaded back."
@@ -55,6 +195,16 @@ msgstr "(you)"
 #: src/features/channel/components/UserMessage.tsx
 msgid "[Original message deleted]"
 msgstr "[Original message deleted]"
+
+#. Why the Sprite didn’t start.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "tmux couldn’t open the Sprite’s window."
+msgstr "tmux couldn’t open the Sprite’s window."
+
+#. Why the Sprite didn’t start.
+#: src/features/solocrew/SoloCrewMessages.ts
+msgid "tmux, bun or Claude Code is missing on this Mac."
+msgstr "tmux, bun or Claude Code is missing on this Mac."
 
 #. placeholder {0}: guild.member_count
 #: src/features/discovery/discovery/DiscoveryGuildCard.tsx

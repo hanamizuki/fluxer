@@ -4,6 +4,7 @@ import {
 	attachCommand,
 	classifySprite,
 	claudeEnvironment,
+	loginCommand,
 	parseProbedPath,
 	parseProcessTable,
 	spriteWindowArgs,
@@ -76,6 +77,11 @@ describe('spriteWindowArgs', () => {
 	it('keeps every value out of the shell script and adds no permission flags', () => {
 		expect(WINDOW_SCRIPT).not.toContain(launch.claudeConfig);
 		expect(WINDOW_SCRIPT).not.toMatch(/permission|dangerously/);
+	});
+
+	it('shows a login command that quotes the config folder', () => {
+		expect(loginCommand(`${HOME}/.claude`, HOME)).toBe('claude auth login');
+		expect(loginCommand(`${HOME}/it's mine`, HOME)).toBe(`CLAUDE_CONFIG_DIR='${HOME}/it'\\''s mine' claude auth login`);
 	});
 
 	it('leaves CLAUDE_CONFIG_DIR unset for the default config', () => {

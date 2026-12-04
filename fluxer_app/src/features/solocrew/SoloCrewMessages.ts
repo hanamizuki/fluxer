@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// fork: strings for SoloCrew's settings window.
+
+import {msg} from '@lingui/core/macro';
+
+export const SOLOCREW_SETTINGS_DESCRIPTOR = msg({
+	message: 'SoloCrew settings',
+	comment: 'Label of the community rail button that opens SoloCrew’s settings on the Mac, and that window’s title.',
+});
+export const FOLDER_TAB_DESCRIPTOR = msg({
+	message: 'Folder',
+	comment: 'Tab in SoloCrew settings for the folder the agents work in.',
+});
+export const SPRITE_TAB_DESCRIPTOR = msg({
+	message: 'Sprite',
+	comment: 'Tab in SoloCrew settings for the Sprite, the Claude Code agent that runs on this Mac.',
+});
+export const FOLDER_HEADING_DESCRIPTOR = msg({
+	message: 'SoloCrew folder',
+	comment: 'Heading on the Folder tab of SoloCrew settings.',
+});
+export const FOLDER_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Your agents work in this folder on this Mac. The Sprite starts here.',
+	comment: 'Explains the SoloCrew folder on the Folder tab of SoloCrew settings.',
+});
+export const CHANGE_FOLDER_DESCRIPTOR = msg({
+	message: 'Change…',
+	comment: 'Button that opens a folder picker to change the SoloCrew folder.',
+});
+export const SPRITE_INTRO_DESCRIPTOR = msg({
+	message:
+		'The Sprite is Claude Code running on this Mac. It joins a community as a bot, with a channel of its own, and does what you ask there.',
+	comment: 'Introduction on the Sprite tab of SoloCrew settings before the Sprite is set up.',
+});
+export const CLAUDE_CONFIG_DESCRIPTOR = msg({
+	message: 'Claude config',
+	comment: 'Heading above the list of Claude Code config folders the Sprite can use.',
+});
+export const ADD_CLAUDE_CONFIG_DESCRIPTOR = msg({
+	message: 'Add a config folder…',
+	comment: 'Button that opens a folder picker to add a Claude Code config folder.',
+});
+export const NO_CLAUDE_CONFIG_DESCRIPTOR = msg({
+	message: 'No Claude config yet. Add the folder of one you use.',
+	comment: 'Shown when this Mac has no Claude Code config folder to offer.',
+});
+export const CHECKING_DESCRIPTOR = msg({
+	message: 'Checking this Mac…',
+	comment: 'Shown while SoloCrew checks that this Mac has what the Sprite needs.',
+});
+export const MISSING_TOOLS_DESCRIPTOR = msg({
+	message: 'Missing on this Mac: {tools}. Install them in Terminal, then check again.',
+	comment: 'Lists the command line tools the Sprite needs that this Mac lacks. {tools} is a list such as "tmux, bun".',
+});
+export const CHECK_AGAIN_DESCRIPTOR = msg({
+	message: 'Check again',
+	comment: 'Button that checks this Mac again after installing tools or signing in.',
+});
+export const NOT_SIGNED_IN_DESCRIPTOR = msg({
+	message: 'This config isn’t signed in to Claude. Sign in from Terminal, then check again:',
+	comment: 'Shown above the command that signs a Claude Code config in.',
+});
+export const PLUGIN_WILL_INSTALL_DESCRIPTOR = msg({
+	message: 'The Discord channel plugin will be installed in this config.',
+	comment: 'Tells the user that setting up the Sprite installs Claude Code’s Discord channel plugin.',
+});
+export const COMMUNITY_DESCRIPTOR = msg({
+	message: 'Community',
+	comment: 'Heading above the choice of community the Sprite joins.',
+});
+export const NEW_COMMUNITY_DESCRIPTOR = msg({
+	message: 'A new community',
+	comment: 'Option to create a new community for the Sprite.',
+});
+export const COMMUNITY_NAME_DESCRIPTOR = msg({
+	message: 'Community name',
+	comment: 'Label of the name field for a new community made for the Sprite.',
+});
+export const SPRITE_NAME_DESCRIPTOR = msg({
+	message: 'Sprite name',
+	comment: 'Label of the field for the Sprite’s bot name.',
+});
+export const SETTING_UP_DESCRIPTOR = msg({
+	message: 'Setting up the Sprite…',
+	comment: 'Shown while the Sprite’s bot, community and channel are created and it starts.',
+});
+export const SETUP_FAILED_DESCRIPTOR = msg({
+	message: 'Setup stopped: {error} Trying again continues where it stopped.',
+	comment: 'Shown when setting up the Sprite fails. {error} is the reason.',
+});
+export const SPRITE_RUNNING_DESCRIPTOR = msg({
+	message: 'Running',
+	comment: 'Status of the Sprite: running and connected.',
+});
+export const SPRITE_STOPPED_DESCRIPTOR = msg({
+	message: 'Stopped',
+	comment: 'Status of the Sprite: not running.',
+});
+export const SPRITE_WAITING_DESCRIPTOR = msg({
+	message: 'Waiting for you',
+	comment: 'Status of the Sprite: Claude Code is starting or waits for an answer in its window.',
+});
+export const SPRITE_FAILED_DESCRIPTOR = msg({
+	message: 'Failed to start',
+	comment: 'Status of the Sprite: it couldn’t start or has exited.',
+});
+export const START_DESCRIPTOR = msg({
+	message: 'Start',
+	comment: 'Button that starts the Sprite.',
+});
+export const STOP_DESCRIPTOR = msg({
+	message: 'Stop',
+	comment: 'Button that stops the Sprite.',
+});
+export const RESTART_DESCRIPTOR = msg({
+	message: 'Restart',
+	comment: 'Button that restarts the Sprite.',
+});
+export const OPEN_CHANNEL_DESCRIPTOR = msg({
+	message: 'Open its channel',
+	comment: 'Button that goes to the Sprite’s channel.',
+});
+export const ATTACH_DESCRIPTOR = msg({
+	message: 'To see its window, run this in Terminal:',
+	comment: 'Shown above the tmux command that opens the Sprite’s window.',
+});
+export const LAST_LINES_DESCRIPTOR = msg({
+	message: 'The last lines in its window:',
+	comment: 'Shown above the last lines of the Sprite’s terminal window when it isn’t running well.',
+});
+export const PROBLEM_NOT_SET_UP_DESCRIPTOR = msg({
+	message: 'The Sprite isn’t fully set up.',
+	comment: 'Why the Sprite didn’t start.',
+});
+export const PROBLEM_MISSING_TOOLS_DESCRIPTOR = msg({
+	message: 'tmux, bun or Claude Code is missing on this Mac.',
+	comment: 'Why the Sprite didn’t start.',
+});
+export const PROBLEM_NOT_SIGNED_IN_DESCRIPTOR = msg({
+	message: 'The Sprite’s Claude config isn’t signed in.',
+	comment: 'Why the Sprite didn’t start.',
+});
+export const PROBLEM_PLUGIN_INSTALL_DESCRIPTOR = msg({
+	message: 'Couldn’t install the Discord channel plugin.',
+	comment: 'Why the Sprite didn’t start.',
+});
+export const PROBLEM_PLUGIN_INCOMPATIBLE_DESCRIPTOR = msg({
+	message: 'This version of the Discord channel plugin isn’t supported yet, so it was left unchanged.',
+	comment: 'Why the Sprite didn’t start: the plugin changed and SoloCrew can’t point it at this server.',
+});
+export const PROBLEM_TMUX_DESCRIPTOR = msg({
+	message: 'tmux couldn’t open the Sprite’s window.',
+	comment: 'Why the Sprite didn’t start.',
+});

@@ -58,6 +58,8 @@ export interface SoloCrewCheck {
 	/** null when claude itself is missing. */
 	readonly loggedIn: boolean | null;
 	readonly pluginInstalled: boolean | null;
+	/** What to run in Terminal to sign this config in. */
+	readonly loginCommand: string;
 }
 
 export type SoloCrewSpriteState = 'running' | 'stopped' | 'waiting' | 'failed';
